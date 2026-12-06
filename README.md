@@ -22,7 +22,3 @@ The render builds and the import command need the Carve 0.2 command line (`npm i
 - [Carve documentation](https://markup-carve.github.io/carve/)
 - [Setup and full guide](docs/guide.md)
 - [Documentation index](docs/README.md)
-
-## License
-
-[MIT](LICENSE)
