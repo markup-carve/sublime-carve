@@ -1,5 +1,10 @@
 # Carve for Sublime Text
 
+[![CI](https://img.shields.io/github/actions/workflow/status/markup-carve/sublime-carve/ci.yml?branch=main&label=CI)](https://github.com/markup-carve/sublime-carve/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/markup-carve/sublime-carve)](https://github.com/markup-carve/sublime-carve/releases/latest)
+[![Package Control](https://img.shields.io/packagecontrol/dt/Carve)](https://packagecontrol.io/packages/Carve)
+[![License](https://img.shields.io/github/license/markup-carve/sublime-carve)](LICENSE)
+
 Carve syntax support for Sublime Text 4 build 4050 or later. The package uses the maintained Carve TextMate grammar. See the [Carve documentation](https://markup-carve.github.io/carve/) for the markup language.
 
 ## Features
