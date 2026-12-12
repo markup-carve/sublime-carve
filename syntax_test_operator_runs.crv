@@ -1,16 +1,16 @@
 # SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
 
 a <---> b
-#  ^^^^^ constant.character.typography.carve
+# ^^^^^ constant.character.typography.carve
 
 a <===> b
-#  ^^^^^ constant.character.typography.carve
+# ^^^^^ constant.character.typography.carve
 
 a <=> b
-#  ^^^ -constant.character.typography.carve
+# ^^^ -constant.character.typography.carve
 
 a !== b
-#  ^^^ -constant.character.typography.carve
+# ^^^ -constant.character.typography.carve
 
 a <= b
-#  ^^ constant.character.typography.carve
+# ^^ constant.character.typography.carve
