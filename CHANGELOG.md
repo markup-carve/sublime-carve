@@ -15,6 +15,7 @@ Releases before 0.1.8 are described on the
 
 - Highlight the exact Carve 0.2.1 arrow and comparison runs without coloring prefixes of longer operators (#127).
 - Continue tab-indented headings by visual column, including mixed tab and space indentation (#124).
+- Keep the smart dash highlighted after a greater-than sign (#129).
 
 ## [0.2.0] - 2026-12-04
 

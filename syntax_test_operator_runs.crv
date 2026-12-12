@@ -14,3 +14,42 @@ a !== b
 
 a <= b
 # ^^ constant.character.typography.carve
+
+a >-- b
+#  ^^ constant.character.typography.carve
+
+a >--- b
+#  ^^^ constant.character.typography.carve
+
+>+ invalid quote follower
+# <- -markup.quote.carve
+
+a <--> b
+# ^^^^ constant.character.typography.carve
+
+a <--- b
+# ^^^^ constant.character.typography.carve
+
+a <-- b
+# ^^^ constant.character.typography.carve
+
+a ---> b
+# ^^^^ constant.character.typography.carve
+
+a --> b
+# ^^^ constant.character.typography.carve
+
+a <==> b
+# ^^^^ constant.character.typography.carve
+
+a <=== b
+# ^^^^ constant.character.typography.carve
+
+a <== b
+# ^^^ constant.character.typography.carve
+
+a ===> b
+# ^^^^ constant.character.typography.carve
+
+a ==> b
+# ^^^ constant.character.typography.carve
