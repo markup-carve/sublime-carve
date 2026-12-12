@@ -59,7 +59,7 @@ jobs:
       - name: The vendored fence-language table still matches carve-grammars
         run: ./tools/check-fence-languages-drift.sh
         env:
-          CARVE_GRAMMARS_REV: v0.2.0
+          CARVE_GRAMMARS_REV: v0.2.2
 
   lint_build:
     name: Lint build include root
@@ -78,7 +78,7 @@ jobs:
       # run against a real carve.
       - name: Install the Carve 0.2 CLI and an older one
         run: |
-          npm install --prefix "$RUNNER_TEMP/carve-new" @markup-carve/carve@0.2.0
+          npm install --prefix "$RUNNER_TEMP/carve-new" @markup-carve/carve@0.2.1
           npm install --prefix "$RUNNER_TEMP/carve-old" @markup-carve/carve@0.1.12
       - name: Run the lint build tests
         env:
