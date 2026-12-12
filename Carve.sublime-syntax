@@ -4212,9 +4212,9 @@ contexts:
     # Every ASCII punctuation character escapes.
     - match: '\\[!-/:-@\[-`{-~]'
       scope: constant.character.escape.carve
-    # Longest first. An arrow needs its exact hyphen run; `=>`, `->`, `<-`,
-    # `<->`, `(c)` and `(r)` are text (carve#4815, carve#4808).
-    - match: '\{--\}|<-->(?!-)|<--(?!-)|(?<!-)-->|<=>|<==|==>|---|--|\.\.\.|!=|<=|>=|\+-|\(tm\)'
+    # Reject compound operator runs before matching exact smart typography.
+    - match: '(?<![-<>=!{])(?=[-<>=!]*[<>=!])(?!(?:[-<>=!]*?(?:(?<![<>=!])|(?<=\{=))(?:!=|<=|>=)(?![<>=!])))(?!(?:<--->|<-->|<---|<--|--->|-->|<===>|<==>|<===|<==|===>|==>)(?![-<>=!]))[-<>=!]{2,}'
+    - match: '((?:(?:(?<![-=<>!])|(?<=\{[-=]))(?:<--->|<-->|<---|<--|--->|-->|<===>|<==>|<===|<==|===>|==>)(?![=<>!]|-(?!\}))|(?:(?<![<>=!])|(?<=\{=))(?:!=|<=|>=)(?![<>=!])|(?<!<)(?<!<-)(?<!<--)(?<!<---)(?:---|--)(?!-{0,3}>)|\{--\}|\.\.\.|(?:(?<![+-])|(?<=\{\+))\+-(?:(?![+-])|(?=\+\}))|\(tm\)))'
       scope: constant.character.typography.carve
     - match: '"'
       scope: punctuation.definition.smartquote.carve

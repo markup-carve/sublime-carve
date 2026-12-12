@@ -9,6 +9,12 @@ Releases before 0.1.8 are described on the
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Fixes
+
+- Highlight the exact Carve 0.2.1 arrow and comparison runs without coloring prefixes of longer operators.
+
 ## [0.2.0] - 2026-12-04
 
 The syntax reads Carve 0.2.
