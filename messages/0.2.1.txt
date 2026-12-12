@@ -1,0 +1,5 @@
+Carve 0.2.1
+===========
+
+Fixes
+  - Exact arrows and comparison signs follow Carve 0.2.1. Long arrows are highlighted; <->, <=> and compound runs remain text.
