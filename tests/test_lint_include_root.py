@@ -389,7 +389,7 @@ class LintRules(unittest.TestCase):
 
     def test_an_invalid_value_passes_no_flag_with_a_notice(self):
         for value in (["plus-attach"], {"plus-attach": True}, {"plus-attach": "warning"}, {"": "on"},
-                      {"a&b": "on"}, "on", False, 0, [], ""):
+                      {"a&b": "on"}, {"plus-attach\n": "on"}, "on", False, 0, [], ""):
             args, notice = carve.lint_rules_args(value)
             self.assertEqual(args, [])
             self.assertIn("carve_lint_rules", notice)
@@ -397,8 +397,7 @@ class LintRules(unittest.TestCase):
     def test_the_file_and_project_commands_carry_the_flag(self):
         rules = ["--rules", '{"plus-attach":"on"}']
         cmd, _ = carve.lint_command(["carve"], "/w/a.crv", "/w", True, rules=rules)
-        self.assertIn("lint --rules", cmd)
-        self.assertIn("plus-attach", cmd)
+        self.assertEqual(cmd, carve.shell_join(["carve", "lint"] + rules + ["--include-root", "/w", "/w/a.crv"]))
         cmd, _ = carve.project_lint_command(["carve"], "/w", None, False, windows=False, rules=rules)
         self.assertIn("lint --rules", cmd)
         cmd, _ = carve.project_lint_command(["carve"], "C:\\w", None, False, windows=True, rules=rules)

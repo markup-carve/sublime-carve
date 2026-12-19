@@ -406,7 +406,7 @@ def lint_rules_args(value):
         return [], None
     # Rule ids are plain words, so the JSON needs no shell quoting beyond `"`.
     if not isinstance(value, dict) or not all(
-        isinstance(key, str) and re.match(r"^[A-Za-z0-9_./-]+$", key) and state in ("on", "off")
+        isinstance(key, str) and re.match(r"[A-Za-z0-9_./-]+\Z", key) and state in ("on", "off")
         for key, state in value.items()
     ):
         return [], LINT_RULES_NOTICE
