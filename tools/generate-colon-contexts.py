@@ -56,7 +56,11 @@ def contexts(body: str, minimum: int) -> str:
 # A plain pop can compare a capture, but a push or set cannot. Use the
 # number of frames popped to select a zero-width split on the child line.
 # Capture 1 is the whole opener and capture 2 the shared minimum prefix.
-GAPS = range(1, WIDTHS.stop)
+# Each supported gap needs its own frame, so no table covers every width:
+# a child more than MAX_GAP colons wider than the shortest enclosing run
+# falls back to the lower bound (#138).
+MAX_GAP = 32
+GAPS = range(1, MAX_GAP + 1)
 
 
 def stack(body: str, gaps: range = GAPS) -> str:
