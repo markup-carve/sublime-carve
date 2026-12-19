@@ -29,3 +29,7 @@
   <b>x</b>
   # ^ markup.raw.block.fenced.code.carve
   ```
+
+- ```=html```
+  prose
+  # ^^^^^ -markup.raw.block

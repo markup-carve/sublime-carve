@@ -93,7 +93,8 @@ def emit(lines, indent, opener, captures, lang_group, escape, note=False):
     pad = " " * indent
     for names, embed in languages():
         lines += [
-            f"{pad}- match: {quote(opener + '(' + names + ')' + BOUNDARY)}",
+            # The lookahead keeps case folding from matching a non-ASCII word.
+            f"{pad}- match: {quote(opener + '(?=' + LANGUAGE_WORD + BOUNDARY + ')(' + names + ')' + BOUNDARY)}",
             f"{pad}  captures:",
             *(f"{pad}    {c}" for c in captures),
             f"{pad}    {lang_group}: entity.name.type.language.carve",
@@ -115,7 +116,9 @@ def emit_container(lines, opener, captures, lang_group, escape):
     emit(lines, 4, opener, captures, lang_group, escape)
     # Another language word, then no language at all, whose first part may
     # stand glued to the run (C2-B-254).
-    base = opener.removesuffix(" ?")
+    # A backtick in the info string makes no opener (C2-B-118): `- ```x```` is
+    # inline code.
+    base = opener.removesuffix(" ?") + "(?=[^`\\n]*$)"
     for regex, embed, lang in (
         (base + " ?(" + LANGUAGE_WORD + ")", "fence-plain", True),
         (base, "fence-plain-first", False),

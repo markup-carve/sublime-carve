@@ -282,3 +282,9 @@ a,b
 c,d
 # <- -meta.record.header.csv
 ```
+
+```ſql {.x}
+#      ^^^^ -meta.attributes
+x
+# <- -source.sql
+```
