@@ -28,7 +28,7 @@ def entry(name: str, body: str, header: str) -> str:
 
 
 def children(body: str, minimum: int, state: str) -> str:
-    run = rf"^[ \t]*(?=(:{{{minimum},}}+)"
+    run = rf"^[ \t]*(?=((?>:{{{minimum},}}))"
     lines = []
     if body == "div":
         lines.extend([
@@ -77,7 +77,7 @@ def guards(body: str) -> str:
             f"      pop: {gap}",
         ])
     lines.extend([
-        rf"    - match: '^(?=[ \t]*\2:{{{GAPS.stop},}}+{{{{container_tail}}}})'",
+        rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
         f"      pop: {len(GAPS) + 1}",
         f"    - include: {body}-body",
     ])
