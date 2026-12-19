@@ -168,12 +168,69 @@ body
 :::
 
 ::: note {.x} "T"
-#        ^^^^^^^^ -meta.attributes -string
+#        ^^^^ -meta.attributes
 body
 :::
 
 ::: figure {title="a}b"}
 #   ^^^^^^ entity.name.type.figure-group.carve
 #          ^^^^^^^^^^^^^ meta.attributes.carve
+body
+:::
+
+```js {title="a\"}b"}
+#     ^^^^^^^^^^^^^^^ meta.attributes.carve
+#                   ^ punctuation.definition.attributes.end.carve
+x;
+```
+
+```js	{.x}
+#     ^^^^ -meta.attributes
+x;
+```
+
+```js"T" {.x}
+#        ^^^^ -meta.attributes
+x;
+```
+
+```js [a] "B" {.x}
+#             ^^^^ -meta.attributes
+x;
+```
+
+``` "Two words" {.x}
+#   ^^^^^^^^^^^ -entity.name.type.language
+#               ^^^^ meta.attributes.carve
+x;
+```
+
+```js {src=main.js #123 .-wide}
+#          ^^^^^^^ -entity.other.attribute-name.class
+#                  ^^^^ entity.other.attribute-name.id.carve
+#                       ^^^^^^ entity.other.attribute-name.class.carve
+x;
+```
+
+::: note "a\"b" {.x}
+#        ^^^^^^ string.quoted.double.div-title.carve
+#               ^^^^ meta.attributes.carve
+body
+:::
+
+::: note	{.x}
+#        ^^^^ -meta.attributes
+body
+:::
+
+::: "T" {.x}
+#   ^^^ string.quoted.double.div-title.carve
+#   ^^^ -entity.name.type
+#       ^^^^ meta.attributes.carve
+body
+:::
+
+::: note [a] "B" {.x}
+#                ^^^^ -meta.attributes
 body
 :::

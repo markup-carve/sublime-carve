@@ -84,6 +84,11 @@ variables:
   # the slot that may end a fence or div opener (C2-B-254).
   opener_attr_part: '(?:#[-0-9A-Za-z_]+|\.[-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^ \t"''\\|}\n]+)|[A-Za-z][-0-9A-Za-z_]*)'
   opener_attr_run: '(?:\{ *{{opener_attr_part}}(?: +{{opener_attr_part}})* *\})+'
+  opener_title: '"(?:\\.|[^"\\\n])*"'
+  opener_label: '\[[^\]\n]*\]'
+  # The opener's rest when it ends in the slot: title, label, then the run,
+  # each behind spaces; the run may also be glued (C2-B-117, C2-B-119).
+  opener_slot_tail: '(?: +{{opener_title}})?(?: +{{opener_label}})? *{{opener_attr_run}}[ \t]*$'
   opaque: '(?:!?{{link_label}}\({{link_dest}}(?: (?:"(?>\\"|[^"\n])*"|''(?>\\''|[^''\n])*''))?\)|{{url_autolink}}|{{email_autolink}})'
 
 contexts:
@@ -1038,7 +1043,7 @@ contexts:
           captures:
             1: punctuation.definition.raw.end.carve
           pop: true
-    - match: '^((`)\2{2,})\s*([^`~\s{]+)?'
+    - match: '^((`)\2{2,})(?:[ \t]*([\w+#./-]+))?'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1048,27 +1053,32 @@ contexts:
       escape_captures:
         1: punctuation.definition.raw.end.carve
 
-  # The rest of a code fence opener: a title, a label, then the attribute
-  # slot, a glued run of valid blocks that ends the line (C2-B-254). Anything
-  # else is further words, and no brace behind them is an attribute block.
+  # The rest of a code fence opener. Only a rest that ends in the slot, after
+  # the title and label in order, colors its run (C2-B-254); in any other
+  # rest a brace is further words.
   code-fence-header:
+    - meta_include_prototype: false
+    - match: '(?={{opener_slot_tail}})'
+      set: code-fence-header-slot
+    - match: ''
+      set: code-fence-header-plain
+
+  code-fence-header-plain:
     - meta_include_prototype: false
     - meta_scope: meta.code-fence.header.carve
     - match: '$'
       pop: true
-    - match: '"[^"\n]*"|\[[^\]\n]*\]'
-    - match: '(?={{opener_attr_run}}[ \t]*$)'
-      push: opener-attribute-run
-    - match: '[ \t]+'
-    - match: '(?=\S)'
-      push: code-fence-further-words
 
-  code-fence-further-words:
+  code-fence-header-slot:
     - meta_include_prototype: false
+    - meta_scope: meta.code-fence.header.carve
     - match: '$'
       pop: true
+    - match: '{{opener_title}}|{{opener_label}}'
+    - match: '(?={{opener_attr_run}}[ \t]*$)'
+      push: opener-attribute-run
 
-  # Entered only on a run validated to the line end, so no block re-checks it.
+  # Entered only on a validated run, so no block re-checks the line.
   opener-attribute-run:
     - match: '\{'
       scope: punctuation.definition.attributes.begin.carve
@@ -1083,28 +1093,48 @@ contexts:
       pop: true
     - match: '$'
       pop: true
-    - include: attribute-items
+    - match: '#[-0-9A-Za-z_]+'
+      scope: entity.other.attribute-name.id.carve
+    - match: '\.[-0-9A-Za-z_]+'
+      scope: entity.other.attribute-name.class.carve
+    - match: ':(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?'
+      scope: entity.other.attribute-name.language.carve
+    - match: '([A-Za-z_][-0-9A-Za-z_]*)=(?:("(?:\\.|[^"\\\n])*")|(''(?:\\.|[^''\\\n])*'')|[^ \t"''\\|}\n]+)'
+      captures:
+        1: entity.other.attribute-name.carve
+        2: string.quoted.double.attribute.carve
+        3: string.quoted.single.attribute.carve
+    - match: '[A-Za-z][-0-9A-Za-z_]*'
+      scope: entity.other.attribute-name.carve
 
-  # The parts of a div, admonition or figure-group opener after its name, in
-  # the same order and with the same further-words rule as a fence header.
+  # The rest of a div, admonition or figure-group opener after its name.
   opener-parts:
     - match: '$'
       pop: true
-    - match: '"[^"]*"'
-      scope: string.quoted.double.div-title.carve
-    - match: '\[[^\]]*\]'
-      scope: constant.other.reference.div-label.carve
-    - match: '(?={{opener_attr_run}}[ \t]*$)'
-      push: opener-attribute-run
-    - match: '[ \t]+'
-    - match: '(?=\S)'
-      push: opener-further-words
+    - match: '(?={{opener_slot_tail}})'
+      push: opener-slot-tail
+    - match: ''
+      push: opener-plain-tail
 
-  opener-further-words:
+  opener-slot-tail:
     - match: '$'
       pop: true
+    - include: opener-title-label
+    - match: '(?={{opener_attr_run}}[ \t]*$)'
+      push: opener-attribute-run
+
+  opener-plain-tail:
+    - match: '$'
+      pop: true
+    - include: opener-title-label
     - include: highlight
     - include: forced-emphasis
+
+  opener-title-label:
+    - match: '{{opener_title}}'
+      scope: string.quoted.double.div-title.carve
+    - match: '{{opener_label}}'
+      scope: constant.other.reference.div-label.carve
 
   # A fence with no embedded language: header, then plain code.
   fence-plain:
@@ -1834,7 +1864,7 @@ contexts:
       escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*(?!=)([^`~\s{]+)?'
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})(?![ \t]*=)(?:[ \t]*([\w+#./-]+))?'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2290,7 +2320,7 @@ contexts:
       escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*(?!=)([^`~\s{]+)?'
+    - match: '^([ \t]+)((`)\3{2,})(?![ \t]*=)(?:[ \t]*([\w+#./-]+))?'
       captures:
         2: punctuation.definition.raw.begin.carve
         4: entity.name.type.language.carve
@@ -2989,7 +3019,7 @@ contexts:
   # change.
   figure-groups:
     # An attribute run may end the opener and still open the group (C2-B-255).
-    - match: '^[ \t]*(?=(:::+) *figure(?:[ \t]*{{opener_attr_run}})?[ \t]*$)'
+    - match: '^[ \t]*(?=(:::+) *figure(?: *{{opener_attr_run}})?[ \t]*$)'
       embed: figure-group-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3130,7 +3160,7 @@ contexts:
       set: [container-body, admonition-opener]
 
   div-container:
-    - match: '(:::+)(?:({{div_name}})| +([^\s{]+)(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$))?'
+    - match: '(:::+)(?:({{div_name}})| +([^\s{"\[][^\s{]*)(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve

@@ -113,7 +113,7 @@ def emit_container(lines, opener, captures, lang_group, escape):
     emit(lines, 4, opener, captures, lang_group, escape)
     # No language: a `=FORMAT` info string is a raw block, not a code fence.
     lines += [
-        f"    - match: {quote(opener + r'(?!=)([^`~\s{]+)?')}",
+        f"    - match: {quote(opener.removesuffix(r'[ \t]*') + r'(?![ \t]*=)(?:[ \t]*([\w+#./-]+))?')}",
         "      captures:",
         *(f"        {c}" for c in captures),
         f"        {lang_group}: entity.name.type.language.carve",
