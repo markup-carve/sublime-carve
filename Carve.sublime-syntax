@@ -3041,81 +3041,47 @@ contexts:
             1: punctuation.definition.raw.end.carve
           pop: true
 
-  # ----- Composite figures (a BARE `::: figure` opener) -----
-  # PART 9 S4c (markup-carve/carve#1215), ported from
-  # markup-carve/carve-grammars#223 and tracked by markup-carve/carve-grammars#222.
-  #
-  # The kind word `figure` is reserved among the `:::` types: a BARE opener -
-  # the fence, its separator, the word, and NOTHING else - is ONE figure of
-  # ordered panels, not an admonition. THE WHOLE DISTINCTION IS THE TAIL of one
-  # line: an opener carrying a quoted title or a `[label]` (`::: figure "T"`,
-  # `::: figure [g]`) is not that production at all, does not match here, and
-  # falls through to `divs` - the generic container the clause says it stays,
-  # with title and label preserved. So this context is included BEFORE `divs`,
-  # whose own pattern matches every `:::` line.
-  #
-  # THE SEPARATOR IS A SPACE RUN, NEVER A TAB (grammar.ebnf PART 7, MARKER
-  # SEPARATORS; corpus 254): `:::<TAB>note` renders as a paragraph, so this is
-  # spelled ` +` rather than the `\s*` `divs` uses beside it. A tab-separated
-  # opener falls to `divs` and reads exactly as it does today - an
-  # over-colouring this rule neither widens nor fixes. Trailing whitespace after
-  # the kind word is insignificant and may be a tab.
-  #
-  # THE GROUP CAPTION NEEDS NO RULE HERE: it is an ordinary `^ ` line one line
-  # below the closing fence, which `captions` already claims. `divs` pops at end
-  # of line, so the caption line is reached at document level like any other.
-  #
-  # RESIDUAL, written down rather than left to be rediscovered: GROUPS DO NOT
-  # NEST - a bare `::: figure` at any depth inside an open group is a generic
-  # container - but `divs` pops on `$`, so no `:::` container is ever open
-  # across lines here and this syntax has no notion of being inside one. The
-  # inner opener therefore over-colours as a group. carve-grammars carries the
-  # rule through a begin/end pair plus a second container variant; giving `divs`
-  # a multi-line region is what it would take here too, and is not part of this
-  # change.
+  # Push the body below the header so the opener capture survives header
+  # parsing. Only the active body sees a closer. An embed escape would also
+  # fire inside a code sample or a nested div (C2-B-112).
   figure-groups:
     # Only a title or a label makes `figure` a plain div (C2-B-127); attributes
     # and further words leave it a group (C2-B-255).
     - match: '^[ \t]*(?=(:::+) *figure(?![-0-9A-Za-z_])(?! +{{opener_title}}| +{{opener_label}}))'
-      embed: figure-group-container
-      escape: '^[ \t]*(\1)[ \t]*$'
-      escape_captures:
-        0: markup.other.div.carve
-        1: punctuation.definition.div.carve
+      push: [figure-group-body, figure-group-container]
 
   figure-group-container:
     - match: '(:::+) *(figure)'
       captures:
         1: punctuation.definition.figure-group.carve
         2: entity.name.type.figure-group.carve
-      set: [figure-group-body, figure-group-opener]
+      set: figure-group-opener
 
   # Figure groups do not nest (C2-B-127): a `figure` opener directly inside
   # one is a plain div with the class `figure`.
   figure-group-body:
+    - include: container-close
     - match: '^[ \t]*(?=(:::+) *figure(?![-0-9A-Za-z_]))'
-      embed: div-container
-      escape: '^[ \t]*(\1)[ \t]*$'
-      escape_captures:
-        0: markup.other.div.carve
-        1: punctuation.definition.div.carve
-    - include: container-body
+      push: [container-body, div-container]
+    - include: document
 
   figure-group-opener:
     - meta_scope: markup.other.figure-group.carve
     - include: opener-parts
 
   # ----- Container bodies -----
-  # Every colon fence holds its body in an embed whose escape is the closer:
-  # the same run of colons, EXACTLY, alone on its line. An escape is checked
-  # ahead of everything nested in the embed, so the closer also ends a fence,
-  # a list item or any other block left open inside the container, which is
-  # how the engine reads it. A longer fence holds a shorter one; equal-length
-  # fences nested directly close together at the first closer.
+  container-close:
+    - match: '^[ \t]*\n'
+    - match: '^[ \t]*(\1)[ \t]*$'
+      scope: markup.other.div.carve
+      captures:
+        1: punctuation.definition.div.carve
+      pop: true
+
   container-body:
+    - include: container-close
     - include: document
 
-  # ----- Line blocks ( ::: | ) -----
   # A colon fence whose kind is a single `|` (PART 9 S23): every intra-stanza
   # newline inside it is a hard break. `divs` matches every `:::` line, so this
   # opener was already coloured - as a generic container, the one thing it is
@@ -3126,11 +3092,7 @@ contexts:
   # `divs` claims exactly as it does for every other container.
   line-blocks:
     - match: '^[ \t]*(?=(:::+) +\|)'
-      embed: line-block-container
-      escape: '^[ \t]*(\1)[ \t]*$'
-      escape_captures:
-        0: markup.other.div.carve
-        1: punctuation.definition.div.carve
+      push: [container-body, line-block-container]
 
   line-block-container:
     - match: '(:::+) +(\|)'
@@ -3138,7 +3100,7 @@ contexts:
       captures:
         1: punctuation.definition.line-block.carve
         2: entity.name.type.line-block.carve
-      set: [container-body, sigil-further-words]
+      set: sigil-further-words
 
   # A sigil div takes no title, label or attributes: what follows the sigil
   # is further words (C2-B-122), and it still opens the div (C2-B-119).
@@ -3165,11 +3127,7 @@ contexts:
   # residual this syntax already carries for the line block.
   quote-fences:
     - match: '^[ \t]*(?=(:::+) +>)'
-      embed: quote-fence-container
-      escape: '^[ \t]*(\1)[ \t]*$'
-      escape_captures:
-        0: markup.other.div.carve
-        1: punctuation.definition.div.carve
+      push: [container-body, quote-fence-container]
 
   quote-fence-container:
     - match: '(:::+) +(>)'
@@ -3177,17 +3135,13 @@ contexts:
       captures:
         1: punctuation.definition.quote.carve
         2: entity.name.type.quote-fence.carve
-      set: [container-body, sigil-further-words]
+      set: sigil-further-words
 
   # ----- Local hard-break blocks ( ::: \ ) -----
   # The same shape with a backslash for its kind, and the same reasoning.
   local-hard-break-blocks:
     - match: '^[ \t]*(?=(:::+) +\\)'
-      embed: local-hard-break-container
-      escape: '^[ \t]*(\1)[ \t]*$'
-      escape_captures:
-        0: markup.other.div.carve
-        1: punctuation.definition.div.carve
+      push: [container-body, local-hard-break-container]
 
   local-hard-break-container:
     - match: '(:::+) +(\\)'
@@ -3195,7 +3149,7 @@ contexts:
       captures:
         1: punctuation.definition.local-hard-break.carve
         2: entity.name.type.local-hard-break.carve
-      set: [container-body, sigil-further-words]
+      set: sigil-further-words
 
   # ----- Divs (::: type "title" [label]) -----
   # A BARE `::: figure` opener never reaches this context - it is a composite
@@ -3210,28 +3164,20 @@ contexts:
     # tell `::: note` from `::: mydiv`. Tried first; a name outside the eight
     # falls through to the generic rule below unchanged.
     - match: '^[ \t]*(?=(:::+) *(?:note|tip|warning|danger|info|success|example|quote)(?![-0-9A-Za-z_]))'
-      embed: admonition-container
-      escape: '^[ \t]*(\1)[ \t]*$'
-      escape_captures:
-        0: markup.other.div.carve
-        1: punctuation.definition.div.carve
+      push: [container-body, admonition-container]
     # A name is glued to the run (`:::note`) or follows spaces; a title, a
     # label or a sigil needs the spaces, so `:::[l]`, `:::"T"` and `:::|` are
     # text (C2-B-119, C2-B-196). A tab is never a separator. Attribute blocks
     # end the opener, glued to a name or behind spaces (C2-B-254).
     - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])| +(?:{{div_name}} *)?{{opener_attr_run}}[ \t]*$| +{{div_name}}[ \t{]| +\{))'
-      embed: div-container
-      escape: '^[ \t]*(\1)[ \t]*$'
-      escape_captures:
-        0: markup.other.div.carve
-        1: punctuation.definition.div.carve
+      push: [container-body, div-container]
 
   admonition-container:
     - match: '(:::+) *(note|tip|warning|danger|info|success|example|quote)(?![-0-9A-Za-z_])'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.admonition.carve
-      set: [container-body, admonition-opener]
+      set: admonition-opener
 
   div-container:
     # A word that is no div name (a sigil, `bad!`) leaves no attribute slot.
@@ -3239,14 +3185,14 @@ contexts:
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
-      set: [container-body, div-opener-no-slot]
+      set: div-opener-no-slot
     - match: '(:::+)(?:({{div_name}})| +({{div_name}})(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$|[ \t{]))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
         3: entity.name.type.div.carve
         4: entity.name.type.div.carve
-      set: [container-body, div-opener]
+      set: div-opener
 
   admonition-opener:
     - meta_scope: markup.other.admonition.carve

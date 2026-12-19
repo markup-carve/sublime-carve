@@ -1,0 +1,34 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+::: mybox "T"
+```carve
+::: note
+x
+:::
+# <- markup.raw.block.fenced.code.carve
+```
+# <- punctuation.definition.raw.end.carve
+:::
+after
+# <- -markup.raw
+
+::: note
+```
+::::
+# <- markup.raw.block.fenced.code.carve
+:::
+# <- markup.raw.block.fenced.code.carve
+```
+:::
+after
+# <- -markup.raw
+
+::: figure
+```js
+:::
+# <- markup.raw.block.fenced.code.carve source.js
+```
+::: figure
+#   ^^^^^^ entity.name.type.div.carve
+:::
+:::
