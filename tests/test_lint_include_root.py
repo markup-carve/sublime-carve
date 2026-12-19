@@ -407,6 +407,24 @@ class LintRules(unittest.TestCase):
         self.assertEqual(carve.shell_join(['{"a":"on"}', 'x\\"y'], windows=True), '"{\\"a\\":\\"on\\"}" "x\\\\\\"y"')
 
 
+class ProjectSettingsWin(unittest.TestCase):
+    def test_the_project_map_beats_the_syntax_default(self):
+        class Settings(dict):
+            pass
+
+        class Window:
+            def project_data(self):
+                return {"settings": {"carve_lint_rules": {"plus-attach": "on"}}}
+
+        class View:
+            def window(self):
+                return Window()
+
+            def settings(self):
+                return Settings(carve_lint_rules={})
+
+        self.assertEqual(carve.setting(View(), "carve_lint_rules", {}), {"plus-attach": "on"})
+
 @unittest.skipUnless(os.environ.get("CARVE_LINT_NEW"), "CARVE_LINT_NEW not set")
 class LintRulesWithCli(unittest.TestCase):
     def lint(self, rules):

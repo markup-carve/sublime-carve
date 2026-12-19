@@ -6,7 +6,7 @@ The command palette provides linting, formatting, importing, navigation, and PDF
 
 ## Lint rules
 
-Since Carve 0.2.3 eight style rules are off by default: `block-opener-overindented`, `fence-closer-indented`, `figure-group-single-panel`, `heading-marker-mixed`, `list-item-block-overindented`, `plus-attach`, `slash-emphasis-across-lines` and `table-column-arity`. Turn rules on or off for the Lint and Lint Project builds with `carve_lint_rules` in `Carve.sublime-settings` (Preferences > Package Settings) or in a project's `settings`:
+Since Carve 0.2.3 eight style rules are off by default: `block-opener-overindented`, `fence-closer-indented`, `figure-group-single-panel`, `heading-marker-mixed`, `list-item-block-overindented`, `plus-attach`, `slash-emphasis-across-lines` and `table-column-arity`. Turn rules on or off for the Lint and Lint Project builds with `carve_lint_rules`, either in your `Packages/User/Carve.sublime-settings` (Preferences > Settings - Syntax Specific with a `.crv` file open) or in the `settings` of a project file, which wins:
 
 ```json
 {
