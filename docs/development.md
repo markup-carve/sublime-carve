@@ -34,8 +34,11 @@ from `tools/fence-languages.json`, a byte-for-byte copy of carve-grammars'
 grammar embeds from. Each row whose `sublime` column is set becomes one rule in
 each fence position: `code-blocks` (document level),
 `code-blocks-on-a-marker-line` and `code-blocks-at-a-body-column` (inside list
-items). Everything between the `BEGIN GENERATED` and `END GENERATED` comments in
-`Carve.sublime-syntax` is overwritten.
+items). Each embedded syntax also gets a `fence-embed-*` context pair: the
+shared `code-fence-header` context reads the rest of the opener line, so a
+trailing attribute block is colored, and the body embeds the language from the
+next line on. Everything between the `BEGIN GENERATED` and `END GENERATED`
+comments in `Carve.sublime-syntax` is overwritten.
 
 To add or change a language, change the table in carve-grammars first, then
 re-copy it here and regenerate:

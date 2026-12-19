@@ -33,9 +33,13 @@ END = "  # --- END GENERATED CONTAINER FENCES ---"
 
 # The language token ends where grammar.ebnf's `language_info` class ends, not
 # at `\b`: `c\+\+\b` can never match, and `c\b` claimed `c++` and `c#`.
-BOUNDARY = r"(?![\w+#./-])"
+BOUNDARY = r"(?![A-Za-z0-9_+#./-])"
+# A language word is ASCII (C2-B-225); one space at most precedes it (C2-B-122).
+LANGUAGE_WORD = r"[A-Za-z0-9_+#./-]+"
+# A backtick in the info string makes no opener (C2-B-118): ```js``` is code.
+NO_BACKTICK = r"(?=[^`\n]*$)"
 
-DOC_OPENER = r"^((`)\2{2,})[ \t]*"
+DOC_OPENER = r"^((`)\2{2,}) ?"
 DOC_CAPTURES = ["1: punctuation.definition.raw.begin.carve"]
 DOC_ESCAPE = r"^(\1\2*)\s*$"
 
@@ -45,7 +49,7 @@ DOC_ESCAPE = r"^(\1\2*)\s*$"
 MARKER_LINE = (
     r"^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
     r"""(\{(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^}"'\n])*\})?"""
-    r" +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*"
+    r" +(\[[ xX\-_>?]\] +)?((`)\8{2,}) ?"
 )
 MARKER_CAPTURES = [
     "2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve",
@@ -59,12 +63,20 @@ MARKER_CAPTURES = [
 # marker's own indent is the item's boundary and ends an unclosed fence.
 MARKER_ESCAPE = r"^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])"
 
-BODY = r"^([ \t]+)((`)\3{2,})[ \t]*"
+BODY = r"^([ \t]+)((`)\3{2,}) ?"
 # The body sits AT the opener's indent, so the boundary is a line that does
 # not reach it.
 BODY_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)"
 
 SPECIALS = set("\\.^$|?*+()[]{}")
+
+
+# Letter case is spelled out: `(?i:)` folds non-ASCII letters such as `ſ`
+# onto ASCII ones, and a language word is ASCII (C2-B-225).
+def ascii_char(c):
+    if c.isascii() and c.isalpha():
+        return f"[{c.lower()}{c.upper()}]"
+    return "\\" + c if c in SPECIALS else c
 
 
 def languages():
@@ -74,8 +86,8 @@ def languages():
         embed = row["sublime"]
         if embed is None:
             continue
-        words = "|".join("".join("\\" + c if c in SPECIALS else c for c in w) for w in row["words"])
-        out.append((f"(?i:{words})", embed))
+        words = "|".join("".join(ascii_char(c) for c in w) for w in row["words"])
+        out.append((f"(?:{words})", embed))
     return out
 
 
@@ -83,15 +95,18 @@ def quote(regex):
     return "'" + regex.replace("'", "''") + "'"
 
 
-def emit(lines, indent, opener, captures, lang_group, header_group, escape, note=False):
+def embed_context(embed):
+    return "fence-embed-" + re.sub(r"[^a-z0-9]+", "-", embed.lower().replace("+", "p").removeprefix("scope:")).strip("-")
+
+
+def emit(lines, indent, opener, captures, lang_group, escape, note=False, guard=""):
     pad = " " * indent
     for names, embed in languages():
         lines += [
-            f"{pad}- match: {quote(opener + '(' + names + ')' + BOUNDARY + '(.*)$')}",
+            f"{pad}- match: {quote(opener + guard + '(' + names + ')' + BOUNDARY)}",
             f"{pad}  captures:",
             *(f"{pad}    {c}" for c in captures),
             f"{pad}    {lang_group}: entity.name.type.language.carve",
-            f"{pad}    {header_group}: meta.code-fence.header.carve",
         ]
         if note and embed == "document":
             lines += [
@@ -99,38 +114,64 @@ def emit(lines, indent, opener, captures, lang_group, header_group, escape, note
                 f"{pad}  # fence then closes on an inner one.",
             ]
         lines += [
-            f"{pad}  embed: {embed}",
-            f"{pad}  embed_scope: markup.raw.block.fenced.code.carve",
+            f"{pad}  embed: {embed_context(embed)}",
             f"{pad}  escape: {quote(escape)}",
             f"{pad}  escape_captures:",
             f"{pad}    1: punctuation.definition.raw.end.carve",
         ]
 
 
-def emit_container(lines, opener, captures, lang_group, header_group, escape):
-    emit(lines, 4, opener, captures, lang_group, header_group, escape)
-    # No language: a `=FORMAT` info string is a raw block, not a code fence.
-    closer, boundary = escape.split("|", 1)
-    lines += [
-        f"    - match: {quote(opener + r'(?!=)([^`~\s]+)?(.*)$')}",
-        "      captures:",
-        *(f"        {c}" for c in captures),
-        f"        {lang_group}: entity.name.type.language.carve",
-        f"        {header_group}: meta.code-fence.header.carve",
-        "      push:",
-        "        - meta_scope: markup.raw.block.fenced.code.carve",
-        f"        - match: {quote(closer)}",
-        "          captures:",
-        "            1: punctuation.definition.raw.end.carve",
-        "          pop: true",
-        f"        - match: {quote(boundary)}",
-        "          pop: true",
-    ]
+def emit_container(lines, opener, captures, lang_group, escape):
+    # In a list item a word glued to a backtick falls through to the plain
+    # fence below, as before ASCII language words; the document level keeps
+    # reading such a line as a fence, so no inline span runs into the next.
+    emit(lines, 4, opener, captures, lang_group, escape, guard=NO_BACKTICK)
+    # Another language word, then no language at all, whose first part may
+    # stand glued to the run (C2-B-254).
+    # A glued `=FORMAT` is a raw block, not a code fence.
+    base = opener.removesuffix(" ?") + "(?!=)"
+    for regex, embed, lang in (
+        (base + " ?(" + LANGUAGE_WORD + ")", "fence-plain", True),
+        (base, "fence-plain-first", False),
+    ):
+        lines += [
+            f"    - match: {quote(regex)}",
+            "      captures:",
+            *(f"        {c}" for c in captures),
+            *([f"        {lang_group}: entity.name.type.language.carve"] if lang else []),
+            f"      embed: {embed}",
+            f"      escape: {quote(escape)}",
+            "      escape_captures:",
+            "        1: punctuation.definition.raw.end.carve",
+        ]
+
+
+def emit_embeds(lines):
+    # The opener's rest is the header (attribute blocks, C2-B-254); the code
+    # starts on the next line, so each embed runs header, then body.
+    for embed in sorted({embed for _, embed in languages()}):
+        name = embed_context(embed)
+        lines += [
+            "",
+            f"  {name}:",
+            "    - meta_include_prototype: false",
+            "    - match: ''",
+            f"      push: [{name}-body, code-fence-header]",
+            "",
+            f"  {name}-body:",
+            "    - meta_include_prototype: false",
+            # At the opener's line break, where the one-rule embed began: the
+            # CSV and TSV syntaxes read that break before their header row.
+            "    - match: ''",
+            f"      embed: {embed}",
+            "      embed_scope: markup.raw.block.fenced.code.carve",
+            "      escape: '(?!)'",
+        ]
 
 
 def render_document():
     lines = [DOC_BEGIN, "    # Do not edit by hand: change tools/fence-languages.json and run the script."]
-    emit(lines, 4, DOC_OPENER, DOC_CAPTURES, 3, 4, DOC_ESCAPE, note=True)
+    emit(lines, 4, DOC_OPENER, DOC_CAPTURES, 3, DOC_ESCAPE, note=True)
     lines.append(DOC_END)
     return "\n".join(lines) + "\n"
 
@@ -141,9 +182,10 @@ def render_containers():
         "  # Do not edit by hand: change tools/fence-languages.json and run the script.",
         "  code-blocks-on-a-marker-line:",
     ]
-    emit_container(lines, MARKER_LINE, MARKER_CAPTURES, 9, 10, MARKER_ESCAPE)
+    emit_container(lines, MARKER_LINE, MARKER_CAPTURES, 9, MARKER_ESCAPE)
     lines += ["", "  code-blocks-at-a-body-column:"]
-    emit_container(lines, BODY, ["2: punctuation.definition.raw.begin.carve"], 4, 5, BODY_ESCAPE)
+    emit_container(lines, BODY, ["2: punctuation.definition.raw.begin.carve"], 4, BODY_ESCAPE)
+    emit_embeds(lines)
     lines.append(END)
     return "\n".join(lines) + "\n"
 

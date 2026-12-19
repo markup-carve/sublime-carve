@@ -1,0 +1,39 @@
+  # SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+- ```py {.x}
+  #  ^^ entity.name.type.language.carve
+  #     ^ punctuation.definition.attributes.begin.carve
+  #      ^^ entity.other.attribute-name.class.carve
+  #        ^ punctuation.definition.attributes.end.carve
+  x = 1
+  # ^ source.python
+  ```
+
+- item
+
+  ```py {#c}
+  #     ^ punctuation.definition.attributes.begin.carve
+  #      ^^ entity.other.attribute-name.id.carve
+  y = 2
+  # ^ source.python
+  ```
+
+- ``` {.x}
+  #   ^ punctuation.definition.attributes.begin.carve
+  #    ^^ entity.other.attribute-name.class.carve
+  raw
+  # ^^^ markup.raw.block.fenced.code.carve
+  ```
+
+- ``` =html
+  <b>x</b>
+  # ^ markup.raw.block.fenced.code.carve
+  ```
+
+- ```=html```
+  prose
+  # ^^^^^ -markup.raw.block
+
+- ```jsé```
+  prose
+  # ^^^^^ -source.js
