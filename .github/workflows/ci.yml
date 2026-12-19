@@ -53,6 +53,8 @@ jobs:
       # table, so a table change without regenerating embeds nothing new.
       - name: The generated fence languages are in sync
         run: python3 tools/generate-fence-languages.py --check
+      - name: Check generated colon contexts
+        run: python3 tools/generate-colon-contexts.py --check
 
       # Reaches the network, so a failure means the vendored table is stale (or
       # GitHub is down), not that the syntax is wrong.

@@ -1,0 +1,13 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+::: figure
+::: |
+::: figure
+#   ^^^^^^ -entity.name.type
+```js
+# <- -punctuation.definition.raw.begin.carve
+::::
+:::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+:::
