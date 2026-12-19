@@ -48,22 +48,24 @@ def setting(view, key, default):
     pinned version) without changing the user's global preference.
     """
     if view is not None:
-        # The package's Carve.sublime-settings is syntax-specific, and Sublime
-        # applies it after the project, so the project is read first.
-        value = _project_setting(view, key)
-        if value is not None:
-            return value
         value = view.settings().get(key)
         if value is not None:
             return value
     return sublime.load_settings(SETTINGS_FILE).get(key, default)
 
 
-def _project_setting(view, key):
-    window = view.window() if hasattr(view, "window") else None
-    data = window.project_data() if window is not None else None
+def lint_rules_setting(window, view):
+    """carve_lint_rules: the project's map, else the view's, else the package's.
+
+    Carve.sublime-settings is syntax-specific and Sublime applies it after the
+    project, so its empty default would mask a project map read via the view.
+    """
+    project_data = getattr(window, "project_data", None)
+    data = project_data() if project_data is not None else None
     settings = data.get("settings") if isinstance(data, dict) else None
-    return settings.get(key) if isinstance(settings, dict) else None
+    if isinstance(settings, dict) and settings.get("carve_lint_rules") is not None:
+        return settings["carve_lint_rules"]
+    return setting(view, "carve_lint_rules", {})
 
 
 def carve_binary(view=None):
@@ -499,7 +501,7 @@ class CarveLintCommand(ExecCommand):
 
         command = carve_command(carve_binary(view))
         value = setting(view, "carve_lint_include_root", "project")
-        rules, rules_notice = lint_rules_args(setting(view, "carve_lint_rules", {}))
+        rules, rules_notice = lint_rules_args(lint_rules_setting(self.window, view))
         if project:
             root, notice = project_root(value, folder)
 
