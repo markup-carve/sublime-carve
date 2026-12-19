@@ -33,3 +33,7 @@
 - ```=html```
   prose
   # ^^^^^ -markup.raw.block
+
+- ```jsé```
+  prose
+  # ^^^^^ -source.js

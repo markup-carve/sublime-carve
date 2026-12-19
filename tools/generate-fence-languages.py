@@ -36,6 +36,8 @@ END = "  # --- END GENERATED CONTAINER FENCES ---"
 BOUNDARY = r"(?![A-Za-z0-9_+#./-])"
 # A language word is ASCII (C2-B-225); one space at most precedes it (C2-B-122).
 LANGUAGE_WORD = r"[A-Za-z0-9_+#./-]+"
+# A backtick in the info string makes no opener (C2-B-118): ```js``` is code.
+NO_BACKTICK = r"(?=[^`\n]*$)"
 
 DOC_OPENER = r"^((`)\2{2,}) ?"
 DOC_CAPTURES = ["1: punctuation.definition.raw.begin.carve"]
@@ -69,6 +71,14 @@ BODY_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)"
 SPECIALS = set("\\.^$|?*+()[]{}")
 
 
+# Letter case is spelled out: `(?i:)` folds non-ASCII letters such as `ſ`
+# onto ASCII ones, and a language word is ASCII (C2-B-225).
+def ascii_char(c):
+    if c.isascii() and c.isalpha():
+        return f"[{c.lower()}{c.upper()}]"
+    return "\\" + c if c in SPECIALS else c
+
+
 def languages():
     table = json.loads(TABLE.read_text(encoding="utf-8"))
     out = []
@@ -76,8 +86,8 @@ def languages():
         embed = row["sublime"]
         if embed is None:
             continue
-        words = "|".join("".join("\\" + c if c in SPECIALS else c for c in w) for w in row["words"])
-        out.append((f"(?i:{words})", embed))
+        words = "|".join("".join(ascii_char(c) for c in w) for w in row["words"])
+        out.append((f"(?:{words})", embed))
     return out
 
 
@@ -93,8 +103,7 @@ def emit(lines, indent, opener, captures, lang_group, escape, note=False):
     pad = " " * indent
     for names, embed in languages():
         lines += [
-            # The lookahead keeps case folding from matching a non-ASCII word.
-            f"{pad}- match: {quote(opener + '(?=' + LANGUAGE_WORD + BOUNDARY + ')(' + names + ')' + BOUNDARY)}",
+            f"{pad}- match: {quote(opener + NO_BACKTICK + '(' + names + ')' + BOUNDARY)}",
             f"{pad}  captures:",
             *(f"{pad}    {c}" for c in captures),
             f"{pad}    {lang_group}: entity.name.type.language.carve",
@@ -116,9 +125,7 @@ def emit_container(lines, opener, captures, lang_group, escape):
     emit(lines, 4, opener, captures, lang_group, escape)
     # Another language word, then no language at all, whose first part may
     # stand glued to the run (C2-B-254).
-    # A backtick in the info string makes no opener (C2-B-118): `- ```x```` is
-    # inline code.
-    base = opener.removesuffix(" ?") + "(?=[^`\\n]*$)"
+    base = opener.removesuffix(" ?") + NO_BACKTICK
     for regex, embed, lang in (
         (base + " ?(" + LANGUAGE_WORD + ")", "fence-plain", True),
         (base, "fence-plain-first", False),
