@@ -17,7 +17,7 @@ The syntax reads the Carve 0.2.3 opener attributes and keeps colon closers insid
 
 - `::: mybox {#id}`, `::: {.x}` and a named div followed by further words open a div again, and a sigil div opens with words behind its sigil. `::: figure {#f}` opens a figure group, and a figure opener directly inside a group is a plain div (#130).
 - A longer colon run closes a div or figure group, and a colon run inside a fenced code block stays code instead of closing the div around it (#137).
-- A figure opener nested in another container inside a figure group is a plain div, also when the enclosing divs are wide and separated by short anonymous colon runs (#137, #139).
+- A figure opener nested in another container inside a figure group is a plain div, also when the enclosing divs are wide and a short anonymous colon run stands between them, as long as each wide div is at most 32 colons longer than the shortest one around it (#137, #139, #141).
 
 ### Improvements
 

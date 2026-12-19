@@ -7,7 +7,8 @@ Fixes
   - A longer colon run closes a div, and a colon run inside a code block
     no longer closes the div around it.
   - A figure opener nested in another container inside a figure group is
-    a plain div.
+    a plain div, also inside wide divs separated by short anonymous colon
+    runs.
 
 Improvements
   - The attribute block at the end of a code fence or div opener is colored.
