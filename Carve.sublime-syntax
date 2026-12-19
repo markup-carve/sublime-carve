@@ -80,6 +80,10 @@ variables:
   leaf_line: '::{{ext_name}}{{leaf_label}}(?:\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})*[ \t]*$'
   # A div name glued to its colon run (C2-B-119).
   div_name: '[-0-9A-Za-z_]+'
+  # A valid attribute block (C2-I-028 to C2-I-033) and a glued run of them,
+  # the slot that may end a fence or div opener (C2-B-254).
+  opener_attr_part: '(?:#[-0-9A-Za-z_]+|\.[-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^ \t"''\\|}\n]+)|[A-Za-z][-0-9A-Za-z_]*)'
+  opener_attr_run: '(?:\{ *{{opener_attr_part}}(?: +{{opener_attr_part}})* *\})+'
   opaque: '(?:!?{{link_label}}\({{link_dest}}(?: (?:"(?>\\"|[^"\n])*"|''(?>\\''|[^''\n])*''))?\)|{{url_autolink}}|{{email_autolink}})'
 
 contexts:
@@ -1044,17 +1048,33 @@ contexts:
       escape_captures:
         1: punctuation.definition.raw.end.carve
 
-  # The rest of a code fence opener. Only a run of glued attribute blocks that
-  # ends the line is the opener's attribute slot (C2-B-254); any other brace is
-  # further words and stays plain header text.
+  # The rest of a code fence opener: a title, a label, then the attribute
+  # slot, a glued run of valid blocks that ends the line (C2-B-254). Anything
+  # else is further words, and no brace behind them is an attribute block.
   code-fence-header:
     - meta_include_prototype: false
     - meta_scope: meta.code-fence.header.carve
     - match: '$'
       pop: true
-    - match: '\{(?=[^{}\n]*\}(?:\{[^{}\n]*\})*[ \t]*$)'
+    - match: '"[^"\n]*"|\[[^\]\n]*\]'
+    - match: '(?={{opener_attr_run}}[ \t]*$)'
+      push: opener-attribute-run
+    - match: '[ \t]+'
+    - match: '(?=\S)'
+      push: code-fence-further-words
+
+  code-fence-further-words:
+    - meta_include_prototype: false
+    - match: '$'
+      pop: true
+
+  # Entered only on a run validated to the line end, so no block re-checks it.
+  opener-attribute-run:
+    - match: '\{'
       scope: punctuation.definition.attributes.begin.carve
       push: opener-attribute-block
+    - match: '$'
+      pop: true
 
   opener-attribute-block:
     - meta_scope: meta.attributes.carve
@@ -1064,6 +1084,27 @@ contexts:
     - match: '$'
       pop: true
     - include: attribute-items
+
+  # The parts of a div, admonition or figure-group opener after its name, in
+  # the same order and with the same further-words rule as a fence header.
+  opener-parts:
+    - match: '$'
+      pop: true
+    - match: '"[^"]*"'
+      scope: string.quoted.double.div-title.carve
+    - match: '\[[^\]]*\]'
+      scope: constant.other.reference.div-label.carve
+    - match: '(?={{opener_attr_run}}[ \t]*$)'
+      push: opener-attribute-run
+    - match: '[ \t]+'
+    - match: '(?=\S)'
+      push: opener-further-words
+
+  opener-further-words:
+    - match: '$'
+      pop: true
+    - include: highlight
+    - include: forced-emphasis
 
   # A fence with no embedded language: header, then plain code.
   fence-plain:
@@ -2948,7 +2989,7 @@ contexts:
   # change.
   figure-groups:
     # An attribute run may end the opener and still open the group (C2-B-255).
-    - match: '^[ \t]*(?=(:::+) *figure(?:[ \t]*(?:\{[^{}\n]*\})+)?[ \t]*$)'
+    - match: '^[ \t]*(?=(:::+) *figure(?:[ \t]*{{opener_attr_run}})?[ \t]*$)'
       embed: figure-group-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -2964,9 +3005,7 @@ contexts:
 
   figure-group-opener:
     - meta_scope: markup.other.figure-group.carve
-    - match: '$'
-      pop: true
-    - include: attributes
+    - include: opener-parts
 
   # ----- Container bodies -----
   # Every colon fence holds its body in an embed whose escape is the closer:
@@ -3076,7 +3115,7 @@ contexts:
     # label or a sigil needs the spaces, so `:::[l]`, `:::"T"` and `:::|` are
     # text (C2-B-119, C2-B-196). A tab is never a separator. Attribute blocks
     # end the opener, glued to a name or behind spaces (C2-B-254).
-    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[{])| +[^\s{]+\{))'
+    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])| +(?:{{div_name}} *)?{{opener_attr_run}}[ \t]*$))'
       embed: div-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3091,36 +3130,21 @@ contexts:
       set: [container-body, admonition-opener]
 
   div-container:
-    - match: '(:::+)(?:({{div_name}})| +([^\s{]+)(?=[ \t]*$| *["\[{]))?'
+    - match: '(:::+)(?:({{div_name}})| +([^\s{]+)(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
         3: entity.name.type.div.carve
+        4: entity.name.type.div.carve
       set: [container-body, div-opener]
 
   admonition-opener:
     - meta_scope: markup.other.admonition.carve
-    - match: '"[^"]*"'
-      scope: string.quoted.double.div-title.carve
-    - match: '\[[^\]]*\]'
-      scope: constant.other.reference.div-label.carve
-    - match: '$'
-      pop: true
-    - include: highlight
-    - include: forced-emphasis
-    - include: attributes
+    - include: opener-parts
 
   div-opener:
     - meta_scope: markup.other.div.carve
-    - match: '"[^"]*"'
-      scope: string.quoted.double.div-title.carve
-    - match: '\[[^\]]*\]'
-      scope: constant.other.reference.div-label.carve
-    - match: '$'
-      pop: true
-    - include: highlight
-    - include: forced-emphasis
-    - include: attributes
+    - include: opener-parts
 
   # ----- Tables -----
   tables:

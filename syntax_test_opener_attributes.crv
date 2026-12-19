@@ -68,8 +68,24 @@ x;
 ```
 
 ```js {.x} {.y}
-#     ^^^^ -meta.attributes
-#          ^^^^ meta.attributes.carve
+#     ^^^^^^^^^ -meta.attributes
+x;
+```
+
+```js {title="a}b"}
+#     ^^^^^^^^^^^^^ meta.attributes.carve
+#            ^^^^^ string.quoted.double.attribute.carve
+#                 ^ punctuation.definition.attributes.end.carve
+x;
+```
+
+```js {=oops=}
+#     ^^^^^^^^ -meta.attributes
+x;
+```
+
+```js foo {.x}
+#         ^^^^ -meta.attributes
 x;
 ```
 
@@ -143,3 +159,21 @@ body
 body
 :::
 # <- punctuation.definition.div.carve
+
+::: [lab]{.x}
+#   ^^^^^ constant.other.reference.div-label.carve
+#   ^^^^^ -entity.name.type
+#        ^ punctuation.definition.attributes.begin.carve
+body
+:::
+
+::: note {.x} "T"
+#        ^^^^^^^^ -meta.attributes -string
+body
+:::
+
+::: figure {title="a}b"}
+#   ^^^^^^ entity.name.type.figure-group.carve
+#          ^^^^^^^^^^^^^ meta.attributes.carve
+body
+:::
