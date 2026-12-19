@@ -1,0 +1,145 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+```js {.x #id}
+# <- punctuation.definition.raw.begin.carve
+#  ^^ entity.name.type.language.carve
+#    ^^^^^^^^^ meta.code-fence.header.carve
+#     ^ punctuation.definition.attributes.begin.carve
+#     ^^^^^^^^ meta.attributes.carve
+#      ^^ entity.other.attribute-name.class.carve
+#         ^^^ entity.other.attribute-name.id.carve
+#            ^ punctuation.definition.attributes.end.carve
+#     ^^^^^^^^ -markup.raw.block
+let a = 1;
+# <- markup.raw.block.fenced.code.carve source.js
+```
+# <- punctuation.definition.raw.end.carve
+
+after
+# <- -markup.raw -source.js
+
+```js{.x}
+#    ^ punctuation.definition.attributes.begin.carve
+#     ^^ entity.other.attribute-name.class.carve
+#       ^ punctuation.definition.attributes.end.carve
+let b = 2;
+# <- source.js
+```
+
+``` {.x}
+#   ^ punctuation.definition.attributes.begin.carve
+#    ^^ entity.other.attribute-name.class.carve
+#      ^ punctuation.definition.attributes.end.carve
+plain {.y}
+# <- markup.raw.block.fenced.code.carve
+#     ^^^^ -meta.attributes
+```
+# <- punctuation.definition.raw.end.carve
+
+```{.x}
+# <- punctuation.definition.raw.begin.carve
+#  ^ punctuation.definition.attributes.begin.carve
+#  ^^^^ -entity.name.type.language
+#   ^^ entity.other.attribute-name.class.carve
+```
+
+```mermaid {#m}
+#  ^^^^^^^ entity.name.type.language.carve
+#          ^ punctuation.definition.attributes.begin.carve
+#           ^^ entity.other.attribute-name.id.carve
+graph TD
+```
+
+```js "T" [l] {.x}{key="v"}
+#     ^^^^^^^^ -meta.attributes
+#             ^^^^^^^^^^^^^ meta.attributes.carve
+#              ^^ entity.other.attribute-name.class.carve
+#                ^ punctuation.definition.attributes.end.carve
+#                 ^ punctuation.definition.attributes.begin.carve
+#                  ^^^ entity.other.attribute-name.carve
+#                      ^^^ string.quoted.double.attribute.carve
+x;
+```
+
+```js {.x} more
+#     ^^^^^^^^^ -meta.attributes
+#     ^^^^^^^^^ meta.code-fence.header.carve
+x;
+```
+
+```js {.x} {.y}
+#     ^^^^ -meta.attributes
+#          ^^^^ meta.attributes.carve
+x;
+```
+
+```=html {.x}
+#        ^^^^ -meta.attributes
+<b>x</b>
+```
+
+::: mybox {#id}
+# <- punctuation.definition.div.carve
+#   ^^^^^ entity.name.type.div.carve
+#         ^ punctuation.definition.attributes.begin.carve
+#          ^^^ entity.other.attribute-name.id.carve
+#             ^ punctuation.definition.attributes.end.carve
+body
+:::
+# <- punctuation.definition.div.carve
+
+:::mybox{.x}
+#  ^^^^^ entity.name.type.div.carve
+#       ^ punctuation.definition.attributes.begin.carve
+#        ^^ entity.other.attribute-name.class.carve
+body
+:::
+
+::: {.x}
+# <- punctuation.definition.div.carve
+#   ^ punctuation.definition.attributes.begin.carve
+#    ^^ entity.other.attribute-name.class.carve
+body
+:::
+# <- punctuation.definition.div.carve
+
+::: mybox "T" [l] {.x}
+#   ^^^^^ entity.name.type.div.carve
+#         ^^^ string.quoted.double.div-title.carve
+#             ^^^ constant.other.reference.div-label.carve
+#                  ^^ entity.other.attribute-name.class.carve
+body
+:::
+
+::: note {.x}
+#   ^^^^ entity.name.type.admonition.carve
+#         ^^ entity.other.attribute-name.class.carve
+body
+:::
+
+::: figure {#f}
+# <- punctuation.definition.figure-group.carve
+#   ^^^^^^ entity.name.type.figure-group.carve
+#          ^ punctuation.definition.attributes.begin.carve
+#           ^^ entity.other.attribute-name.id.carve
+body
+:::
+
+:::{.x}
+# <- -punctuation.definition.div
+
+::: mybox{.x}
+#   ^^^^^ entity.name.type.div.carve
+#        ^ punctuation.definition.attributes.begin.carve
+#         ^^ entity.other.attribute-name.class.carve
+body
+:::
+# <- punctuation.definition.div.carve
+
+::: figure{#f}{.g}
+#   ^^^^^^ entity.name.type.figure-group.carve
+#          ^^ entity.other.attribute-name.id.carve
+#              ^^ entity.other.attribute-name.class.carve
+body
+:::
+# <- punctuation.definition.div.carve

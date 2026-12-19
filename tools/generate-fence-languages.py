@@ -83,15 +83,18 @@ def quote(regex):
     return "'" + regex.replace("'", "''") + "'"
 
 
-def emit(lines, indent, opener, captures, lang_group, header_group, escape, note=False):
+def embed_context(embed):
+    return "fence-embed-" + re.sub(r"[^a-z0-9]+", "-", embed.lower().replace("+", "p").removeprefix("scope:")).strip("-")
+
+
+def emit(lines, indent, opener, captures, lang_group, escape, note=False):
     pad = " " * indent
     for names, embed in languages():
         lines += [
-            f"{pad}- match: {quote(opener + '(' + names + ')' + BOUNDARY + '(.*)$')}",
+            f"{pad}- match: {quote(opener + '(' + names + ')' + BOUNDARY)}",
             f"{pad}  captures:",
             *(f"{pad}    {c}" for c in captures),
             f"{pad}    {lang_group}: entity.name.type.language.carve",
-            f"{pad}    {header_group}: meta.code-fence.header.carve",
         ]
         if note and embed == "document":
             lines += [
@@ -99,38 +102,53 @@ def emit(lines, indent, opener, captures, lang_group, header_group, escape, note
                 f"{pad}  # fence then closes on an inner one.",
             ]
         lines += [
-            f"{pad}  embed: {embed}",
-            f"{pad}  embed_scope: markup.raw.block.fenced.code.carve",
+            f"{pad}  embed: {embed_context(embed)}",
             f"{pad}  escape: {quote(escape)}",
             f"{pad}  escape_captures:",
             f"{pad}    1: punctuation.definition.raw.end.carve",
         ]
 
 
-def emit_container(lines, opener, captures, lang_group, header_group, escape):
-    emit(lines, 4, opener, captures, lang_group, header_group, escape)
+def emit_container(lines, opener, captures, lang_group, escape):
+    emit(lines, 4, opener, captures, lang_group, escape)
     # No language: a `=FORMAT` info string is a raw block, not a code fence.
-    closer, boundary = escape.split("|", 1)
     lines += [
-        f"    - match: {quote(opener + r'(?!=)([^`~\s]+)?(.*)$')}",
+        f"    - match: {quote(opener + r'(?!=)([^`~\s{]+)?')}",
         "      captures:",
         *(f"        {c}" for c in captures),
         f"        {lang_group}: entity.name.type.language.carve",
-        f"        {header_group}: meta.code-fence.header.carve",
-        "      push:",
-        "        - meta_scope: markup.raw.block.fenced.code.carve",
-        f"        - match: {quote(closer)}",
-        "          captures:",
-        "            1: punctuation.definition.raw.end.carve",
-        "          pop: true",
-        f"        - match: {quote(boundary)}",
-        "          pop: true",
+        "      embed: fence-plain",
+        "      embed_scope: markup.raw.block.fenced.code.carve",
+        f"      escape: {quote(escape)}",
+        "      escape_captures:",
+        "        1: punctuation.definition.raw.end.carve",
     ]
+
+
+def emit_embeds(lines):
+    # The opener's rest is the header (attribute blocks, C2-B-254); the code
+    # starts on the next line, so each embed runs header, then body.
+    for embed in sorted({embed for _, embed in languages()}):
+        name = embed_context(embed)
+        lines += [
+            "",
+            f"  {name}:",
+            "    - meta_include_prototype: false",
+            "    - match: ''",
+            f"      push: [{name}-body, code-fence-header]",
+            "",
+            f"  {name}-body:",
+            "    - meta_include_prototype: false",
+            "    - match: '^'",
+            f"      embed: {embed}",
+            "      embed_scope: markup.raw.block.fenced.code.carve",
+            "      escape: '(?!)'",
+        ]
 
 
 def render_document():
     lines = [DOC_BEGIN, "    # Do not edit by hand: change tools/fence-languages.json and run the script."]
-    emit(lines, 4, DOC_OPENER, DOC_CAPTURES, 3, 4, DOC_ESCAPE, note=True)
+    emit(lines, 4, DOC_OPENER, DOC_CAPTURES, 3, DOC_ESCAPE, note=True)
     lines.append(DOC_END)
     return "\n".join(lines) + "\n"
 
@@ -141,9 +159,10 @@ def render_containers():
         "  # Do not edit by hand: change tools/fence-languages.json and run the script.",
         "  code-blocks-on-a-marker-line:",
     ]
-    emit_container(lines, MARKER_LINE, MARKER_CAPTURES, 9, 10, MARKER_ESCAPE)
+    emit_container(lines, MARKER_LINE, MARKER_CAPTURES, 9, MARKER_ESCAPE)
     lines += ["", "  code-blocks-at-a-body-column:"]
-    emit_container(lines, BODY, ["2: punctuation.definition.raw.begin.carve"], 4, 5, BODY_ESCAPE)
+    emit_container(lines, BODY, ["2: punctuation.definition.raw.begin.carve"], 4, BODY_ESCAPE)
+    emit_embeds(lines)
     lines.append(END)
     return "\n".join(lines) + "\n"
 

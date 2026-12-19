@@ -579,560 +579,451 @@ contexts:
     # or longer, so a sample may hold shorter or other-character fences.
     # --- BEGIN GENERATED FENCE LANGUAGES (tools/generate-fence-languages.py) ---
     # Do not edit by hand: change tools/fence-languages.json and run the script.
-    - match: '^((`)\2{2,})[ \t]*((?i:carve|crv))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:carve|crv))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
       # Not `main`: main's `set` swaps out the embed's base and the outer
       # fence then closes on an inner one.
-      embed: document
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-document
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:js|javascript|mjs|cjs|node))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:js|javascript|mjs|cjs|node))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.js
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-js
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:jsx))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:jsx))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.jsx
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-jsx
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:ts|typescript|mts|cts))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:ts|typescript|mts|cts))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.ts
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-ts
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:tsx))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:tsx))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.tsx
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-tsx
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:json|json5))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:json|json5))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.json
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-json
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:jsonc))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:jsonc))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.json
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-json
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:yaml|yml))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:yaml|yml))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.yaml
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-yaml
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:toml))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:toml))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.toml
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-toml
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:csv))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:csv))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.csv.carve
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-csv-carve
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:tsv))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:tsv))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.tsv.carve
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-tsv-carve
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:html|htm|xhtml))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:html|htm|xhtml))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.html.basic
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-html-basic
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:xml|svg|xsd))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:xml|svg|xsd))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.xml
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-xml
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:xsl|xslt))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:xsl|xslt))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.xml
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-xml
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:css))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:css))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.css
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-css
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:php))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:php))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.php
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-php
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:python|py|py3))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:python|py|py3))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.python
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-python
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:ruby|rb))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:ruby|rb))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.ruby
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-ruby
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:rust|rs))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:rust|rs))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.rust
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-rust
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:go|golang))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:go|golang))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.go
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-go
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:java))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:java))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.java
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-java
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:c|h))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:c|h))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.c
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-c
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:cpp|c\+\+|cxx|cc|hpp))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:cpp|c\+\+|cxx|cc|hpp))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.c++
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-cpp
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:cs|csharp|c#))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:cs|csharp|c#))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.cs
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-cs
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:objc|objectivec|objective-c))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:objc|objectivec|objective-c))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.objc
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-objc
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:objcpp|objective-cpp))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:objcpp|objective-cpp))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.objc++
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-objcpp
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:sh|bash|shell))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:sh|bash|shell))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.shell.bash
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-shell-bash
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:zsh))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:zsh))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.shell.zsh
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-shell-zsh
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:bat|batch|cmd|dosbatch))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:bat|batch|cmd|dosbatch))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.dosbatch
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-dosbatch
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:sql))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:sql))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.sql
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-sql
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:lua))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:lua))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.lua
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-lua
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:perl|pl))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:perl|pl))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.perl
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-perl
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:r))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:r))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.r
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-r
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:clojure|clj|cljs|edn))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:clojure|clj|cljs|edn))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.clojure
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-clojure
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:groovy|gradle))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:groovy|gradle))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.groovy
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-groovy
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:markdown|md))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:markdown|md))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.html.markdown
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-html-markdown
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:rst|restructuredtext))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:rst|restructuredtext))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.restructuredtext
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-restructuredtext
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:latex|tex))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:latex|tex))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.tex.latex
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-tex-latex
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:bibtex|bib))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:bibtex|bib))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.bibtex
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-bibtex
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:diff|patch))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:diff|patch))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.diff
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-diff
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:makefile|make))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:makefile|make))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.makefile
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-makefile
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:haskell|hs))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:haskell|hs))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.haskell
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-haskell
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:scala))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:scala))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.scala
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-scala
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:erlang|erl))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:erlang|erl))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.erlang
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-erlang
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:ocaml))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:ocaml))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.ocaml
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-ocaml
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:lisp))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:lisp))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.lisp
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-lisp
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:d))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:d))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.d
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-d
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:matlab))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:matlab))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.matlab
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-matlab
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:pascal))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:pascal))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.pascal
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-pascal
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:tcl))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:tcl))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.tcl
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-tcl
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:applescript))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:applescript))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.applescript
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-applescript
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:dot|graphviz))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:dot|graphviz))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.dot
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-dot
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:regexp|regex))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:regexp|regex))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:source.regexp
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-source-regexp
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:erb))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:erb))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.html.rails
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-html-rails
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})[ \t]*((?i:haml))(?![\w+#./-])(.*)$'
+    - match: '^((`)\2{2,})[ \t]*((?i:haml))(?![\w+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
-        4: meta.code-fence.header.carve
-      embed: scope:text.haml
-      embed_scope: markup.raw.block.fenced.code.carve
+      embed: fence-embed-text-haml
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
     # --- END GENERATED FENCE LANGUAGES ---
-    - match: '^((`)\2{2,})\s*([^`~\s]+)?(.*)$'
+    # A raw fence takes no attributes (C2-B-105), so its rest stays one header.
+    - match: '^((`)\2{2,})\s*(=[^`~\s]*)(.*)$'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1143,11 +1034,51 @@ contexts:
           captures:
             1: punctuation.definition.raw.end.carve
           pop: true
+    - match: '^((`)\2{2,})\s*([^`~\s{]+)?'
+      captures:
+        1: punctuation.definition.raw.begin.carve
+        3: entity.name.type.language.carve
+      embed: fence-plain
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '^(\1\2*)\s*$'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  # The rest of a code fence opener. Only a run of glued attribute blocks that
+  # ends the line is the opener's attribute slot (C2-B-254); any other brace is
+  # further words and stays plain header text.
+  code-fence-header:
+    - meta_include_prototype: false
+    - meta_scope: meta.code-fence.header.carve
+    - match: '$'
+      pop: true
+    - match: '\{(?=[^{}\n]*\}(?:\{[^{}\n]*\})*[ \t]*$)'
+      scope: punctuation.definition.attributes.begin.carve
+      push: opener-attribute-block
+
+  opener-attribute-block:
+    - meta_scope: meta.attributes.carve
+    - match: '\}'
+      scope: punctuation.definition.attributes.end.carve
+      pop: true
+    - match: '$'
+      pop: true
+    - include: attribute-items
+
+  # A fence with no embedded language: header, then plain code.
+  fence-plain:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-plain-body, code-fence-header]
+
+  fence-plain-body:
+    - meta_include_prototype: false
+    - match: '[^\n]*\n?'
 
   # --- BEGIN GENERATED CONTAINER FENCES (tools/generate-fence-languages.py) ---
   # Do not edit by hand: change tools/fence-languages.json and run the script.
   code-blocks-on-a-marker-line:
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:carve|crv))(?![\w+#./-])(.*)$'
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:carve|crv))(?![\w+#./-])'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -1156,1405 +1087,1813 @@ contexts:
         6: constant.language.task-list.carve
         7: punctuation.definition.raw.begin.carve
         9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: document
+      embed: fence-embed-document
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:js|javascript|mjs|cjs|node))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-js
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:jsx))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-jsx
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:ts|typescript|mts|cts))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-ts
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:tsx))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-tsx
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:json|json5))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-json
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:jsonc))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-json
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:yaml|yml))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-yaml
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:toml))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-toml
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:csv))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-csv-carve
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:tsv))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-tsv-carve
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:html|htm|xhtml))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-html-basic
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:xml|svg|xsd))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-xml
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:xsl|xslt))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-xml
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:css))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-css
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:php))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-php
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:python|py|py3))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-python
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:ruby|rb))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-ruby
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:rust|rs))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-rust
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:go|golang))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-go
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:java))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-java
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:c|h))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-c
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:cpp|c\+\+|cxx|cc|hpp))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-cpp
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:cs|csharp|c#))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-cs
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:objc|objectivec|objective-c))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-objc
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:objcpp|objective-cpp))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-objcpp
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:sh|bash|shell))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-shell-bash
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:zsh))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-shell-zsh
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:bat|batch|cmd|dosbatch))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-dosbatch
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:sql))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-sql
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:lua))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-lua
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:perl|pl))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-perl
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:r))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-r
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:clojure|clj|cljs|edn))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-clojure
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:groovy|gradle))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-groovy
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:markdown|md))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-html-markdown
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:rst|restructuredtext))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-restructuredtext
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:latex|tex))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-tex-latex
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:bibtex|bib))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-bibtex
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:diff|patch))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-diff
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:makefile|make))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-makefile
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:haskell|hs))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-haskell
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:scala))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-scala
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:erlang|erl))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-erlang
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:ocaml))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-ocaml
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:lisp))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-lisp
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:d))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-d
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:matlab))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-matlab
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:pascal))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-pascal
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:tcl))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-tcl
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:applescript))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-applescript
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:dot|graphviz))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-dot
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:regexp|regex))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-source-regexp
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:erb))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-html-rails
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:haml))(?![\w+#./-])'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-embed-text-haml
+      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*(?!=)([^`~\s{]+)?'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+        5: meta.attributes.carve
+        6: constant.language.task-list.carve
+        7: punctuation.definition.raw.begin.carve
+        9: entity.name.type.language.carve
+      embed: fence-plain
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:js|javascript|mjs|cjs|node))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.js
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:jsx))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.jsx
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:ts|typescript|mts|cts))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.ts
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:tsx))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.tsx
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:json|json5))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.json
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:jsonc))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.json
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:yaml|yml))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.yaml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:toml))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.toml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:csv))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.csv.carve
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:tsv))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.tsv.carve
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:html|htm|xhtml))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.html.basic
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:xml|svg|xsd))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.xml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:xsl|xslt))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.xml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:css))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.css
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:php))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.php
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:python|py|py3))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.python
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:ruby|rb))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.ruby
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:rust|rs))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.rust
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:go|golang))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.go
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:java))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.java
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:c|h))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.c
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:cpp|c\+\+|cxx|cc|hpp))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.c++
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:cs|csharp|c#))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.cs
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:objc|objectivec|objective-c))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.objc
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:objcpp|objective-cpp))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.objc++
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:sh|bash|shell))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.shell.bash
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:zsh))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.shell.zsh
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:bat|batch|cmd|dosbatch))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.dosbatch
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:sql))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.sql
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:lua))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.lua
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:perl|pl))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.perl
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:r))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.r
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:clojure|clj|cljs|edn))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.clojure
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:groovy|gradle))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.groovy
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:markdown|md))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.html.markdown
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:rst|restructuredtext))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.restructuredtext
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:latex|tex))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.tex.latex
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:bibtex|bib))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.bibtex
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:diff|patch))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.diff
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:makefile|make))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.makefile
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:haskell|hs))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.haskell
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:scala))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.scala
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:erlang|erl))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.erlang
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:ocaml))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.ocaml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:lisp))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.lisp
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:d))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.d
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:matlab))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.matlab
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:pascal))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.pascal
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:tcl))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.tcl
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:applescript))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.applescript
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:dot|graphviz))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.dot
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:regexp|regex))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:source.regexp
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:erb))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.html.rails
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*((?i:haml))(?![\w+#./-])(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      embed: scope:text.haml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*(?!=)([^`~\s]+)?(.*)$'
-      captures:
-        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
-        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
-        4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: meta.attributes.carve
-        6: constant.language.task-list.carve
-        7: punctuation.definition.raw.begin.carve
-        9: entity.name.type.language.carve
-        10: meta.code-fence.header.carve
-      push:
-        - meta_scope: markup.raw.block.fenced.code.carve
-        - match: '^[ \t]+(\7\8*)\s*$'
-          captures:
-            1: punctuation.definition.raw.end.carve
-          pop: true
-        - match: '^(?![ \t]*$)(?!\1[ \t])'
-          pop: true
 
   code-blocks-at-a-body-column:
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:carve|crv))(?![\w+#./-])(.*)$'
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:carve|crv))(?![\w+#./-])'
       captures:
         2: punctuation.definition.raw.begin.carve
         4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
+      embed: fence-embed-document
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:js|javascript|mjs|cjs|node))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-js
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:jsx))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-jsx
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:ts|typescript|mts|cts))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-ts
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:tsx))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-tsx
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:json|json5))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-json
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:jsonc))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-json
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:yaml|yml))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-yaml
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:toml))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-toml
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:csv))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-csv-carve
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:tsv))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-tsv-carve
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:html|htm|xhtml))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-html-basic
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:xml|svg|xsd))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-xml
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:xsl|xslt))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-xml
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:css))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-css
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:php))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-php
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:python|py|py3))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-python
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:ruby|rb))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-ruby
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:rust|rs))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-rust
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:go|golang))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-go
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:java))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-java
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:c|h))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-c
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:cpp|c\+\+|cxx|cc|hpp))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-cpp
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:cs|csharp|c#))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-cs
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:objc|objectivec|objective-c))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-objc
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:objcpp|objective-cpp))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-objcpp
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:sh|bash|shell))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-shell-bash
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:zsh))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-shell-zsh
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:bat|batch|cmd|dosbatch))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-dosbatch
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:sql))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-sql
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:lua))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-lua
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:perl|pl))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-perl
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:r))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-r
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:clojure|clj|cljs|edn))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-clojure
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:groovy|gradle))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-groovy
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:markdown|md))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-html-markdown
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:rst|restructuredtext))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-restructuredtext
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:latex|tex))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-tex-latex
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:bibtex|bib))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-bibtex
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:diff|patch))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-diff
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:makefile|make))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-makefile
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:haskell|hs))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-haskell
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:scala))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-scala
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:erlang|erl))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-erlang
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:ocaml))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-ocaml
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:lisp))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-lisp
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:d))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-d
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:matlab))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-matlab
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:pascal))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-pascal
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:tcl))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-tcl
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:applescript))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-applescript
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:dot|graphviz))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-dot
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:regexp|regex))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-source-regexp
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:erb))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-html-rails
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:haml))(?![\w+#./-])'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-embed-text-haml
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+    - match: '^([ \t]+)((`)\3{2,})[ \t]*(?!=)([^`~\s{]+)?'
+      captures:
+        2: punctuation.definition.raw.begin.carve
+        4: entity.name.type.language.carve
+      embed: fence-plain
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  fence-embed-document:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-document-body, code-fence-header]
+
+  fence-embed-document-body:
+    - meta_include_prototype: false
+    - match: '^'
       embed: document
       embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:js|javascript|mjs|cjs|node))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.js
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:jsx))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.jsx
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:ts|typescript|mts|cts))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.ts
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:tsx))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.tsx
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:json|json5))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.json
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:jsonc))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.json
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:yaml|yml))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.yaml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:toml))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.toml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:csv))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.csv.carve
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:tsv))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.tsv.carve
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:html|htm|xhtml))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.html.basic
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:xml|svg|xsd))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.xml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:xsl|xslt))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.xml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:css))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.css
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:php))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.php
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:python|py|py3))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.python
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:ruby|rb))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.ruby
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:rust|rs))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.rust
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:go|golang))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.go
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:java))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.java
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:c|h))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.c
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:cpp|c\+\+|cxx|cc|hpp))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.c++
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:cs|csharp|c#))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.cs
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:objc|objectivec|objective-c))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.objc
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:objcpp|objective-cpp))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.objc++
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:sh|bash|shell))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.shell.bash
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:zsh))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.shell.zsh
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:bat|batch|cmd|dosbatch))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.dosbatch
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:sql))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.sql
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:lua))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.lua
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:perl|pl))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.perl
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:r))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.r
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:clojure|clj|cljs|edn))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.clojure
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:groovy|gradle))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.groovy
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:markdown|md))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.html.markdown
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:rst|restructuredtext))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.restructuredtext
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:latex|tex))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.tex.latex
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:bibtex|bib))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.bibtex
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:diff|patch))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.diff
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:makefile|make))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.makefile
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:haskell|hs))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.haskell
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:scala))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.scala
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:erlang|erl))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.erlang
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:ocaml))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.ocaml
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:lisp))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.lisp
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:d))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.d
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:matlab))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.matlab
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:pascal))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.pascal
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:tcl))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:source.tcl
-      embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:applescript))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
+      escape: '(?!)'
+
+  fence-embed-source-applescript:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-applescript-body, code-fence-header]
+
+  fence-embed-source-applescript-body:
+    - meta_include_prototype: false
+    - match: '^'
       embed: scope:source.applescript
       embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:dot|graphviz))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
+      escape: '(?!)'
+
+  fence-embed-source-c:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-c-body, code-fence-header]
+
+  fence-embed-source-c-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.c
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-cpp:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-cpp-body, code-fence-header]
+
+  fence-embed-source-cpp-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.c++
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-clojure:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-clojure-body, code-fence-header]
+
+  fence-embed-source-clojure-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.clojure
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-cs:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-cs-body, code-fence-header]
+
+  fence-embed-source-cs-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.cs
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-css:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-css-body, code-fence-header]
+
+  fence-embed-source-css-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.css
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-d:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-d-body, code-fence-header]
+
+  fence-embed-source-d-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.d
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-diff:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-diff-body, code-fence-header]
+
+  fence-embed-source-diff-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.diff
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-dosbatch:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-dosbatch-body, code-fence-header]
+
+  fence-embed-source-dosbatch-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.dosbatch
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-dot:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-dot-body, code-fence-header]
+
+  fence-embed-source-dot-body:
+    - meta_include_prototype: false
+    - match: '^'
       embed: scope:source.dot
       embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:regexp|regex))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
+      escape: '(?!)'
+
+  fence-embed-source-erlang:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-erlang-body, code-fence-header]
+
+  fence-embed-source-erlang-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.erlang
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-go:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-go-body, code-fence-header]
+
+  fence-embed-source-go-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.go
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-groovy:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-groovy-body, code-fence-header]
+
+  fence-embed-source-groovy-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.groovy
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-haskell:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-haskell-body, code-fence-header]
+
+  fence-embed-source-haskell-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.haskell
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-java:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-java-body, code-fence-header]
+
+  fence-embed-source-java-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.java
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-js:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-js-body, code-fence-header]
+
+  fence-embed-source-js-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.js
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-json:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-json-body, code-fence-header]
+
+  fence-embed-source-json-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.json
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-jsx:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-jsx-body, code-fence-header]
+
+  fence-embed-source-jsx-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.jsx
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-lisp:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-lisp-body, code-fence-header]
+
+  fence-embed-source-lisp-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.lisp
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-lua:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-lua-body, code-fence-header]
+
+  fence-embed-source-lua-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.lua
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-makefile:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-makefile-body, code-fence-header]
+
+  fence-embed-source-makefile-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.makefile
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-matlab:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-matlab-body, code-fence-header]
+
+  fence-embed-source-matlab-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.matlab
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-objc:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-objc-body, code-fence-header]
+
+  fence-embed-source-objc-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.objc
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-objcpp:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-objcpp-body, code-fence-header]
+
+  fence-embed-source-objcpp-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.objc++
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-ocaml:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-ocaml-body, code-fence-header]
+
+  fence-embed-source-ocaml-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.ocaml
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-pascal:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-pascal-body, code-fence-header]
+
+  fence-embed-source-pascal-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.pascal
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-perl:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-perl-body, code-fence-header]
+
+  fence-embed-source-perl-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.perl
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-php:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-php-body, code-fence-header]
+
+  fence-embed-source-php-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.php
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-python:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-python-body, code-fence-header]
+
+  fence-embed-source-python-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.python
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-r:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-r-body, code-fence-header]
+
+  fence-embed-source-r-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.r
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-regexp:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-regexp-body, code-fence-header]
+
+  fence-embed-source-regexp-body:
+    - meta_include_prototype: false
+    - match: '^'
       embed: scope:source.regexp
       embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:erb))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      embed: scope:text.html.rails
+      escape: '(?!)'
+
+  fence-embed-source-ruby:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-ruby-body, code-fence-header]
+
+  fence-embed-source-ruby-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.ruby
       embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*((?i:haml))(?![\w+#./-])(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
+      escape: '(?!)'
+
+  fence-embed-source-rust:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-rust-body, code-fence-header]
+
+  fence-embed-source-rust-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.rust
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-scala:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-scala-body, code-fence-header]
+
+  fence-embed-source-scala-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.scala
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-shell-bash:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-shell-bash-body, code-fence-header]
+
+  fence-embed-source-shell-bash-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.shell.bash
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-shell-zsh:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-shell-zsh-body, code-fence-header]
+
+  fence-embed-source-shell-zsh-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.shell.zsh
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-sql:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-sql-body, code-fence-header]
+
+  fence-embed-source-sql-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.sql
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-tcl:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-tcl-body, code-fence-header]
+
+  fence-embed-source-tcl-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.tcl
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-toml:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-toml-body, code-fence-header]
+
+  fence-embed-source-toml-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.toml
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-ts:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-ts-body, code-fence-header]
+
+  fence-embed-source-ts-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.ts
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-tsx:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-tsx-body, code-fence-header]
+
+  fence-embed-source-tsx-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.tsx
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-source-yaml:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-source-yaml-body, code-fence-header]
+
+  fence-embed-source-yaml-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:source.yaml
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-bibtex:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-bibtex-body, code-fence-header]
+
+  fence-embed-text-bibtex-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.bibtex
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-csv-carve:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-csv-carve-body, code-fence-header]
+
+  fence-embed-text-csv-carve-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.csv.carve
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-haml:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-haml-body, code-fence-header]
+
+  fence-embed-text-haml-body:
+    - meta_include_prototype: false
+    - match: '^'
       embed: scope:text.haml
       embed_scope: markup.raw.block.fenced.code.carve
-      escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
-      escape_captures:
-        1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})[ \t]*(?!=)([^`~\s]+)?(.*)$'
-      captures:
-        2: punctuation.definition.raw.begin.carve
-        4: entity.name.type.language.carve
-        5: meta.code-fence.header.carve
-      push:
-        - meta_scope: markup.raw.block.fenced.code.carve
-        - match: '^[ \t]+(\2\3*)\s*$'
-          captures:
-            1: punctuation.definition.raw.end.carve
-          pop: true
-        - match: '^(?![ \t]*$)(?!\1)'
-          pop: true
+      escape: '(?!)'
+
+  fence-embed-text-html-basic:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-html-basic-body, code-fence-header]
+
+  fence-embed-text-html-basic-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.html.basic
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-html-markdown:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-html-markdown-body, code-fence-header]
+
+  fence-embed-text-html-markdown-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.html.markdown
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-html-rails:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-html-rails-body, code-fence-header]
+
+  fence-embed-text-html-rails-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.html.rails
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-restructuredtext:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-restructuredtext-body, code-fence-header]
+
+  fence-embed-text-restructuredtext-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.restructuredtext
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-tex-latex:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-tex-latex-body, code-fence-header]
+
+  fence-embed-text-tex-latex-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.tex.latex
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-tsv-carve:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-tsv-carve-body, code-fence-header]
+
+  fence-embed-text-tsv-carve-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.tsv.carve
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
+
+  fence-embed-text-xml:
+    - meta_include_prototype: false
+    - match: ''
+      push: [fence-embed-text-xml-body, code-fence-header]
+
+  fence-embed-text-xml-body:
+    - meta_include_prototype: false
+    - match: '^'
+      embed: scope:text.xml
+      embed_scope: markup.raw.block.fenced.code.carve
+      escape: '(?!)'
   # --- END GENERATED CONTAINER FENCES ---
 
   # ----- Raw blocks (%%% FORMAT ... %%%) -----
@@ -2608,7 +2947,8 @@ contexts:
   # a multi-line region is what it would take here too, and is not part of this
   # change.
   figure-groups:
-    - match: '^[ \t]*(?=(:::+) *figure[ \t]*$)'
+    # An attribute run may end the opener and still open the group (C2-B-255).
+    - match: '^[ \t]*(?=(:::+) *figure(?:[ \t]*(?:\{[^{}\n]*\})+)?[ \t]*$)'
       embed: figure-group-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -2616,12 +2956,17 @@ contexts:
         1: punctuation.definition.div.carve
 
   figure-group-container:
-    - match: '(:::+) *(figure)[ \t]*$'
-      scope: markup.other.figure-group.carve
+    - match: '(:::+) *(figure)'
       captures:
         1: punctuation.definition.figure-group.carve
         2: entity.name.type.figure-group.carve
-      set: container-body
+      set: [container-body, figure-group-opener]
+
+  figure-group-opener:
+    - meta_scope: markup.other.figure-group.carve
+    - match: '$'
+      pop: true
+    - include: attributes
 
   # ----- Container bodies -----
   # Every colon fence holds its body in an embed whose escape is the closer:
@@ -2729,8 +3074,9 @@ contexts:
         1: punctuation.definition.div.carve
     # A name is glued to the run (`:::note`) or follows spaces; a title, a
     # label or a sigil needs the spaces, so `:::[l]`, `:::"T"` and `:::|` are
-    # text (C2-B-119, C2-B-196). A tab is never a separator.
-    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])))'
+    # text (C2-B-119, C2-B-196). A tab is never a separator. Attribute blocks
+    # end the opener, glued to a name or behind spaces (C2-B-254).
+    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[{])| +[^\s{]+\{))'
       embed: div-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -2745,7 +3091,7 @@ contexts:
       set: [container-body, admonition-opener]
 
   div-container:
-    - match: '(:::+)(?:({{div_name}})| +([^\s{]+)(?=[ \t]*$| *["\[]))?'
+    - match: '(:::+)(?:({{div_name}})| +([^\s{]+)(?=[ \t]*$| *["\[{]))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
