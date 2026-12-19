@@ -388,7 +388,8 @@ class LintRules(unittest.TestCase):
         self.assertEqual(args, ["--rules", '{"plus-attach":"on","table-row-cell-count":"off"}'])
 
     def test_an_invalid_value_passes_no_flag_with_a_notice(self):
-        for value in (["plus-attach"], {"plus-attach": True}, {"plus-attach": "warning"}, {"": "on"}, "on"):
+        for value in (["plus-attach"], {"plus-attach": True}, {"plus-attach": "warning"}, {"": "on"},
+                      {"a&b": "on"}, "on", False, 0, [], ""):
             args, notice = carve.lint_rules_args(value)
             self.assertEqual(args, [])
             self.assertIn("carve_lint_rules", notice)
@@ -401,7 +402,10 @@ class LintRules(unittest.TestCase):
         cmd, _ = carve.project_lint_command(["carve"], "/w", None, False, windows=False, rules=rules)
         self.assertIn("lint --rules", cmd)
         cmd, _ = carve.project_lint_command(["carve"], "C:\\w", None, False, windows=True, rules=rules)
-        self.assertIn("--rules", cmd)
+        self.assertIn('"--rules" "{\\"plus-attach\\":\\"on\\"}"', cmd)
+
+    def test_windows_escapes_quotes_for_the_argv_parser(self):
+        self.assertEqual(carve.shell_join(['{"a":"on"}', 'x\\"y'], windows=True), '"{\\"a\\":\\"on\\"}" "x\\\\\\"y"')
 
 
 @unittest.skipUnless(os.environ.get("CARVE_LINT_NEW"), "CARVE_LINT_NEW not set")
@@ -416,8 +420,8 @@ class LintRulesWithCli(unittest.TestCase):
             out, _ = run_shell(*carve.lint_command(command, path, None, False, rules=args))
             return out
 
-    def test_a_style_rule_turned_on_reports(self):
-        self.assertNotIn("slash-emphasis-across-lines", self.lint({}))
+    def test_a_rule_turned_off_and_on(self):
+        self.assertNotIn("slash-emphasis-across-lines", self.lint({"slash-emphasis-across-lines": "off"}))
         self.assertIn("slash-emphasis-across-lines", self.lint({"slash-emphasis-across-lines": "on"}))
 
 

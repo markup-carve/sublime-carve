@@ -315,9 +315,15 @@ def resolve_include_root(value, file_path, folders):
 def shell_join(argv, windows=os.name == "nt"):
     if not windows:
         return " ".join(shlex.quote(arg) for arg in argv)
-    # cmd.exe splits on an unquoted & or |, so quote every argument. A path
-    # cannot hold `"`; a trailing backslash would escape the closing quote.
-    return " ".join('"%s"' % (arg + "." if arg.endswith("\\") else arg) for arg in argv)
+    # cmd.exe splits on an unquoted & or |, so quote every argument. A quote
+    # inside (the --rules JSON) is escaped for the program's argv parser; a
+    # trailing backslash would escape the closing quote.
+    return " ".join('"%s"' % _windows_escape(arg) for arg in argv)
+
+
+def _windows_escape(arg):
+    arg = re.sub(r'(\\*)"', lambda m: m.group(1) * 2 + '\\"', arg)
+    return arg + "." if arg.endswith("\\") else arg
 
 
 def shell_argv(shell_cmd):
@@ -396,10 +402,12 @@ def lint_rules_args(value):
 
     Empty or unset passes no flag, so the CLI keeps its own defaults.
     """
-    if not value:
+    if value is None or value == {}:
         return [], None
+    # Rule ids are plain words, so the JSON needs no shell quoting beyond `"`.
     if not isinstance(value, dict) or not all(
-        isinstance(key, str) and key and state in ("on", "off") for key, state in value.items()
+        isinstance(key, str) and re.match(r"^[A-Za-z0-9_./-]+$", key) and state in ("on", "off")
+        for key, state in value.items()
     ):
         return [], LINT_RULES_NOTICE
     return ["--rules", json.dumps(value, sort_keys=True, separators=(",", ":"))], None

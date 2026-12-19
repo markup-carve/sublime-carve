@@ -17,6 +17,6 @@ Since Carve 0.2.3 eight style rules are off by default: `block-opener-overindent
 }
 ```
 
-The builds pass the map to `carve lint --rules`. Keys are rule ids and values are `"on"` or `"off"`. An empty map passes no flag. A value that is not such a map is ignored, and the build panel says so.
+The builds pass the map to `carve lint --rules`. Keys are rule ids and values are `"on"` or `"off"`. An empty map passes no flag. A value that is not such a map is ignored, and the build panel says so. A rule id the CLI does not know stops the lint with `invalid rule <id>`.
 
 The syntax tests in `syntax_test_carve.crv` check the 0.2 grammar. Use the headless Sublime syntax test runner or CI to run them.
