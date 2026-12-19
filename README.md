@@ -22,6 +22,8 @@ Open a `.crv` file; Sublime selects the Carve syntax automatically.
 
 The render builds and the import command need the Carve 0.2 command line (`npm install -g @markup-carve/carve`). They do not work with a 0.1 `carve`.
 
+The Lint build runs `carve lint`. Style rules are off by default since Carve 0.2.3; turn them on with `carve_lint_rules`, for example `{"plus-attach": "on"}` (see [Lint rules](docs/guide.md#lint-rules)).
+
 ## Documentation
 
 - [Carve documentation](https://markup-carve.github.io/carve/)

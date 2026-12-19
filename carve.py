@@ -385,15 +385,36 @@ def supports_include_root(command, root, env=None):
     return _include_root_support[key]
 
 
-def lint_command(command, file_path, root, supported):
+LINT_RULES_NOTICE = (
+    "Carve: carve_lint_rules must map rule ids to \"on\" or \"off\"; "
+    "linting with the default rules.\n"
+)
+
+
+def lint_rules_args(value):
+    """The `--rules` flag for a carve_lint_rules value, plus a notice.
+
+    Empty or unset passes no flag, so the CLI keeps its own defaults.
+    """
+    if not value:
+        return [], None
+    if not isinstance(value, dict) or not all(
+        isinstance(key, str) and key and state in ("on", "off") for key, state in value.items()
+    ):
+        return [], LINT_RULES_NOTICE
+    return ["--rules", json.dumps(value, sort_keys=True, separators=(",", ":"))], None
+
+
+def lint_command(command, file_path, root, supported, rules=()):
     """The lint shell command and its working directory.
 
     An included file is reported relative to the include root, so the root is
     the working directory the result regex resolves paths against.
     """
+    argv = command + ["lint"] + list(rules)
     if root is not None and supported:
-        return shell_join(command + ["lint", "--include-root", root, file_path]), root
-    return shell_join(command + ["lint", file_path]), os.path.dirname(file_path)
+        return shell_join(argv + ["--include-root", root, file_path]), root
+    return shell_join(argv + [file_path]), os.path.dirname(file_path)
 
 
 def project_root(value, folder):
@@ -409,9 +430,9 @@ def project_root(value, folder):
     return resolve_include_root(value, os.path.join(folder, "_"), [folder])
 
 
-def project_lint_command(command, folder, root, supported, windows=os.name == "nt"):
+def project_lint_command(command, folder, root, supported, windows=os.name == "nt", rules=()):
     """Lint every .crv under `folder`, from `folder`; exit 1 if any file fails."""
-    argv = command + ["lint"]
+    argv = command + ["lint"] + list(rules)
     if root is not None and supported:
         argv += ["--include-root", root]
     if windows:
@@ -458,16 +479,19 @@ class CarveLintCommand(ExecCommand):
 
         command = carve_command(carve_binary(view))
         value = setting(view, "carve_lint_include_root", "project")
+        rules, rules_notice = lint_rules_args(setting(view, "carve_lint_rules", {}))
         if project:
             root, notice = project_root(value, folder)
 
             def build(supported):
-                return project_lint_command(command, folder, root, supported)
+                return project_lint_command(command, folder, root, supported, rules=rules)
         else:
             root, notice = resolve_include_root(value, file_path, self.window.folders())
 
             def build(supported):
-                return lint_command(command, file_path, root, supported)
+                return lint_command(command, file_path, root, supported, rules=rules)
+        if rules_notice:
+            notice = rules_notice + (notice or "")
 
         options = {key: kwargs[key] for key in self.FORWARDED if key in kwargs}
         options["file_regex"] = file_regex

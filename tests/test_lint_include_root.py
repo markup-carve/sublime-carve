@@ -377,5 +377,49 @@ class WithoutIncludeRoot(unittest.TestCase):
             self.assertFalse(any("(included from" in m.group(4) for m in hits), out)
 
 
+class LintRules(unittest.TestCase):
+    def test_empty_or_unset_passes_no_flag(self):
+        for value in ({}, None):
+            self.assertEqual(carve.lint_rules_args(value), ([], None))
+
+    def test_a_map_becomes_one_json_flag(self):
+        args, notice = carve.lint_rules_args({"plus-attach": "on", "table-row-cell-count": "off"})
+        self.assertIsNone(notice)
+        self.assertEqual(args, ["--rules", '{"plus-attach":"on","table-row-cell-count":"off"}'])
+
+    def test_an_invalid_value_passes_no_flag_with_a_notice(self):
+        for value in (["plus-attach"], {"plus-attach": True}, {"plus-attach": "warning"}, {"": "on"}, "on"):
+            args, notice = carve.lint_rules_args(value)
+            self.assertEqual(args, [])
+            self.assertIn("carve_lint_rules", notice)
+
+    def test_the_file_and_project_commands_carry_the_flag(self):
+        rules = ["--rules", '{"plus-attach":"on"}']
+        cmd, _ = carve.lint_command(["carve"], "/w/a.crv", "/w", True, rules=rules)
+        self.assertIn("lint --rules", cmd)
+        self.assertIn("plus-attach", cmd)
+        cmd, _ = carve.project_lint_command(["carve"], "/w", None, False, windows=False, rules=rules)
+        self.assertIn("lint --rules", cmd)
+        cmd, _ = carve.project_lint_command(["carve"], "C:\\w", None, False, windows=True, rules=rules)
+        self.assertIn("--rules", cmd)
+
+
+@unittest.skipUnless(os.environ.get("CARVE_LINT_NEW"), "CARVE_LINT_NEW not set")
+class LintRulesWithCli(unittest.TestCase):
+    def lint(self, rules):
+        command = shlex.split(os.environ["CARVE_LINT_NEW"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "s.crv")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("a /b\nc/ d\n")
+            args, _ = carve.lint_rules_args(rules)
+            out, _ = run_shell(*carve.lint_command(command, path, None, False, rules=args))
+            return out
+
+    def test_a_style_rule_turned_on_reports(self):
+        self.assertNotIn("slash-emphasis-across-lines", self.lint({}))
+        self.assertIn("slash-emphasis-across-lines", self.lint({"slash-emphasis-across-lines": "on"}))
+
+
 if __name__ == "__main__":
     unittest.main()
