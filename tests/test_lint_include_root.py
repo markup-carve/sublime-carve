@@ -377,5 +377,76 @@ class WithoutIncludeRoot(unittest.TestCase):
             self.assertFalse(any("(included from" in m.group(4) for m in hits), out)
 
 
+class LintRules(unittest.TestCase):
+    def test_empty_or_unset_passes_no_flag(self):
+        for value in ({}, None):
+            self.assertEqual(carve.lint_rules_args(value), ([], None))
+
+    def test_a_map_becomes_one_json_flag(self):
+        args, notice = carve.lint_rules_args({"plus-attach": "on", "table-row-cell-count": "off"})
+        self.assertIsNone(notice)
+        self.assertEqual(args, ["--rules", '{"plus-attach":"on","table-row-cell-count":"off"}'])
+
+    def test_an_invalid_value_passes_no_flag_with_a_notice(self):
+        for value in (["plus-attach"], {"plus-attach": True}, {"plus-attach": "warning"}, {"": "on"},
+                      {"a&b": "on"}, {"plus-attach\n": "on"}, "on", False, 0, [], ""):
+            args, notice = carve.lint_rules_args(value)
+            self.assertEqual(args, [])
+            self.assertIn("carve_lint_rules", notice)
+
+    def test_the_file_and_project_commands_carry_the_flag(self):
+        rules = ["--rules", '{"plus-attach":"on"}']
+        cmd, _ = carve.lint_command(["carve"], "/w/a.crv", "/w", True, rules=rules)
+        self.assertEqual(cmd, carve.shell_join(["carve", "lint"] + rules + ["--include-root", "/w", "/w/a.crv"]))
+        cmd, _ = carve.project_lint_command(["carve"], "/w", None, False, windows=False, rules=rules)
+        self.assertIn("lint --rules", cmd)
+        cmd, _ = carve.project_lint_command(["carve"], "C:\\w", None, False, windows=True, rules=rules)
+        self.assertIn('"--rules" "{\\"plus-attach\\":\\"on\\"}"', cmd)
+
+    def test_windows_escapes_quotes_for_the_argv_parser(self):
+        self.assertEqual(carve.shell_join(['{"a":"on"}', 'x\\"y'], windows=True), '"{\\"a\\":\\"on\\"}" "x\\\\\\"y"')
+
+
+class ProjectLintRules(unittest.TestCase):
+    class Window:
+        def __init__(self, data):
+            self.data = data
+
+        def project_data(self):
+            return self.data
+
+    class View:
+        def settings(self):
+            return {"carve_lint_rules": {}}
+
+    def test_the_project_map_beats_the_syntax_default(self):
+        window = self.Window({"settings": {"carve_lint_rules": {"plus-attach": "on"}}})
+        self.assertEqual(carve.lint_rules_setting(window, self.View()), {"plus-attach": "on"})
+
+    def test_no_active_view_still_reads_the_project(self):
+        window = self.Window({"settings": {"carve_lint_rules": {"plus-attach": "on"}}})
+        self.assertEqual(carve.lint_rules_setting(window, None), {"plus-attach": "on"})
+
+    def test_without_a_project_map_the_view_decides(self):
+        self.assertEqual(carve.lint_rules_setting(self.Window(None), self.View()), {})
+
+
+@unittest.skipUnless(os.environ.get("CARVE_LINT_NEW"), "CARVE_LINT_NEW not set")
+class LintRulesWithCli(unittest.TestCase):
+    def lint(self, rules):
+        command = shlex.split(os.environ["CARVE_LINT_NEW"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "s.crv")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("a /b\nc/ d\n")
+            args, _ = carve.lint_rules_args(rules)
+            out, _ = run_shell(*carve.lint_command(command, path, None, False, rules=args))
+            return out
+
+    def test_a_rule_turned_off_and_on(self):
+        self.assertNotIn("slash-emphasis-across-lines", self.lint({"slash-emphasis-across-lines": "off"}))
+        self.assertIn("slash-emphasis-across-lines", self.lint({"slash-emphasis-across-lines": "on"}))
+
+
 if __name__ == "__main__":
     unittest.main()

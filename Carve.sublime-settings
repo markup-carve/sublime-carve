@@ -20,5 +20,13 @@
 	// "file_dir" both mean the folder being linted.
 	// A carve CLI older than the Carve 0.2 CLI has no
 	// `lint --include-root`; the build then lints without it and says so.
-	"carve_lint_include_root": "project"
+	"carve_lint_include_root": "project",
+
+	// Lint rules the Lint and Lint Project builds turn on or off, passed to
+	// `carve lint --rules`. Keys are rule ids, values "on" or "off". Since
+	// Carve 0.2.3 the style rules are off unless turned on here, for example
+	//   {"plus-attach": "on", "table-column-arity": "on"}
+	// Empty passes no flag, so the CLI keeps its defaults. Needs a carve CLI
+	// with `lint --rules`.
+	"carve_lint_rules": {}
 }

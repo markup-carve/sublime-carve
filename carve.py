@@ -54,6 +54,20 @@ def setting(view, key, default):
     return sublime.load_settings(SETTINGS_FILE).get(key, default)
 
 
+def lint_rules_setting(window, view):
+    """carve_lint_rules: the project's map, else the view's, else the package's.
+
+    Carve.sublime-settings is syntax-specific and Sublime applies it after the
+    project, so its empty default would mask a project map read via the view.
+    """
+    project_data = getattr(window, "project_data", None)
+    data = project_data() if project_data is not None else None
+    settings = data.get("settings") if isinstance(data, dict) else None
+    if isinstance(settings, dict) and settings.get("carve_lint_rules") is not None:
+        return settings["carve_lint_rules"]
+    return setting(view, "carve_lint_rules", {})
+
+
 def carve_binary(view=None):
     """The `carve` executable: view/project setting, else package setting."""
     return setting(view, "carve_binary", "carve")
@@ -315,9 +329,15 @@ def resolve_include_root(value, file_path, folders):
 def shell_join(argv, windows=os.name == "nt"):
     if not windows:
         return " ".join(shlex.quote(arg) for arg in argv)
-    # cmd.exe splits on an unquoted & or |, so quote every argument. A path
-    # cannot hold `"`; a trailing backslash would escape the closing quote.
-    return " ".join('"%s"' % (arg + "." if arg.endswith("\\") else arg) for arg in argv)
+    # cmd.exe splits on an unquoted & or |, so quote every argument. A quote
+    # inside (the --rules JSON) is escaped for the program's argv parser; a
+    # trailing backslash would escape the closing quote.
+    return " ".join('"%s"' % _windows_escape(arg) for arg in argv)
+
+
+def _windows_escape(arg):
+    arg = re.sub(r'(\\*)"', lambda m: m.group(1) * 2 + '\\"', arg)
+    return arg + "." if arg.endswith("\\") else arg
 
 
 def shell_argv(shell_cmd):
@@ -385,15 +405,38 @@ def supports_include_root(command, root, env=None):
     return _include_root_support[key]
 
 
-def lint_command(command, file_path, root, supported):
+LINT_RULES_NOTICE = (
+    "Carve: carve_lint_rules must map rule ids to \"on\" or \"off\"; "
+    "linting with the default rules.\n"
+)
+
+
+def lint_rules_args(value):
+    """The `--rules` flag for a carve_lint_rules value, plus a notice.
+
+    Empty or unset passes no flag, so the CLI keeps its own defaults.
+    """
+    if value is None or value == {}:
+        return [], None
+    # Rule ids are plain words, so the JSON needs no shell quoting beyond `"`.
+    if not isinstance(value, dict) or not all(
+        isinstance(key, str) and re.match(r"[A-Za-z0-9_./-]+\Z", key) and state in ("on", "off")
+        for key, state in value.items()
+    ):
+        return [], LINT_RULES_NOTICE
+    return ["--rules", json.dumps(value, sort_keys=True, separators=(",", ":"))], None
+
+
+def lint_command(command, file_path, root, supported, rules=()):
     """The lint shell command and its working directory.
 
     An included file is reported relative to the include root, so the root is
     the working directory the result regex resolves paths against.
     """
+    argv = command + ["lint"] + list(rules)
     if root is not None and supported:
-        return shell_join(command + ["lint", "--include-root", root, file_path]), root
-    return shell_join(command + ["lint", file_path]), os.path.dirname(file_path)
+        return shell_join(argv + ["--include-root", root, file_path]), root
+    return shell_join(argv + [file_path]), os.path.dirname(file_path)
 
 
 def project_root(value, folder):
@@ -409,9 +452,9 @@ def project_root(value, folder):
     return resolve_include_root(value, os.path.join(folder, "_"), [folder])
 
 
-def project_lint_command(command, folder, root, supported, windows=os.name == "nt"):
+def project_lint_command(command, folder, root, supported, windows=os.name == "nt", rules=()):
     """Lint every .crv under `folder`, from `folder`; exit 1 if any file fails."""
-    argv = command + ["lint"]
+    argv = command + ["lint"] + list(rules)
     if root is not None and supported:
         argv += ["--include-root", root]
     if windows:
@@ -458,16 +501,19 @@ class CarveLintCommand(ExecCommand):
 
         command = carve_command(carve_binary(view))
         value = setting(view, "carve_lint_include_root", "project")
+        rules, rules_notice = lint_rules_args(lint_rules_setting(self.window, view))
         if project:
             root, notice = project_root(value, folder)
 
             def build(supported):
-                return project_lint_command(command, folder, root, supported)
+                return project_lint_command(command, folder, root, supported, rules=rules)
         else:
             root, notice = resolve_include_root(value, file_path, self.window.folders())
 
             def build(supported):
-                return lint_command(command, file_path, root, supported)
+                return lint_command(command, file_path, root, supported, rules=rules)
+        if rules_notice:
+            notice = rules_notice + (notice or "")
 
         options = {key: kwargs[key] for key in self.FORWARDED if key in kwargs}
         options["file_regex"] = file_regex
