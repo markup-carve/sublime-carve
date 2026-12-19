@@ -1,0 +1,12 @@
+Carve 0.2.2
+===========
+
+Fixes
+  - Divs with a trailing attribute block, such as ::: mybox {#id}, open again,
+    and ::: figure {#f} opens a figure group.
+
+Improvements
+  - The attribute block at the end of a code fence or div opener is colored.
+  - New setting carve_lint_rules turns lint rules on or off for the Lint
+    builds. Carve 0.2.3 makes the style rules opt-in, for example
+    "carve_lint_rules": {"plus-attach": "on"}

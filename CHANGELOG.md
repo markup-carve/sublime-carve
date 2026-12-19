@@ -9,6 +9,19 @@ Releases before 0.1.8 are described on the
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-19
+
+The syntax reads the Carve 0.2.3 opener attributes, and the Lint builds can turn lint rules on or off.
+
+### Fixes
+
+- `::: mybox {#id}`, `::: {.x}` and a named div followed by further words open a div again, and a sigil div opens with words behind its sigil. `::: figure {#f}` opens a figure group, and a figure opener directly inside a group is a plain div (#130).
+
+### Improvements
+
+- Color the attribute block that ends a code fence or div opener, as Carve 0.2.3 defines it: only a valid run at the end of the line, after the title and label (#130).
+- New setting `carve_lint_rules` turns lint rules on or off for the Lint builds through `carve lint --rules`. Carve 0.2.3 makes the style rules opt-in (#135).
+
 ## [0.2.1] - 2026-12-12
 
 ### Fixes
