@@ -1,0 +1,40 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+::: figure
+  ```js
+  x
+```
+# <- punctuation.definition.raw.end.carve
+:::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+- item
+  ::: note
+  ::: box
+:::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+:::
+
+::: note
+= Heading
+
+---yaml
+# <- -meta.frontmatter
+:::
+# <- punctuation.definition.div.carve
+
+::: note
+- item
+
+---yaml
+# <- -meta.frontmatter
+:::
+# <- punctuation.definition.div.carve
+
+::: note
+text
+
+^ not a caption
+# <- -markup.caption
+:::

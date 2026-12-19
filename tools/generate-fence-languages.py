@@ -39,9 +39,9 @@ LANGUAGE_WORD = r"[A-Za-z0-9_+#./-]+"
 # A backtick in the info string makes no opener (C2-B-118): ```js``` is code.
 NO_BACKTICK = r"(?=[^`\n]*$)"
 
-DOC_OPENER = r"^((`)\2{2,}) ?"
+DOC_OPENER = r"^[ \t]*((`)\2{2,}) ?"
 DOC_CAPTURES = ["1: punctuation.definition.raw.begin.carve"]
-DOC_ESCAPE = r"^(\1\2*)\s*$"
+DOC_ESCAPE = r"^[ \t]*(\1\2*)\s*$"
 
 # Groups 1-6 (indent, bullet, ordered, definition, glued attribute block,
 # task) come first, so the fence is group 7 and its character group 8. The
