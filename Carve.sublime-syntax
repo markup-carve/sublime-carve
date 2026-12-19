@@ -591,7 +591,7 @@ contexts:
     # or longer, so a sample may hold shorter or other-character fences.
     # --- BEGIN GENERATED FENCE LANGUAGES (tools/generate-fence-languages.py) ---
     # Do not edit by hand: change tools/fence-languages.json and run the script.
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[cC][aA][rR][vV][eE]|[cC][rR][vV]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[cC][aA][rR][vV][eE]|[cC][rR][vV]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -601,7 +601,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[jJ][sS]|[jJ][aA][vV][aA][sS][cC][rR][iI][pP][tT]|[mM][jJ][sS]|[cC][jJ][sS]|[nN][oO][dD][eE]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[jJ][sS]|[jJ][aA][vV][aA][sS][cC][rR][iI][pP][tT]|[mM][jJ][sS]|[cC][jJ][sS]|[nN][oO][dD][eE]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -609,7 +609,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[jJ][sS][xX]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[jJ][sS][xX]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -617,7 +617,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[tT][sS]|[tT][yY][pP][eE][sS][cC][rR][iI][pP][tT]|[mM][tT][sS]|[cC][tT][sS]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[tT][sS]|[tT][yY][pP][eE][sS][cC][rR][iI][pP][tT]|[mM][tT][sS]|[cC][tT][sS]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -625,7 +625,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[tT][sS][xX]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[tT][sS][xX]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -633,7 +633,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[jJ][sS][oO][nN]|[jJ][sS][oO][nN]5))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[jJ][sS][oO][nN]|[jJ][sS][oO][nN]5))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -641,7 +641,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[jJ][sS][oO][nN][cC]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[jJ][sS][oO][nN][cC]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -649,7 +649,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[yY][aA][mM][lL]|[yY][mM][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[yY][aA][mM][lL]|[yY][mM][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -657,7 +657,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[tT][oO][mM][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[tT][oO][mM][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -665,7 +665,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[cC][sS][vV]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[cC][sS][vV]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -673,7 +673,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[tT][sS][vV]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[tT][sS][vV]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -681,7 +681,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[hH][tT][mM][lL]|[hH][tT][mM]|[xX][hH][tT][mM][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[hH][tT][mM][lL]|[hH][tT][mM]|[xX][hH][tT][mM][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -689,7 +689,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[xX][mM][lL]|[sS][vV][gG]|[xX][sS][dD]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[xX][mM][lL]|[sS][vV][gG]|[xX][sS][dD]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -697,7 +697,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[xX][sS][lL]|[xX][sS][lL][tT]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[xX][sS][lL]|[xX][sS][lL][tT]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -705,7 +705,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[cC][sS][sS]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[cC][sS][sS]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -713,7 +713,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[pP][hH][pP]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[pP][hH][pP]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -721,7 +721,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[pP][yY][tT][hH][oO][nN]|[pP][yY]|[pP][yY]3))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[pP][yY][tT][hH][oO][nN]|[pP][yY]|[pP][yY]3))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -729,7 +729,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[rR][uU][bB][yY]|[rR][bB]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[rR][uU][bB][yY]|[rR][bB]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -737,7 +737,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[rR][uU][sS][tT]|[rR][sS]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[rR][uU][sS][tT]|[rR][sS]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -745,7 +745,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[gG][oO]|[gG][oO][lL][aA][nN][gG]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[gG][oO]|[gG][oO][lL][aA][nN][gG]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -753,7 +753,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[jJ][aA][vV][aA]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[jJ][aA][vV][aA]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -761,7 +761,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[cC]|[hH]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[cC]|[hH]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -769,7 +769,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[cC][pP][pP]|[cC]\+\+|[cC][xX][xX]|[cC][cC]|[hH][pP][pP]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[cC][pP][pP]|[cC]\+\+|[cC][xX][xX]|[cC][cC]|[hH][pP][pP]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -777,7 +777,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[cC][sS]|[cC][sS][hH][aA][rR][pP]|[cC]#))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[cC][sS]|[cC][sS][hH][aA][rR][pP]|[cC]#))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -785,7 +785,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[oO][bB][jJ][cC]|[oO][bB][jJ][eE][cC][tT][iI][vV][eE][cC]|[oO][bB][jJ][eE][cC][tT][iI][vV][eE]-[cC]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[oO][bB][jJ][cC]|[oO][bB][jJ][eE][cC][tT][iI][vV][eE][cC]|[oO][bB][jJ][eE][cC][tT][iI][vV][eE]-[cC]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -793,7 +793,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[oO][bB][jJ][cC][pP][pP]|[oO][bB][jJ][eE][cC][tT][iI][vV][eE]-[cC][pP][pP]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[oO][bB][jJ][cC][pP][pP]|[oO][bB][jJ][eE][cC][tT][iI][vV][eE]-[cC][pP][pP]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -801,7 +801,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[sS][hH]|[bB][aA][sS][hH]|[sS][hH][eE][lL][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[sS][hH]|[bB][aA][sS][hH]|[sS][hH][eE][lL][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -809,7 +809,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[zZ][sS][hH]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[zZ][sS][hH]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -817,7 +817,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[bB][aA][tT]|[bB][aA][tT][cC][hH]|[cC][mM][dD]|[dD][oO][sS][bB][aA][tT][cC][hH]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[bB][aA][tT]|[bB][aA][tT][cC][hH]|[cC][mM][dD]|[dD][oO][sS][bB][aA][tT][cC][hH]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -825,7 +825,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[sS][qQ][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[sS][qQ][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -833,7 +833,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[lL][uU][aA]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[lL][uU][aA]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -841,7 +841,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[pP][eE][rR][lL]|[pP][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[pP][eE][rR][lL]|[pP][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -849,7 +849,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[rR]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[rR]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -857,7 +857,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[cC][lL][oO][jJ][uU][rR][eE]|[cC][lL][jJ]|[cC][lL][jJ][sS]|[eE][dD][nN]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[cC][lL][oO][jJ][uU][rR][eE]|[cC][lL][jJ]|[cC][lL][jJ][sS]|[eE][dD][nN]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -865,7 +865,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[gG][rR][oO][oO][vV][yY]|[gG][rR][aA][dD][lL][eE]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[gG][rR][oO][oO][vV][yY]|[gG][rR][aA][dD][lL][eE]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -873,7 +873,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[mM][aA][rR][kK][dD][oO][wW][nN]|[mM][dD]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[mM][aA][rR][kK][dD][oO][wW][nN]|[mM][dD]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -881,7 +881,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[rR][sS][tT]|[rR][eE][sS][tT][rR][uU][cC][tT][uU][rR][eE][dD][tT][eE][xX][tT]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[rR][sS][tT]|[rR][eE][sS][tT][rR][uU][cC][tT][uU][rR][eE][dD][tT][eE][xX][tT]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -889,7 +889,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[lL][aA][tT][eE][xX]|[tT][eE][xX]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[lL][aA][tT][eE][xX]|[tT][eE][xX]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -897,7 +897,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[bB][iI][bB][tT][eE][xX]|[bB][iI][bB]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[bB][iI][bB][tT][eE][xX]|[bB][iI][bB]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -905,7 +905,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[dD][iI][fF][fF]|[pP][aA][tT][cC][hH]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[dD][iI][fF][fF]|[pP][aA][tT][cC][hH]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -913,7 +913,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[mM][aA][kK][eE][fF][iI][lL][eE]|[mM][aA][kK][eE]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[mM][aA][kK][eE][fF][iI][lL][eE]|[mM][aA][kK][eE]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -921,7 +921,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[hH][aA][sS][kK][eE][lL][lL]|[hH][sS]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[hH][aA][sS][kK][eE][lL][lL]|[hH][sS]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -929,7 +929,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[sS][cC][aA][lL][aA]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[sS][cC][aA][lL][aA]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -937,7 +937,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[eE][rR][lL][aA][nN][gG]|[eE][rR][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[eE][rR][lL][aA][nN][gG]|[eE][rR][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -945,7 +945,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[oO][cC][aA][mM][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[oO][cC][aA][mM][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -953,7 +953,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[lL][iI][sS][pP]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[lL][iI][sS][pP]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -961,7 +961,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[dD]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[dD]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -969,7 +969,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[mM][aA][tT][lL][aA][bB]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[mM][aA][tT][lL][aA][bB]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -977,7 +977,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[pP][aA][sS][cC][aA][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[pP][aA][sS][cC][aA][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -985,7 +985,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[tT][cC][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[tT][cC][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -993,7 +993,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[aA][pP][pP][lL][eE][sS][cC][rR][iI][pP][tT]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[aA][pP][pP][lL][eE][sS][cC][rR][iI][pP][tT]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1001,7 +1001,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[dD][oO][tT]|[gG][rR][aA][pP][hH][vV][iI][zZ]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[dD][oO][tT]|[gG][rR][aA][pP][hH][vV][iI][zZ]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1009,7 +1009,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[rR][eE][gG][eE][xX][pP]|[rR][eE][gG][eE][xX]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[rR][eE][gG][eE][xX][pP]|[rR][eE][gG][eE][xX]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1017,7 +1017,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[eE][rR][bB]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[eE][rR][bB]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1025,7 +1025,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,}) ?(?=[^`\n]*$)((?:[hH][aA][mM][lL]))(?![A-Za-z0-9_+#./-])'
+    - match: '^((`)\2{2,}) ?((?:[hH][aA][mM][lL]))(?![A-Za-z0-9_+#./-])'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1035,7 +1035,7 @@ contexts:
         1: punctuation.definition.raw.end.carve
     # --- END GENERATED FENCE LANGUAGES ---
     # A raw fence takes no attributes (C2-B-105), so its rest stays one header.
-    - match: '^((`)\2{2,})(?=[^`\n]*$)\s*(=[^`~\s]*)(.*)$'
+    - match: '^((`)\2{2,})\s*(=[^`~\s]*)(.*)$'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1046,7 +1046,7 @@ contexts:
           captures:
             1: punctuation.definition.raw.end.carve
           pop: true
-    - match: '^((`)\2{2,})(?=[^`\n]*$) ?([A-Za-z0-9_+#./-]+)'
+    - match: '^((`)\2{2,}) ?([A-Za-z0-9_+#./-]+)'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1054,7 +1054,7 @@ contexts:
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})(?=[^`\n]*$)'
+    - match: '^((`)\2{2,})'
       captures:
         1: punctuation.definition.raw.begin.carve
       embed: fence-plain-first
@@ -1903,7 +1903,7 @@ contexts:
       escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})(?=[^`\n]*$) ?([A-Za-z0-9_+#./-]+)'
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})(?!=) ?([A-Za-z0-9_+#./-]+)'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -1916,7 +1916,7 @@ contexts:
       escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})(?=[^`\n]*$)'
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))(\{(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^}"''\n])*\})? +(\[[ xX\-_>?]\] +)?((`)\8{2,})(?!=)'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2370,7 +2370,7 @@ contexts:
       escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})(?=[^`\n]*$) ?([A-Za-z0-9_+#./-]+)'
+    - match: '^([ \t]+)((`)\3{2,})(?!=) ?([A-Za-z0-9_+#./-]+)'
       captures:
         2: punctuation.definition.raw.begin.carve
         4: entity.name.type.language.carve
@@ -2378,7 +2378,7 @@ contexts:
       escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]+)((`)\3{2,})(?=[^`\n]*$)'
+    - match: '^([ \t]+)((`)\3{2,})(?!=)'
       captures:
         2: punctuation.definition.raw.begin.carve
       embed: fence-plain-first
@@ -3088,7 +3088,18 @@ contexts:
       captures:
         1: punctuation.definition.figure-group.carve
         2: entity.name.type.figure-group.carve
-      set: [container-body, figure-group-opener]
+      set: [figure-group-body, figure-group-opener]
+
+  # Figure groups do not nest (C2-B-127): a `figure` opener directly inside
+  # one is a plain div with the class `figure`.
+  figure-group-body:
+    - match: '^[ \t]*(?=(:::+) *figure(?![-0-9A-Za-z_]))'
+      embed: div-container
+      escape: '^[ \t]*(\1)[ \t]*$'
+      escape_captures:
+        0: markup.other.div.carve
+        1: punctuation.definition.div.carve
+    - include: container-body
 
   figure-group-opener:
     - meta_scope: markup.other.figure-group.carve

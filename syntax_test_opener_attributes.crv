@@ -294,10 +294,6 @@ x
 # <- -source.js
 ```
 
-```js```
-prose
-# <- -markup.raw
-
 ```mermaid {.x}
 #          ^^^^ meta.attributes.carve -markup.raw.block
 graph
@@ -351,3 +347,21 @@ body
 #   ^^^^^^ entity.name.type.figure-group.carve
 body
 :::
+
+:::: figure {#outer}
+:::figure{#inner}
+#  ^^^^^^ entity.name.type.div.carve
+#        ^ punctuation.definition.attributes.begin.carve
+body
+:::
+::::
+# <- punctuation.definition.div.carve
+
+```js {k="a`b"}
+x
+```
+
+```py
+y = 1
+# <- source.python
+```

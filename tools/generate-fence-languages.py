@@ -99,11 +99,11 @@ def embed_context(embed):
     return "fence-embed-" + re.sub(r"[^a-z0-9]+", "-", embed.lower().replace("+", "p").removeprefix("scope:")).strip("-")
 
 
-def emit(lines, indent, opener, captures, lang_group, escape, note=False):
+def emit(lines, indent, opener, captures, lang_group, escape, note=False, guard=""):
     pad = " " * indent
     for names, embed in languages():
         lines += [
-            f"{pad}- match: {quote(opener + NO_BACKTICK + '(' + names + ')' + BOUNDARY)}",
+            f"{pad}- match: {quote(opener + guard + '(' + names + ')' + BOUNDARY)}",
             f"{pad}  captures:",
             *(f"{pad}    {c}" for c in captures),
             f"{pad}    {lang_group}: entity.name.type.language.carve",
@@ -122,10 +122,14 @@ def emit(lines, indent, opener, captures, lang_group, escape, note=False):
 
 
 def emit_container(lines, opener, captures, lang_group, escape):
-    emit(lines, 4, opener, captures, lang_group, escape)
+    # In a list item a word glued to a backtick falls through to the plain
+    # fence below, as before ASCII language words; the document level keeps
+    # reading such a line as a fence, so no inline span runs into the next.
+    emit(lines, 4, opener, captures, lang_group, escape, guard=NO_BACKTICK)
     # Another language word, then no language at all, whose first part may
     # stand glued to the run (C2-B-254).
-    base = opener.removesuffix(" ?") + NO_BACKTICK
+    # A glued `=FORMAT` is a raw block, not a code fence.
+    base = opener.removesuffix(" ?") + "(?!=)"
     for regex, embed, lang in (
         (base + " ?(" + LANGUAGE_WORD + ")", "fence-plain", True),
         (base, "fence-plain-first", False),
