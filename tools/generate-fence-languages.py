@@ -33,9 +33,11 @@ END = "  # --- END GENERATED CONTAINER FENCES ---"
 
 # The language token ends where grammar.ebnf's `language_info` class ends, not
 # at `\b`: `c\+\+\b` can never match, and `c\b` claimed `c++` and `c#`.
-BOUNDARY = r"(?![\w+#./-])"
+BOUNDARY = r"(?![A-Za-z0-9_+#./-])"
+# A language word is ASCII (C2-B-225); one space at most precedes it (C2-B-122).
+LANGUAGE_WORD = r"[A-Za-z0-9_+#./-]+"
 
-DOC_OPENER = r"^((`)\2{2,})[ \t]*"
+DOC_OPENER = r"^((`)\2{2,}) ?"
 DOC_CAPTURES = ["1: punctuation.definition.raw.begin.carve"]
 DOC_ESCAPE = r"^(\1\2*)\s*$"
 
@@ -45,7 +47,7 @@ DOC_ESCAPE = r"^(\1\2*)\s*$"
 MARKER_LINE = (
     r"^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
     r"""(\{(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^}"'\n])*\})?"""
-    r" +(\[[ xX\-_>?]\] +)?((`)\8{2,})[ \t]*"
+    r" +(\[[ xX\-_>?]\] +)?((`)\8{2,}) ?"
 )
 MARKER_CAPTURES = [
     "2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve",
@@ -59,7 +61,7 @@ MARKER_CAPTURES = [
 # marker's own indent is the item's boundary and ends an unclosed fence.
 MARKER_ESCAPE = r"^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])"
 
-BODY = r"^([ \t]+)((`)\3{2,})[ \t]*"
+BODY = r"^([ \t]+)((`)\3{2,}) ?"
 # The body sits AT the opener's indent, so the boundary is a line that does
 # not reach it.
 BODY_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)"
@@ -111,18 +113,24 @@ def emit(lines, indent, opener, captures, lang_group, escape, note=False):
 
 def emit_container(lines, opener, captures, lang_group, escape):
     emit(lines, 4, opener, captures, lang_group, escape)
-    # No language: a `=FORMAT` info string is a raw block, not a code fence.
-    lines += [
-        f"    - match: {quote(opener.removesuffix(r'[ \t]*') + r'(?![ \t]*=)(?:[ \t]*([\w+#./-]+))?')}",
-        "      captures:",
-        *(f"        {c}" for c in captures),
-        f"        {lang_group}: entity.name.type.language.carve",
-        "      embed: fence-plain",
-        "      embed_scope: markup.raw.block.fenced.code.carve",
-        f"      escape: {quote(escape)}",
-        "      escape_captures:",
-        "        1: punctuation.definition.raw.end.carve",
-    ]
+    # Another language word, then no language at all, whose first part may
+    # stand glued to the run (C2-B-254).
+    base = opener.removesuffix(" ?")
+    for regex, embed, lang in (
+        (base + " ?(" + LANGUAGE_WORD + ")", "fence-plain", True),
+        (base, "fence-plain-first", False),
+    ):
+        lines += [
+            f"    - match: {quote(regex)}",
+            "      captures:",
+            *(f"        {c}" for c in captures),
+            *([f"        {lang_group}: entity.name.type.language.carve"] if lang else []),
+            f"      embed: {embed}",
+            "      embed_scope: markup.raw.block.fenced.code.carve",
+            f"      escape: {quote(escape)}",
+            "      escape_captures:",
+            "        1: punctuation.definition.raw.end.carve",
+        ]
 
 
 def emit_embeds(lines):

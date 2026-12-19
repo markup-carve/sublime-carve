@@ -234,3 +234,39 @@ body
 #                ^^^^ -meta.attributes
 body
 :::
+
+```  {.x}
+#    ^^^^ -meta.attributes
+x
+```
+
+```[L]{.x}
+#     ^^^^ meta.attributes.carve
+x
+```
+
+```"T" {.x}
+#      ^^^^ meta.attributes.carve
+x
+```
+
+```js {k="a`b"}
+#     ^^^^^^^^ -meta.attributes
+x
+```
+
+```é {.x}
+#    ^^^^ -meta.attributes
+x
+```
+
+```  js
+#    ^^ -entity.name.type.language
+x
+# <- -source.js
+```
+
+::: note {title="hi"} more
+#               ^^^^ -string
+body
+:::

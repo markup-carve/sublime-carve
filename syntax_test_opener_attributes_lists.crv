@@ -24,3 +24,8 @@
   raw
   # ^^^ markup.raw.block.fenced.code.carve
   ```
+
+- ``` =html
+  <b>x</b>
+  # ^ markup.raw.block.fenced.code.carve
+  ```
