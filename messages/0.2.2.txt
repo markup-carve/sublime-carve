@@ -4,6 +4,10 @@ Carve 0.2.2
 Fixes
   - Divs with a trailing attribute block, such as ::: mybox {#id}, open again,
     and ::: figure {#f} opens a figure group.
+  - A longer colon run closes a div, and a colon run inside a code block
+    no longer closes the div around it.
+  - A figure opener nested in another container inside a figure group is
+    a plain div.
 
 Improvements
   - The attribute block at the end of a code fence or div opener is colored.
