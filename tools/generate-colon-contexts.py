@@ -20,7 +20,7 @@ def entry(name: str, body: str, header: str) -> str:
             f"    - match: '(?=(:{{{width}}})(?!:))'",
             f"      set: [{body}-{width}, {header}]",
         ])
-    lines.extend(["    - match: '(?=(:::+))'", f"      set: [{body}-wide, {header}]"])
+    lines.extend(["    - match: '(?=(:::+))'", f"      set: [close-0, {body}-suffix, {body}-wide, {header}]"])
     return "\n".join(lines)
 
 
@@ -50,16 +50,50 @@ def contexts(body: str, minimum: int) -> str:
     ])
 
 
+def wide_body(body: str) -> str:
+    return rf"""  {body}-wide:
+    - match: '^[ \t]*\n'
+    - match: '^(?=[ \t]*\1:*[ \t]*$)'
+      pop: 2
+    - match: '^[ \t]*(:{{1,16}})(?=\1(?!:){{{{container_tail}}}})'
+      captures:
+        1: punctuation.definition.div.carve
+      pop: true
+    - include: {body}-body"""
+
+
+def wide_dispatch(body: str) -> str:
+    lines = [f"  {body}-suffix:"]
+    for gap in range(1, 17):
+        prefix = rf"(?<!:{{{gap + 1}}})(?<=:{{{gap}}})(?=(:::+)"
+        parent = f"{body}-suffix, {body}-wide, close-{gap}"
+        if body == "div":
+            lines.extend([
+                f"    - match: '{prefix}{{{{group_tail}}}})'",
+                f"      set: [{parent}, figure-suffix, figure-wide, figure-group-container]",
+            ])
+        lines.extend([
+            f"    - match: '{prefix}{{{{container_tail}}}})'",
+            f"      set: [{parent}, {body}-suffix, {body}-wide, container-header]",
+        ])
+    return "\n".join(lines)
+
+
 def render() -> str:
     blocks = [entry("group", "figure", "figure-group-container")]
     for body in ("div", "figure"):
         blocks.append(entry(body, body, "container-header"))
         blocks.extend(contexts(body, width) for width in WIDTHS)
-        blocks.append(f"  {body}-wide:\n    - include: container-close\n"
-                      + children(body, WIDTHS.stop, "nested-wide"))
-        blocks.append(f"  {body}-nested-wide:\n    - include: container-close\n"
-                      + rf"    - match: '^(?=[ \t]*:{{{WIDTHS.stop},}}[ \t]*$)'"
-                      + f"\n      pop: true\n    - include: {body}-wide")
+        blocks.extend([wide_body(body), wide_dispatch(body)])
+    for gap in range(17):
+        blocks.append(rf"""  close-{gap}:
+    - match: '^[ \t]*(\1:{{{gap},}})[ \t]*$'
+      scope: markup.other.div.carve
+      captures:
+        1: punctuation.definition.div.carve
+      pop: true
+    - match: '^'
+      pop: true""")
     return "\n\n".join(blocks) + "\n"
 
 
