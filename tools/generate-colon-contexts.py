@@ -59,46 +59,51 @@ def contexts(body: str, minimum: int) -> str:
 GAPS = range(1, WIDTHS.stop)
 
 
-def stack(body: str) -> str:
-    states = [f"{body}-gap-{gap}" for gap in reversed(GAPS)]
-    return ", ".join([f"{body}-far", *states, f"{body}-wide"])
+def stack(body: str, gaps: range = GAPS) -> str:
+    states = [f"{body}-gap-{gap}" for gap in reversed(gaps)]
+    return ", ".join([*states, f"{body}-far", f"{body}-wide"])
 
 
-def guards(body: str) -> str:
+def guards(body: str, *, distant: bool = False) -> str:
+    # The fallback stays above the gap frames so a closed distant child
+    # cannot disable exact dispatch for subsequent nearby siblings.
+    state = "far" if distant else "wide"
+    offset = 0 if distant else 1
     lines = [
-        f"  {body}-wide:",
+        f"  {body}-{state}:",
         r"    - match: '^[ \t]*\n'",
         r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
-        f"      pop: {len(GAPS) + 2}",
+        f"      pop: {len(GAPS) + 1 + offset}",
     ]
     for gap in GAPS:
         lines.extend([
             rf"    - match: '^(?=[ \t]*\2:{{{gap}}}{{{{container_tail}}}})'",
-            f"      pop: {gap}",
+            f"      pop: {gap + offset}",
         ])
-    lines.extend([
-        rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
-        f"      pop: {len(GAPS) + 1}",
-        f"    - include: {body}-body",
-    ])
+    if distant:
+        lines.append(children(body, WIDTHS.stop, "distant"))
+    else:
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
+            "      pop: true",
+            f"    - include: {body}-body",
+        ])
     return "\n".join(lines)
 
 
 def gap_context(body: str, gap: int) -> str:
-    # Replace the parent's guard, keeping its actual closer beneath it.
+    # Restore only the popped frames. Deeper frames still hold the same minimum.
     prefix = rf"^[ \t]*(?=((:{{{WIDTHS.stop},}}):{{{gap}}})"
-    parent = f"{stack(body)}, wide-close"
+    parent = f"{stack(body, range(1, gap + 1))}, wide-close"
     lines = [f"  {body}-gap-{gap}:"]
     if body == "div":
         lines.extend([
             f"    - match: '{prefix}{{{{group_tail}}}})'",
-            f"      pop: {len(GAPS) - gap + 2}",
-            f"      push: [{parent}, {stack('figure')}, figure-group-container]",
+            f"      set: [{parent}, {stack('figure')}, figure-group-container]",
         ])
     lines.extend([
         f"    - match: '{prefix}{{{{container_tail}}}})'",
-        f"      pop: {len(GAPS) - gap + 2}",
-        f"      push: [{parent}, {stack(body)}, container-header]",
+        f"      set: [{parent}, {stack(body)}, container-header]",
     ])
     return "\n".join(lines)
 
@@ -107,11 +112,7 @@ def far_context(body: str) -> str:
     # Preserve the old lower-bound check for distant widths. The parent
     # retains its own minimum even after a distant child closes.
     return "\n".join([
-        f"  {body}-far:",
-        r"    - match: '^[ \t]*\n'",
-        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
-        "      pop: true",
-        children(body, WIDTHS.stop, "distant"),
+        guards(body, distant=True),
         f"  {body}-distant:",
         "    - include: container-close",
         rf"    - match: '^(?=[ \t]*:{{{WIDTHS.stop},}}[ \t]*$)'",
