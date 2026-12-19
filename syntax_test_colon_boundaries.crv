@@ -1,0 +1,54 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+::: figure
+text with `unclosed
+:::
+# <- punctuation.definition.div.carve
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+- text
+lazy ` span
+:::
+# <- punctuation.definition.div.carve
+
+::: note
+hello
+
+---yaml
+# <- -meta.frontmatter
+:::
+# <- punctuation.definition.div.carve
+
+::: figure
+%%%
+%%%%
+:::
+# <- punctuation.definition.div.carve
+
+::: figure
+```js
+x
+  ```
+# ^^^ punctuation.definition.raw.end.carve
+:::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+- item
+  ::: note
+  body
+:::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+::: box! extra
+:::
+::: figure
+#   ^^^^^^ entity.name.type.div.carve
+:::
+:::
+
+::::::::::::: figure
+:::::::::::::: note
+:::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+:::

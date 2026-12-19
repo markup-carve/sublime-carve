@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Regenerate the paired div and figure contexts in the Sublime grammar."""
+from pathlib import Path
+import sys
+
+SYNTAX = Path(__file__).resolve().parents[1] / "Carve.sublime-syntax"
+START = "  # BEGIN GENERATED COLON CONTEXTS\n"
+END = "  # END GENERATED COLON CONTEXTS\n"
+
+# The runner expands opener captures only on pop, so the state must also
+# identify which short runs can reach an ancestor. The fallback still tests
+# the exact opener at every depth for arbitrarily long delimiters.
+WIDTHS = range(3, 17)
+
+
+def entry(name: str, body: str, header: str) -> str:
+    lines = [f"  {name}-start:"]
+    for width in WIDTHS:
+        lines.extend([
+            f"    - match: '(?=(:{{{width}}})(?!:))'",
+            f"      set: [{body}-{width}, {header}]",
+        ])
+    lines.extend([
+        "    - match: '(?=((:::+)))'",
+        f"      set: [wide-close, {stack(body)}, {header}]",
+    ])
+    return "\n".join(lines)
+
+
+def children(body: str, minimum: int, state: str) -> str:
+    run = rf"^[ \t]*(?=((?>:{{{minimum},}}))"
+    lines = []
+    if body == "div":
+        lines.extend([
+            f"    - match: '{run}{{{{group_tail}}}})'",
+            f"      push: [figure-{state}, figure-group-container]",
+        ])
+    lines.extend([
+        f"    - match: '{run}{{{{container_tail}}}})'",
+        f"      push: [{body}-{state}, container-header]",
+        f"    - include: {body}-body",
+    ])
+    return "\n".join(lines)
+
+
+def contexts(body: str, minimum: int) -> str:
+    return "\n".join([
+        f"  {body}-{minimum}:",
+        "    - include: container-close",
+        rf"    - match: '^(?=[ \t]*:{{{minimum},}}[ \t]*$)'",
+        "      pop: true",
+        children(body, minimum, str(minimum)),
+    ])
+
+
+# A plain pop can compare a capture, but a push or set cannot. Use the
+# number of frames popped to select a zero-width split on the child line.
+# Capture 1 is the whole opener and capture 2 the shared minimum prefix.
+GAPS = range(1, WIDTHS.stop)
+
+
+def stack(body: str, gaps: range = GAPS) -> str:
+    states = [f"{body}-gap-{gap}" for gap in reversed(gaps)]
+    return ", ".join([*states, f"{body}-far", f"{body}-wide"])
+
+
+def guards(body: str, *, distant: bool = False) -> str:
+    # The fallback stays above the gap frames so a closed distant child
+    # cannot disable exact dispatch for subsequent nearby siblings.
+    state = "far" if distant else "wide"
+    offset = 0 if distant else 1
+    lines = [
+        f"  {body}-{state}:",
+        r"    - match: '^[ \t]*\n'",
+        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
+        f"      pop: {len(GAPS) + 1 + offset}",
+    ]
+    for gap in GAPS:
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2:{{{gap}}}{{{{container_tail}}}})'",
+            f"      pop: {gap + offset}",
+        ])
+    if distant:
+        lines.append(children(body, WIDTHS.stop, "distant"))
+    else:
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
+            "      pop: true",
+            f"    - include: {body}-body",
+        ])
+    return "\n".join(lines)
+
+
+def gap_context(body: str, gap: int) -> str:
+    # Restore only the popped frames. Deeper frames still hold the same minimum.
+    prefix = rf"^[ \t]*(?=((:{{{WIDTHS.stop},}}):{{{gap}}})"
+    parent = f"{stack(body, range(1, gap + 1))}, wide-close"
+    lines = [f"  {body}-gap-{gap}:"]
+    if body == "div":
+        lines.extend([
+            f"    - match: '{prefix}{{{{group_tail}}}})'",
+            f"      set: [{parent}, {stack('figure')}, figure-group-container]",
+        ])
+    lines.extend([
+        f"    - match: '{prefix}{{{{container_tail}}}})'",
+        f"      set: [{parent}, {stack(body)}, container-header]",
+    ])
+    return "\n".join(lines)
+
+
+def far_context(body: str) -> str:
+    # Preserve the old lower-bound check for distant widths. The parent
+    # retains its own minimum even after a distant child closes.
+    return "\n".join([
+        guards(body, distant=True),
+        f"  {body}-distant:",
+        "    - include: container-close",
+        rf"    - match: '^(?=[ \t]*:{{{WIDTHS.stop},}}[ \t]*$)'",
+        "      pop: true",
+        children(body, WIDTHS.stop, "distant"),
+    ])
+
+
+def render() -> str:
+    blocks = [entry("group", "figure", "figure-group-container")]
+    for body in ("div", "figure"):
+        blocks.append(entry(body, body, "container-header"))
+        blocks.extend(contexts(body, width) for width in WIDTHS)
+        blocks.append(guards(body))
+        blocks.append(far_context(body))
+        blocks.extend(gap_context(body, gap) for gap in GAPS)
+    blocks.append("""  wide-close:
+    - include: container-close
+    - match: '^'
+      pop: true""")
+    return "\n\n".join(blocks) + "\n"
+
+
+if __name__ == "__main__":
+    text = SYNTAX.read_text(encoding="utf-8")
+    before, rest = text.split(START)
+    _, after = rest.split(END)
+    updated = before + START + render() + END + after
+    if "--check" in sys.argv:
+        if updated != text:
+            sys.exit("Run tools/generate-colon-contexts.py to refresh the colon contexts.")
+    else:
+        SYNTAX.write_text(updated, encoding="utf-8")

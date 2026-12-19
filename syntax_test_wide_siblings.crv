@@ -1,0 +1,16 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+:::::::::::::::::: note
+::::::::::::::::::::::::::::::::::: box
+:::::::::::::::::::::::::::::::::::
+::::::::::::::::::: figure
+:::::::::::::::::
+:::::::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.div.carve
+:::
+:::::::::::::::::::
+::::::::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+:::
