@@ -2391,7 +2391,7 @@ contexts:
 
   fence-embed-document-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: document
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2403,7 +2403,7 @@ contexts:
 
   fence-embed-source-applescript-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.applescript
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2415,7 +2415,7 @@ contexts:
 
   fence-embed-source-c-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.c
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2427,7 +2427,7 @@ contexts:
 
   fence-embed-source-cpp-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.c++
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2439,7 +2439,7 @@ contexts:
 
   fence-embed-source-clojure-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.clojure
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2451,7 +2451,7 @@ contexts:
 
   fence-embed-source-cs-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.cs
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2463,7 +2463,7 @@ contexts:
 
   fence-embed-source-css-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.css
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2475,7 +2475,7 @@ contexts:
 
   fence-embed-source-d-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.d
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2487,7 +2487,7 @@ contexts:
 
   fence-embed-source-diff-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.diff
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2499,7 +2499,7 @@ contexts:
 
   fence-embed-source-dosbatch-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.dosbatch
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2511,7 +2511,7 @@ contexts:
 
   fence-embed-source-dot-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.dot
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2523,7 +2523,7 @@ contexts:
 
   fence-embed-source-erlang-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.erlang
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2535,7 +2535,7 @@ contexts:
 
   fence-embed-source-go-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.go
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2547,7 +2547,7 @@ contexts:
 
   fence-embed-source-groovy-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.groovy
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2559,7 +2559,7 @@ contexts:
 
   fence-embed-source-haskell-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.haskell
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2571,7 +2571,7 @@ contexts:
 
   fence-embed-source-java-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.java
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2583,7 +2583,7 @@ contexts:
 
   fence-embed-source-js-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.js
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2595,7 +2595,7 @@ contexts:
 
   fence-embed-source-json-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.json
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2607,7 +2607,7 @@ contexts:
 
   fence-embed-source-jsx-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.jsx
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2619,7 +2619,7 @@ contexts:
 
   fence-embed-source-lisp-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.lisp
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2631,7 +2631,7 @@ contexts:
 
   fence-embed-source-lua-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.lua
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2643,7 +2643,7 @@ contexts:
 
   fence-embed-source-makefile-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.makefile
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2655,7 +2655,7 @@ contexts:
 
   fence-embed-source-matlab-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.matlab
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2667,7 +2667,7 @@ contexts:
 
   fence-embed-source-objc-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.objc
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2679,7 +2679,7 @@ contexts:
 
   fence-embed-source-objcpp-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.objc++
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2691,7 +2691,7 @@ contexts:
 
   fence-embed-source-ocaml-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.ocaml
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2703,7 +2703,7 @@ contexts:
 
   fence-embed-source-pascal-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.pascal
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2715,7 +2715,7 @@ contexts:
 
   fence-embed-source-perl-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.perl
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2727,7 +2727,7 @@ contexts:
 
   fence-embed-source-php-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.php
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2739,7 +2739,7 @@ contexts:
 
   fence-embed-source-python-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.python
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2751,7 +2751,7 @@ contexts:
 
   fence-embed-source-r-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.r
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2763,7 +2763,7 @@ contexts:
 
   fence-embed-source-regexp-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.regexp
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2775,7 +2775,7 @@ contexts:
 
   fence-embed-source-ruby-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.ruby
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2787,7 +2787,7 @@ contexts:
 
   fence-embed-source-rust-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.rust
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2799,7 +2799,7 @@ contexts:
 
   fence-embed-source-scala-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.scala
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2811,7 +2811,7 @@ contexts:
 
   fence-embed-source-shell-bash-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.shell.bash
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2823,7 +2823,7 @@ contexts:
 
   fence-embed-source-shell-zsh-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.shell.zsh
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2835,7 +2835,7 @@ contexts:
 
   fence-embed-source-sql-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.sql
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2847,7 +2847,7 @@ contexts:
 
   fence-embed-source-tcl-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.tcl
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2859,7 +2859,7 @@ contexts:
 
   fence-embed-source-toml-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.toml
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2871,7 +2871,7 @@ contexts:
 
   fence-embed-source-ts-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.ts
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2883,7 +2883,7 @@ contexts:
 
   fence-embed-source-tsx-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.tsx
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2895,7 +2895,7 @@ contexts:
 
   fence-embed-source-yaml-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:source.yaml
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2907,7 +2907,7 @@ contexts:
 
   fence-embed-text-bibtex-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.bibtex
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2919,7 +2919,7 @@ contexts:
 
   fence-embed-text-csv-carve-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.csv.carve
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2931,7 +2931,7 @@ contexts:
 
   fence-embed-text-haml-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.haml
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2943,7 +2943,7 @@ contexts:
 
   fence-embed-text-html-basic-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.html.basic
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2955,7 +2955,7 @@ contexts:
 
   fence-embed-text-html-markdown-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.html.markdown
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2967,7 +2967,7 @@ contexts:
 
   fence-embed-text-html-rails-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.html.rails
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2979,7 +2979,7 @@ contexts:
 
   fence-embed-text-restructuredtext-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.restructuredtext
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -2991,7 +2991,7 @@ contexts:
 
   fence-embed-text-tex-latex-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.tex.latex
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -3003,7 +3003,7 @@ contexts:
 
   fence-embed-text-tsv-carve-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.tsv.carve
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -3015,7 +3015,7 @@ contexts:
 
   fence-embed-text-xml-body:
     - meta_include_prototype: false
-    - match: '^'
+    - match: ''
       embed: scope:text.xml
       embed_scope: markup.raw.block.fenced.code.carve
       escape: '(?!)'
@@ -3214,7 +3214,13 @@ contexts:
       set: [container-body, admonition-opener]
 
   div-container:
-    - match: '(:::+)(?:({{div_name}})| +([^\s{"\[][^\s{]*)(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$))?'
+    # A word that is no div name (a sigil, `bad!`) leaves no attribute slot.
+    - match: '(:::+) +(?!{{div_name}}(?:[ \t"\[]|$))([^\s{"\[][^\s{]*)(?=[ \t]*$| *["\[])'
+      captures:
+        1: punctuation.definition.div.carve
+        2: entity.name.type.div.carve
+      set: [container-body, div-opener-no-slot]
+    - match: '(:::+)(?:({{div_name}})| +({{div_name}})(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
@@ -3229,6 +3235,13 @@ contexts:
   div-opener:
     - meta_scope: markup.other.div.carve
     - include: opener-parts
+
+  div-opener-no-slot:
+    - meta_scope: markup.other.div.carve
+    - match: '$'
+      pop: true
+    - match: ''
+      push: opener-plain-tail
 
   # ----- Tables -----
   tables:

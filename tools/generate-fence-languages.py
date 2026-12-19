@@ -147,7 +147,9 @@ def emit_embeds(lines):
             "",
             f"  {name}-body:",
             "    - meta_include_prototype: false",
-            "    - match: '^'",
+            # At the opener's line break, where the one-rule embed began: the
+            # CSV and TSV syntaxes read that break before their header row.
+            "    - match: ''",
             f"      embed: {embed}",
             "      embed_scope: markup.raw.block.fenced.code.carve",
             "      escape: '(?!)'",

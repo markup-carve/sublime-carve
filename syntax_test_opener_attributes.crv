@@ -270,3 +270,15 @@ x
 #               ^^^^ -string
 body
 :::
+
+::: bad! [label] {title="{"}
+#                ^^^^^^^^^^^ -meta.attributes
+body
+:::
+
+```csv {.x}
+a,b
+# <- meta.record.header.csv
+c,d
+# <- -meta.record.header.csv
+```
