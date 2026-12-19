@@ -2,6 +2,7 @@
 
 :::::::::::::::::: note
 ::::::::::::::::::: figure
+# <- markup.other.figure-group.carve punctuation.definition.figure-group.carve
 :::::::::::::::::
 :::::::::::::::::
 ::: figure
@@ -18,6 +19,7 @@
 :::
 
 ::::::::::::::::::: figure
+# <- markup.other.figure-group.carve punctuation.definition.figure-group.carve
 :::::::::::::::::: figure
 #                  ^^^^^^ entity.name.type.div.carve
 ::::::::::::::::: note
@@ -27,3 +29,10 @@
 #   ^^^^^^ entity.name.type.div.carve
 :::
 :::::::::::::::::::
+
+::::::::::::::::: figure
+:::::::::::::::::::::::::::::::::: box
+:::::::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+:::

@@ -3107,8 +3107,8 @@ contexts:
       set: [figure-15, figure-group-container]
     - match: '(?=(:{16})(?!:))'
       set: [figure-16, figure-group-container]
-    - match: '(?=(:::+))'
-      set: [close-0, figure-suffix, figure-wide, figure-group-container]
+    - match: '(?=((:::+)))'
+      set: [wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
 
   div-start:
     - match: '(?=(:{3})(?!:))'
@@ -3139,8 +3139,8 @@ contexts:
       set: [div-15, container-header]
     - match: '(?=(:{16})(?!:))'
       set: [div-16, container-header]
-    - match: '(?=(:::+))'
-      set: [close-0, div-suffix, div-wide, container-header]
+    - match: '(?=((:::+)))'
+      set: [wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
 
   div-3:
     - include: container-close
@@ -3284,79 +3284,190 @@ contexts:
 
   div-wide:
     - match: '^[ \t]*\n'
-    - match: '^(?=[ \t]*\1:*[ \t]*$)'
+    - match: '^(?=[ \t]*\2:*[ \t]*$)'
+      pop: 18
+    - match: '^(?=[ \t]*\2:{1}{{container_tail}})'
+      pop: 1
+    - match: '^(?=[ \t]*\2:{2}{{container_tail}})'
       pop: 2
-    - match: '^[ \t]*(:{1,16})(?=\1(?!:){{container_tail}})'
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
+    - match: '^(?=[ \t]*\2:{3}{{container_tail}})'
+      pop: 3
+    - match: '^(?=[ \t]*\2:{4}{{container_tail}})'
+      pop: 4
+    - match: '^(?=[ \t]*\2:{5}{{container_tail}})'
+      pop: 5
+    - match: '^(?=[ \t]*\2:{6}{{container_tail}})'
+      pop: 6
+    - match: '^(?=[ \t]*\2:{7}{{container_tail}})'
+      pop: 7
+    - match: '^(?=[ \t]*\2:{8}{{container_tail}})'
+      pop: 8
+    - match: '^(?=[ \t]*\2:{9}{{container_tail}})'
+      pop: 9
+    - match: '^(?=[ \t]*\2:{10}{{container_tail}})'
+      pop: 10
+    - match: '^(?=[ \t]*\2:{11}{{container_tail}})'
+      pop: 11
+    - match: '^(?=[ \t]*\2:{12}{{container_tail}})'
+      pop: 12
+    - match: '^(?=[ \t]*\2:{13}{{container_tail}})'
+      pop: 13
+    - match: '^(?=[ \t]*\2:{14}{{container_tail}})'
+      pop: 14
+    - match: '^(?=[ \t]*\2:{15}{{container_tail}})'
+      pop: 15
+    - match: '^(?=[ \t]*\2:{16}{{container_tail}})'
+      pop: 16
+    - match: '^(?=[ \t]*\2:{17,}+{{container_tail}})'
+      pop: 17
     - include: div-body
 
-  div-suffix:
-    - match: '(?<!:{2})(?<=:{1})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-1, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{2})(?<=:{1})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-1, div-suffix, div-wide, container-header]
-    - match: '(?<!:{3})(?<=:{2})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-2, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{3})(?<=:{2})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-2, div-suffix, div-wide, container-header]
-    - match: '(?<!:{4})(?<=:{3})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-3, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{4})(?<=:{3})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-3, div-suffix, div-wide, container-header]
-    - match: '(?<!:{5})(?<=:{4})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-4, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{5})(?<=:{4})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-4, div-suffix, div-wide, container-header]
-    - match: '(?<!:{6})(?<=:{5})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-5, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{6})(?<=:{5})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-5, div-suffix, div-wide, container-header]
-    - match: '(?<!:{7})(?<=:{6})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-6, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{7})(?<=:{6})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-6, div-suffix, div-wide, container-header]
-    - match: '(?<!:{8})(?<=:{7})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-7, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{8})(?<=:{7})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-7, div-suffix, div-wide, container-header]
-    - match: '(?<!:{9})(?<=:{8})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-8, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{9})(?<=:{8})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-8, div-suffix, div-wide, container-header]
-    - match: '(?<!:{10})(?<=:{9})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-9, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{10})(?<=:{9})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-9, div-suffix, div-wide, container-header]
-    - match: '(?<!:{11})(?<=:{10})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-10, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{11})(?<=:{10})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-10, div-suffix, div-wide, container-header]
-    - match: '(?<!:{12})(?<=:{11})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-11, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{12})(?<=:{11})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-11, div-suffix, div-wide, container-header]
-    - match: '(?<!:{13})(?<=:{12})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-12, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{13})(?<=:{12})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-12, div-suffix, div-wide, container-header]
-    - match: '(?<!:{14})(?<=:{13})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-13, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{14})(?<=:{13})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-13, div-suffix, div-wide, container-header]
-    - match: '(?<!:{15})(?<=:{14})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-14, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{15})(?<=:{14})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-14, div-suffix, div-wide, container-header]
-    - match: '(?<!:{16})(?<=:{15})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-15, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{16})(?<=:{15})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-15, div-suffix, div-wide, container-header]
-    - match: '(?<!:{17})(?<=:{16})(?=(:::+){{group_tail}})'
-      set: [div-suffix, div-wide, close-16, figure-suffix, figure-wide, figure-group-container]
-    - match: '(?<!:{17})(?<=:{16})(?=(:::+){{container_tail}})'
-      set: [div-suffix, div-wide, close-16, div-suffix, div-wide, container-header]
+  div-far:
+    - match: '^[ \t]*\n'
+    - match: '^(?=[ \t]*\2:*[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{17,}+){{group_tail}})'
+      push: [figure-distant, figure-group-container]
+    - match: '^[ \t]*(?=(:{17,}+){{container_tail}})'
+      push: [div-distant, container-header]
+    - include: div-body
+  div-distant:
+    - include: container-close
+    - match: '^(?=[ \t]*:{17,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{17,}+){{group_tail}})'
+      push: [figure-distant, figure-group-container]
+    - match: '^[ \t]*(?=(:{17,}+){{container_tail}})'
+      push: [div-distant, container-header]
+    - include: div-body
+
+  div-gap-1:
+    - match: '^[ \t]*(?=((:{17,}):{1}){{group_tail}})'
+      pop: 17
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{1}){{container_tail}})'
+      pop: 17
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-2:
+    - match: '^[ \t]*(?=((:{17,}):{2}){{group_tail}})'
+      pop: 16
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{2}){{container_tail}})'
+      pop: 16
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-3:
+    - match: '^[ \t]*(?=((:{17,}):{3}){{group_tail}})'
+      pop: 15
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{3}){{container_tail}})'
+      pop: 15
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-4:
+    - match: '^[ \t]*(?=((:{17,}):{4}){{group_tail}})'
+      pop: 14
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{4}){{container_tail}})'
+      pop: 14
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-5:
+    - match: '^[ \t]*(?=((:{17,}):{5}){{group_tail}})'
+      pop: 13
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{5}){{container_tail}})'
+      pop: 13
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-6:
+    - match: '^[ \t]*(?=((:{17,}):{6}){{group_tail}})'
+      pop: 12
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{6}){{container_tail}})'
+      pop: 12
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-7:
+    - match: '^[ \t]*(?=((:{17,}):{7}){{group_tail}})'
+      pop: 11
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{7}){{container_tail}})'
+      pop: 11
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-8:
+    - match: '^[ \t]*(?=((:{17,}):{8}){{group_tail}})'
+      pop: 10
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{8}){{container_tail}})'
+      pop: 10
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-9:
+    - match: '^[ \t]*(?=((:{17,}):{9}){{group_tail}})'
+      pop: 9
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{9}){{container_tail}})'
+      pop: 9
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-10:
+    - match: '^[ \t]*(?=((:{17,}):{10}){{group_tail}})'
+      pop: 8
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{10}){{container_tail}})'
+      pop: 8
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-11:
+    - match: '^[ \t]*(?=((:{17,}):{11}){{group_tail}})'
+      pop: 7
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{11}){{container_tail}})'
+      pop: 7
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-12:
+    - match: '^[ \t]*(?=((:{17,}):{12}){{group_tail}})'
+      pop: 6
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{12}){{container_tail}})'
+      pop: 6
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-13:
+    - match: '^[ \t]*(?=((:{17,}):{13}){{group_tail}})'
+      pop: 5
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{13}){{container_tail}})'
+      pop: 5
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-14:
+    - match: '^[ \t]*(?=((:{17,}):{14}){{group_tail}})'
+      pop: 4
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{14}){{container_tail}})'
+      pop: 4
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-15:
+    - match: '^[ \t]*(?=((:{17,}):{15}){{group_tail}})'
+      pop: 3
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{15}){{container_tail}})'
+      pop: 3
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
+
+  div-gap-16:
+    - match: '^[ \t]*(?=((:{17,}):{16}){{group_tail}})'
+      pop: 2
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, figure-group-container]
+    - match: '^[ \t]*(?=((:{17,}):{16}){{container_tail}})'
+      pop: 2
+      push: [div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, wide-close, div-far, div-gap-16, div-gap-15, div-gap-14, div-gap-13, div-gap-12, div-gap-11, div-gap-10, div-gap-9, div-gap-8, div-gap-7, div-gap-6, div-gap-5, div-gap-4, div-gap-3, div-gap-2, div-gap-1, div-wide, container-header]
 
   figure-start:
     - match: '(?=(:{3})(?!:))'
@@ -3387,8 +3498,8 @@ contexts:
       set: [figure-15, container-header]
     - match: '(?=(:{16})(?!:))'
       set: [figure-16, container-header]
-    - match: '(?=(:::+))'
-      set: [close-0, figure-suffix, figure-wide, container-header]
+    - match: '(?=((:::+)))'
+      set: [wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
   figure-3:
     - include: container-close
@@ -3504,198 +3615,141 @@ contexts:
 
   figure-wide:
     - match: '^[ \t]*\n'
-    - match: '^(?=[ \t]*\1:*[ \t]*$)'
+    - match: '^(?=[ \t]*\2:*[ \t]*$)'
+      pop: 18
+    - match: '^(?=[ \t]*\2:{1}{{container_tail}})'
+      pop: 1
+    - match: '^(?=[ \t]*\2:{2}{{container_tail}})'
       pop: 2
-    - match: '^[ \t]*(:{1,16})(?=\1(?!:){{container_tail}})'
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
+    - match: '^(?=[ \t]*\2:{3}{{container_tail}})'
+      pop: 3
+    - match: '^(?=[ \t]*\2:{4}{{container_tail}})'
+      pop: 4
+    - match: '^(?=[ \t]*\2:{5}{{container_tail}})'
+      pop: 5
+    - match: '^(?=[ \t]*\2:{6}{{container_tail}})'
+      pop: 6
+    - match: '^(?=[ \t]*\2:{7}{{container_tail}})'
+      pop: 7
+    - match: '^(?=[ \t]*\2:{8}{{container_tail}})'
+      pop: 8
+    - match: '^(?=[ \t]*\2:{9}{{container_tail}})'
+      pop: 9
+    - match: '^(?=[ \t]*\2:{10}{{container_tail}})'
+      pop: 10
+    - match: '^(?=[ \t]*\2:{11}{{container_tail}})'
+      pop: 11
+    - match: '^(?=[ \t]*\2:{12}{{container_tail}})'
+      pop: 12
+    - match: '^(?=[ \t]*\2:{13}{{container_tail}})'
+      pop: 13
+    - match: '^(?=[ \t]*\2:{14}{{container_tail}})'
+      pop: 14
+    - match: '^(?=[ \t]*\2:{15}{{container_tail}})'
+      pop: 15
+    - match: '^(?=[ \t]*\2:{16}{{container_tail}})'
+      pop: 16
+    - match: '^(?=[ \t]*\2:{17,}+{{container_tail}})'
+      pop: 17
     - include: figure-body
 
-  figure-suffix:
-    - match: '(?<!:{2})(?<=:{1})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-1, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{3})(?<=:{2})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-2, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{4})(?<=:{3})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-3, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{5})(?<=:{4})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-4, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{6})(?<=:{5})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-5, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{7})(?<=:{6})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-6, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{8})(?<=:{7})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-7, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{9})(?<=:{8})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-8, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{10})(?<=:{9})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-9, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{11})(?<=:{10})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-10, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{12})(?<=:{11})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-11, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{13})(?<=:{12})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-12, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{14})(?<=:{13})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-13, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{15})(?<=:{14})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-14, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{16})(?<=:{15})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-15, figure-suffix, figure-wide, container-header]
-    - match: '(?<!:{17})(?<=:{16})(?=(:::+){{container_tail}})'
-      set: [figure-suffix, figure-wide, close-16, figure-suffix, figure-wide, container-header]
+  figure-far:
+    - match: '^[ \t]*\n'
+    - match: '^(?=[ \t]*\2:*[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{17,}+){{container_tail}})'
+      push: [figure-distant, container-header]
+    - include: figure-body
+  figure-distant:
+    - include: container-close
+    - match: '^(?=[ \t]*:{17,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{17,}+){{container_tail}})'
+      push: [figure-distant, container-header]
+    - include: figure-body
 
-  close-0:
-    - match: '^[ \t]*(\1:{0,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-1:
+    - match: '^[ \t]*(?=((:{17,}):{1}){{container_tail}})'
+      pop: 17
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-1:
-    - match: '^[ \t]*(\1:{1,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-2:
+    - match: '^[ \t]*(?=((:{17,}):{2}){{container_tail}})'
+      pop: 16
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-2:
-    - match: '^[ \t]*(\1:{2,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-3:
+    - match: '^[ \t]*(?=((:{17,}):{3}){{container_tail}})'
+      pop: 15
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-3:
-    - match: '^[ \t]*(\1:{3,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-4:
+    - match: '^[ \t]*(?=((:{17,}):{4}){{container_tail}})'
+      pop: 14
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-4:
-    - match: '^[ \t]*(\1:{4,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-5:
+    - match: '^[ \t]*(?=((:{17,}):{5}){{container_tail}})'
+      pop: 13
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-5:
-    - match: '^[ \t]*(\1:{5,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-6:
+    - match: '^[ \t]*(?=((:{17,}):{6}){{container_tail}})'
+      pop: 12
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-6:
-    - match: '^[ \t]*(\1:{6,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-7:
+    - match: '^[ \t]*(?=((:{17,}):{7}){{container_tail}})'
+      pop: 11
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-7:
-    - match: '^[ \t]*(\1:{7,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-8:
+    - match: '^[ \t]*(?=((:{17,}):{8}){{container_tail}})'
+      pop: 10
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-8:
-    - match: '^[ \t]*(\1:{8,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-9:
+    - match: '^[ \t]*(?=((:{17,}):{9}){{container_tail}})'
+      pop: 9
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-9:
-    - match: '^[ \t]*(\1:{9,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-10:
+    - match: '^[ \t]*(?=((:{17,}):{10}){{container_tail}})'
+      pop: 8
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-10:
-    - match: '^[ \t]*(\1:{10,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-11:
+    - match: '^[ \t]*(?=((:{17,}):{11}){{container_tail}})'
+      pop: 7
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-11:
-    - match: '^[ \t]*(\1:{11,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-12:
+    - match: '^[ \t]*(?=((:{17,}):{12}){{container_tail}})'
+      pop: 6
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-12:
-    - match: '^[ \t]*(\1:{12,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-13:
+    - match: '^[ \t]*(?=((:{17,}):{13}){{container_tail}})'
+      pop: 5
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-13:
-    - match: '^[ \t]*(\1:{13,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-14:
+    - match: '^[ \t]*(?=((:{17,}):{14}){{container_tail}})'
+      pop: 4
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-14:
-    - match: '^[ \t]*(\1:{14,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-15:
+    - match: '^[ \t]*(?=((:{17,}):{15}){{container_tail}})'
+      pop: 3
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-15:
-    - match: '^[ \t]*(\1:{15,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - match: '^'
-      pop: true
+  figure-gap-16:
+    - match: '^[ \t]*(?=((:{17,}):{16}){{container_tail}})'
+      pop: 2
+      push: [figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, wide-close, figure-far, figure-gap-16, figure-gap-15, figure-gap-14, figure-gap-13, figure-gap-12, figure-gap-11, figure-gap-10, figure-gap-9, figure-gap-8, figure-gap-7, figure-gap-6, figure-gap-5, figure-gap-4, figure-gap-3, figure-gap-2, figure-gap-1, figure-wide, container-header]
 
-  close-16:
-    - match: '^[ \t]*(\1:{16,})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
+  wide-close:
+    - include: container-close
     - match: '^'
       pop: true
   # END GENERATED COLON CONTEXTS

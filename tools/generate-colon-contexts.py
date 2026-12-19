@@ -20,7 +20,10 @@ def entry(name: str, body: str, header: str) -> str:
             f"    - match: '(?=(:{{{width}}})(?!:))'",
             f"      set: [{body}-{width}, {header}]",
         ])
-    lines.extend(["    - match: '(?=(:::+))'", f"      set: [close-0, {body}-suffix, {body}-wide, {header}]"])
+    lines.extend([
+        "    - match: '(?=((:::+)))'",
+        f"      set: [wide-close, {stack(body)}, {header}]",
+    ])
     return "\n".join(lines)
 
 
@@ -50,33 +53,71 @@ def contexts(body: str, minimum: int) -> str:
     ])
 
 
-def wide_body(body: str) -> str:
-    return rf"""  {body}-wide:
-    - match: '^[ \t]*\n'
-    - match: '^(?=[ \t]*\1:*[ \t]*$)'
-      pop: 2
-    - match: '^[ \t]*(:{{1,16}})(?=\1(?!:){{{{container_tail}}}})'
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
-    - include: {body}-body"""
+# A plain pop can compare a capture, but a push or set cannot. Use the
+# number of frames popped to select a zero-width split on the child line.
+# Capture 1 is the whole opener and capture 2 the shared minimum prefix.
+GAPS = range(1, WIDTHS.stop)
 
 
-def wide_dispatch(body: str) -> str:
-    lines = [f"  {body}-suffix:"]
-    for gap in range(1, 17):
-        prefix = rf"(?<!:{{{gap + 1}}})(?<=:{{{gap}}})(?=(:::+)"
-        parent = f"{body}-suffix, {body}-wide, close-{gap}"
-        if body == "div":
-            lines.extend([
-                f"    - match: '{prefix}{{{{group_tail}}}})'",
-                f"      set: [{parent}, figure-suffix, figure-wide, figure-group-container]",
-            ])
+def stack(body: str) -> str:
+    states = [f"{body}-gap-{gap}" for gap in reversed(GAPS)]
+    return ", ".join([f"{body}-far", *states, f"{body}-wide"])
+
+
+def guards(body: str) -> str:
+    lines = [
+        f"  {body}-wide:",
+        r"    - match: '^[ \t]*\n'",
+        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
+        f"      pop: {len(GAPS) + 2}",
+    ]
+    for gap in GAPS:
         lines.extend([
-            f"    - match: '{prefix}{{{{container_tail}}}})'",
-            f"      set: [{parent}, {body}-suffix, {body}-wide, container-header]",
+            rf"    - match: '^(?=[ \t]*\2:{{{gap}}}{{{{container_tail}}}})'",
+            f"      pop: {gap}",
         ])
+    lines.extend([
+        rf"    - match: '^(?=[ \t]*\2:{{{GAPS.stop},}}+{{{{container_tail}}}})'",
+        f"      pop: {len(GAPS) + 1}",
+        f"    - include: {body}-body",
+    ])
     return "\n".join(lines)
+
+
+def gap_context(body: str, gap: int) -> str:
+    # Replace the parent's guard, keeping its actual closer beneath it.
+    prefix = rf"^[ \t]*(?=((:{{{WIDTHS.stop},}}):{{{gap}}})"
+    parent = f"{stack(body)}, wide-close"
+    lines = [f"  {body}-gap-{gap}:"]
+    if body == "div":
+        lines.extend([
+            f"    - match: '{prefix}{{{{group_tail}}}})'",
+            f"      pop: {len(GAPS) - gap + 2}",
+            f"      push: [{parent}, {stack('figure')}, figure-group-container]",
+        ])
+    lines.extend([
+        f"    - match: '{prefix}{{{{container_tail}}}})'",
+        f"      pop: {len(GAPS) - gap + 2}",
+        f"      push: [{parent}, {stack(body)}, container-header]",
+    ])
+    return "\n".join(lines)
+
+
+def far_context(body: str) -> str:
+    # Preserve the old lower-bound check for distant widths. The parent
+    # retains its own minimum even after a distant child closes.
+    return "\n".join([
+        f"  {body}-far:",
+        r"    - match: '^[ \t]*\n'",
+        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
+        "      pop: true",
+        children(body, WIDTHS.stop, "distant"),
+        f"  {body}-distant:",
+        "    - include: container-close",
+        rf"    - match: '^(?=[ \t]*:{{{WIDTHS.stop},}}[ \t]*$)'",
+        "      pop: true",
+        children(body, WIDTHS.stop, "distant"),
+    ])
 
 
 def render() -> str:
@@ -84,14 +125,11 @@ def render() -> str:
     for body in ("div", "figure"):
         blocks.append(entry(body, body, "container-header"))
         blocks.extend(contexts(body, width) for width in WIDTHS)
-        blocks.extend([wide_body(body), wide_dispatch(body)])
-    for gap in range(17):
-        blocks.append(rf"""  close-{gap}:
-    - match: '^[ \t]*(\1:{{{gap},}})[ \t]*$'
-      scope: markup.other.div.carve
-      captures:
-        1: punctuation.definition.div.carve
-      pop: true
+        blocks.append(guards(body))
+        blocks.append(far_context(body))
+        blocks.extend(gap_context(body, gap) for gap in GAPS)
+    blocks.append("""  wide-close:
+    - include: container-close
     - match: '^'
       pop: true""")
     return "\n\n".join(blocks) + "\n"
