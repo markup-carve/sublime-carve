@@ -328,3 +328,26 @@ body
 #              ^^^^ meta.attributes.carve
 body
 :::
+
+::: mybox{.x} more
+#   ^^^^^ entity.name.type.div.carve
+#        ^^^^ -meta.attributes
+body
+:::
+
+::: > {.x}
+#   ^ entity.name.type.quote-fence.carve
+#     ^^^^ -meta.attributes
+body
+:::
+
+::: | {.x}
+#   ^ entity.name.type.line-block.carve
+#     ^^^^ -meta.attributes
+body
+:::
+
+::: figure [broken {#g}
+#   ^^^^^^ entity.name.type.figure-group.carve
+body
+:::

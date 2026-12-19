@@ -3076,7 +3076,7 @@ contexts:
   figure-groups:
     # Only a title or a label makes `figure` a plain div (C2-B-127); attributes
     # and further words leave it a group (C2-B-255).
-    - match: '^[ \t]*(?=(:::+) *figure(?![-0-9A-Za-z_])(?! *["\[]))'
+    - match: '^[ \t]*(?=(:::+) *figure(?![-0-9A-Za-z_])(?! +{{opener_title}}| +{{opener_label}}))'
       embed: figure-group-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3114,7 +3114,7 @@ contexts:
   # body is ordinary inline content and the closer is an ordinary `:::`, which
   # `divs` claims exactly as it does for every other container.
   line-blocks:
-    - match: '^[ \t]*(?=(:::+) +\|[ \t]*$)'
+    - match: '^[ \t]*(?=(:::+) +\|)'
       embed: line-block-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3122,12 +3122,18 @@ contexts:
         1: punctuation.definition.div.carve
 
   line-block-container:
-    - match: '(:::+) +(\|)[ \t]*$'
+    - match: '(:::+) +(\|)'
       scope: markup.other.line-block.carve
       captures:
         1: punctuation.definition.line-block.carve
         2: entity.name.type.line-block.carve
-      set: container-body
+      set: [container-body, sigil-further-words]
+
+  # A sigil div takes no title, label or attributes: what follows the sigil
+  # is further words (C2-B-122), and it still opens the div (C2-B-119).
+  sigil-further-words:
+    - match: '$'
+      pop: true
 
   # ----- Fenced block quotes ( ::: > ) -----
   # The colon fence's THIRD sigil (markup-carve/carve#1718): a fence whose kind
@@ -3147,7 +3153,7 @@ contexts:
   # container - which is also why the body is not inside the quote's scope, the
   # residual this syntax already carries for the line block.
   quote-fences:
-    - match: '^[ \t]*(?=(:::+) +>[ \t]*$)'
+    - match: '^[ \t]*(?=(:::+) +>)'
       embed: quote-fence-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3155,17 +3161,17 @@ contexts:
         1: punctuation.definition.div.carve
 
   quote-fence-container:
-    - match: '(:::+) +(>)[ \t]*$'
+    - match: '(:::+) +(>)'
       scope: markup.quote.carve
       captures:
         1: punctuation.definition.quote.carve
         2: entity.name.type.quote-fence.carve
-      set: container-body
+      set: [container-body, sigil-further-words]
 
   # ----- Local hard-break blocks ( ::: \ ) -----
   # The same shape with a backslash for its kind, and the same reasoning.
   local-hard-break-blocks:
-    - match: '^[ \t]*(?=(:::+) +\\[ \t]*$)'
+    - match: '^[ \t]*(?=(:::+) +\\)'
       embed: local-hard-break-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3173,12 +3179,12 @@ contexts:
         1: punctuation.definition.div.carve
 
   local-hard-break-container:
-    - match: '(:::+) +(\\)[ \t]*$'
+    - match: '(:::+) +(\\)'
       scope: markup.other.local-hard-break.carve
       captures:
         1: punctuation.definition.local-hard-break.carve
         2: entity.name.type.local-hard-break.carve
-      set: container-body
+      set: [container-body, sigil-further-words]
 
   # ----- Divs (::: type "title" [label]) -----
   # A BARE `::: figure` opener never reaches this context - it is a composite
@@ -3202,7 +3208,7 @@ contexts:
     # label or a sigil needs the spaces, so `:::[l]`, `:::"T"` and `:::|` are
     # text (C2-B-119, C2-B-196). A tab is never a separator. Attribute blocks
     # end the opener, glued to a name or behind spaces (C2-B-254).
-    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])| +(?:{{div_name}} *)?{{opener_attr_run}}[ \t]*$| +{{div_name}}[ \t]| +\{))'
+    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])| +(?:{{div_name}} *)?{{opener_attr_run}}[ \t]*$| +{{div_name}}[ \t{]| +\{))'
       embed: div-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3223,7 +3229,7 @@ contexts:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
       set: [container-body, div-opener-no-slot]
-    - match: '(:::+)(?:({{div_name}})| +({{div_name}})(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$|[ \t]))?'
+    - match: '(:::+)(?:({{div_name}})| +({{div_name}})(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$|[ \t{]))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
