@@ -136,7 +136,6 @@ def emit_container(lines, opener, captures, lang_group, escape):
             *(f"        {c}" for c in captures),
             *([f"        {lang_group}: entity.name.type.language.carve"] if lang else []),
             f"      embed: {embed}",
-            "      embed_scope: markup.raw.block.fenced.code.carve",
             f"      escape: {quote(escape)}",
             "      escape_captures:",
             "        1: punctuation.definition.raw.end.carve",

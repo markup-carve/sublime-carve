@@ -293,3 +293,26 @@ x
 x
 # <- -source.js
 ```
+
+```js```
+prose
+# <- -markup.raw
+
+```mermaid {.x}
+#          ^^^^ meta.attributes.carve -markup.raw.block
+graph
+# <- markup.raw.block.fenced.code.carve
+```
+
+::: mybox {.x} more
+# <- punctuation.definition.div.carve
+#         ^^^^ -meta.attributes
+body
+:::
+# <- punctuation.definition.div.carve
+
+::: {.x} {.y}
+# <- punctuation.definition.div.carve
+#   ^^^^^^^^^ -meta.attributes
+body
+:::

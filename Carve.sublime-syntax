@@ -1035,7 +1035,7 @@ contexts:
         1: punctuation.definition.raw.end.carve
     # --- END GENERATED FENCE LANGUAGES ---
     # A raw fence takes no attributes (C2-B-105), so its rest stays one header.
-    - match: '^((`)\2{2,})\s*(=[^`~\s]*)(.*)$'
+    - match: '^((`)\2{2,})(?=[^`\n]*$)\s*(=[^`~\s]*)(.*)$'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
@@ -1046,20 +1046,18 @@ contexts:
           captures:
             1: punctuation.definition.raw.end.carve
           pop: true
-    - match: '^((`)\2{2,}) ?([A-Za-z0-9_+#./-]+)'
+    - match: '^((`)\2{2,})(?=[^`\n]*$) ?([A-Za-z0-9_+#./-]+)'
       captures:
         1: punctuation.definition.raw.begin.carve
         3: entity.name.type.language.carve
       embed: fence-plain
-      embed_scope: markup.raw.block.fenced.code.carve
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^((`)\2{2,})'
+    - match: '^((`)\2{2,})(?=[^`\n]*$)'
       captures:
         1: punctuation.definition.raw.begin.carve
       embed: fence-plain-first
-      embed_scope: markup.raw.block.fenced.code.carve
       escape: '^(\1\2*)\s*$'
       escape_captures:
         1: punctuation.definition.raw.end.carve
@@ -1175,8 +1173,16 @@ contexts:
     - match: ''
       push: [fence-plain-body, code-fence-header-first]
 
+  # Unscoped while the header above it is open; the code starts at the
+  # opener's line break.
   fence-plain-body:
     - meta_include_prototype: false
+    - match: ''
+      set: fence-plain-content
+
+  fence-plain-content:
+    - meta_include_prototype: false
+    - meta_scope: markup.raw.block.fenced.code.carve
     - match: '[^\n]*\n?'
 
   # --- BEGIN GENERATED CONTAINER FENCES (tools/generate-fence-languages.py) ---
@@ -1907,7 +1913,6 @@ contexts:
         7: punctuation.definition.raw.begin.carve
         9: entity.name.type.language.carve
       embed: fence-plain
-      embed_scope: markup.raw.block.fenced.code.carve
       escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
       escape_captures:
         1: punctuation.definition.raw.end.carve
@@ -1920,7 +1925,6 @@ contexts:
         6: constant.language.task-list.carve
         7: punctuation.definition.raw.begin.carve
       embed: fence-plain-first
-      embed_scope: markup.raw.block.fenced.code.carve
       escape: '^[ \t]+(\7\8*)\s*$|^(?![ \t]*$)(?!\1[ \t])'
       escape_captures:
         1: punctuation.definition.raw.end.carve
@@ -2371,7 +2375,6 @@ contexts:
         2: punctuation.definition.raw.begin.carve
         4: entity.name.type.language.carve
       embed: fence-plain
-      embed_scope: markup.raw.block.fenced.code.carve
       escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
       escape_captures:
         1: punctuation.definition.raw.end.carve
@@ -2379,7 +2382,6 @@ contexts:
       captures:
         2: punctuation.definition.raw.begin.carve
       embed: fence-plain-first
-      embed_scope: markup.raw.block.fenced.code.carve
       escape: '^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)'
       escape_captures:
         1: punctuation.definition.raw.end.carve
@@ -3199,7 +3201,7 @@ contexts:
     # label or a sigil needs the spaces, so `:::[l]`, `:::"T"` and `:::|` are
     # text (C2-B-119, C2-B-196). A tab is never a separator. Attribute blocks
     # end the opener, glued to a name or behind spaces (C2-B-254).
-    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])| +(?:{{div_name}} *)?{{opener_attr_run}}[ \t]*$))'
+    - match: '^[ \t]*(?=(:::+)(?:{{div_name}}|(?: +[^\s{]+)?(?:[ \t]*$| +["\[])| +(?:{{div_name}} *)?{{opener_attr_run}}[ \t]*$| +{{div_name}}[ \t]| +\{))'
       embed: div-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:
@@ -3220,7 +3222,7 @@ contexts:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
       set: [container-body, div-opener-no-slot]
-    - match: '(:::+)(?:({{div_name}})| +({{div_name}})(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$))?'
+    - match: '(:::+)(?:({{div_name}})| +({{div_name}})(?=[ \t]*$| *["\[])| +({{div_name}})(?= *{{opener_attr_run}}[ \t]*$|[ \t]))?'
       captures:
         1: punctuation.definition.div.carve
         2: entity.name.type.div.carve
