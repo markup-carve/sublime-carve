@@ -3039,20 +3039,279 @@ contexts:
   # Push the body below the header so the opener capture survives header
   # parsing. Only the active body sees a closer. An embed escape would also
   # fire inside a code sample or a nested div (C2-B-112).
+  # Only pop can compare with the captured opener. The body also needs
+  # the shortest ancestor width when a run skips a wider div (C2-B-125).
+  # Route children through successively smaller minimums. A bare run below
+  # the minimum opens an anonymous div. Exact closers have no width cap.
   colon-containers:
-    - match: '^[ \t]*(?=((:::+)){{group_tail}})'
-      push: [figure-group-body, figure-group-container]
-    - match: '^[ \t]*(?=((:::+)){{container_tail}})'
-      push: [container-body, container-header]
+    - match: '^[ \t]*(?=:::+{{group_tail}})'
+      push: group-start
+    - match: '^[ \t]*(?=:::+{{container_tail}})'
+      push: div-start
 
-  # Capture 1 is this width, capture 2 the shortest open width. A child
-  # inherits that prefix if it fits, otherwise its whole run is the new
-  # minimum. This lets a short closer unwind only when an ancestor fits.
-  nested-containers:
-    - match: '^[ \t]*(?=((\2|:::+):*+){{group_tail}})'
-      push: [figure-group-body, figure-group-container]
-    - match: '^[ \t]*(?=((\2|:::+):*+){{container_tail}})'
-      push: [container-body, container-header]
+  figure-children:
+    - match: '^[ \t]*(?=:::+{{container_tail}})'
+      push: figure-start
+
+  div-start:
+    - match: '(?=(:{3})(?!:))'
+      set: [div-3, container-header]
+    - match: '(?=(:{4})(?!:))'
+      set: [div-4, container-header]
+    - match: '(?=(:{5})(?!:))'
+      set: [div-5, container-header]
+    - match: '(?=(:{6})(?!:))'
+      set: [div-6, container-header]
+    - match: '(?=(:{7})(?!:))'
+      set: [div-7, container-header]
+    - match: '(?=(:{8})(?!:))'
+      set: [div-8, container-header]
+    - match: '(?=(:{9})(?!:))'
+      set: [div-9, container-header]
+    - match: '(?=(:{10})(?!:))'
+      set: [div-10, container-header]
+    - match: '(?=(:{11})(?!:))'
+      set: [div-11, container-header]
+    - match: '(?=(:{12})(?!:))'
+      set: [div-12, container-header]
+    - match: '(?=(:::+))'
+      set: [div-wide, container-header]
+
+  div-3:
+    - include: container-close
+    - match: '^(?=[ \t]*:{3,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{3,}+){{group_tail}})'
+      push: [figure-3, figure-group-container]
+    - match: '^[ \t]*(?=(:{3,}+){{container_tail}})'
+      push: [div-3, container-header]
+    - include: div-body
+
+  div-4:
+    - include: container-close
+    - match: '^(?=[ \t]*:{4,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{4,}+){{group_tail}})'
+      push: [figure-4, figure-group-container]
+    - match: '^[ \t]*(?=(:{4,}+){{container_tail}})'
+      push: [div-4, container-header]
+    - include: div-body
+
+  div-5:
+    - include: container-close
+    - match: '^(?=[ \t]*:{5,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{5,}+){{group_tail}})'
+      push: [figure-5, figure-group-container]
+    - match: '^[ \t]*(?=(:{5,}+){{container_tail}})'
+      push: [div-5, container-header]
+    - include: div-body
+
+  div-6:
+    - include: container-close
+    - match: '^(?=[ \t]*:{6,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{6,}+){{group_tail}})'
+      push: [figure-6, figure-group-container]
+    - match: '^[ \t]*(?=(:{6,}+){{container_tail}})'
+      push: [div-6, container-header]
+    - include: div-body
+
+  div-7:
+    - include: container-close
+    - match: '^(?=[ \t]*:{7,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{7,}+){{group_tail}})'
+      push: [figure-7, figure-group-container]
+    - match: '^[ \t]*(?=(:{7,}+){{container_tail}})'
+      push: [div-7, container-header]
+    - include: div-body
+
+  div-8:
+    - include: container-close
+    - match: '^(?=[ \t]*:{8,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{8,}+){{group_tail}})'
+      push: [figure-8, figure-group-container]
+    - match: '^[ \t]*(?=(:{8,}+){{container_tail}})'
+      push: [div-8, container-header]
+    - include: div-body
+
+  div-9:
+    - include: container-close
+    - match: '^(?=[ \t]*:{9,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{9,}+){{group_tail}})'
+      push: [figure-9, figure-group-container]
+    - match: '^[ \t]*(?=(:{9,}+){{container_tail}})'
+      push: [div-9, container-header]
+    - include: div-body
+
+  div-10:
+    - include: container-close
+    - match: '^(?=[ \t]*:{10,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{10,}+){{group_tail}})'
+      push: [figure-10, figure-group-container]
+    - match: '^[ \t]*(?=(:{10,}+){{container_tail}})'
+      push: [div-10, container-header]
+    - include: div-body
+
+  div-11:
+    - include: container-close
+    - match: '^(?=[ \t]*:{11,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{11,}+){{group_tail}})'
+      push: [figure-11, figure-group-container]
+    - match: '^[ \t]*(?=(:{11,}+){{container_tail}})'
+      push: [div-11, container-header]
+    - include: div-body
+
+  div-12:
+    - include: container-close
+    - match: '^(?=[ \t]*:{12,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{12,}+){{group_tail}})'
+      push: [figure-12, figure-group-container]
+    - match: '^[ \t]*(?=(:{12,}+){{container_tail}})'
+      push: [div-12, container-header]
+    - include: div-body
+
+  div-wide:
+    - include: container-close
+    - include: div-body
+
+  figure-start:
+    - match: '(?=(:{3})(?!:))'
+      set: [figure-3, container-header]
+    - match: '(?=(:{4})(?!:))'
+      set: [figure-4, container-header]
+    - match: '(?=(:{5})(?!:))'
+      set: [figure-5, container-header]
+    - match: '(?=(:{6})(?!:))'
+      set: [figure-6, container-header]
+    - match: '(?=(:{7})(?!:))'
+      set: [figure-7, container-header]
+    - match: '(?=(:{8})(?!:))'
+      set: [figure-8, container-header]
+    - match: '(?=(:{9})(?!:))'
+      set: [figure-9, container-header]
+    - match: '(?=(:{10})(?!:))'
+      set: [figure-10, container-header]
+    - match: '(?=(:{11})(?!:))'
+      set: [figure-11, container-header]
+    - match: '(?=(:{12})(?!:))'
+      set: [figure-12, container-header]
+    - match: '(?=(:::+))'
+      set: [figure-wide, container-header]
+
+  figure-3:
+    - include: container-close
+    - match: '^(?=[ \t]*:{3,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{3,}+){{container_tail}})'
+      push: [figure-3, container-header]
+    - include: figure-body
+
+  figure-4:
+    - include: container-close
+    - match: '^(?=[ \t]*:{4,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{4,}+){{container_tail}})'
+      push: [figure-4, container-header]
+    - include: figure-body
+
+  figure-5:
+    - include: container-close
+    - match: '^(?=[ \t]*:{5,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{5,}+){{container_tail}})'
+      push: [figure-5, container-header]
+    - include: figure-body
+
+  figure-6:
+    - include: container-close
+    - match: '^(?=[ \t]*:{6,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{6,}+){{container_tail}})'
+      push: [figure-6, container-header]
+    - include: figure-body
+
+  figure-7:
+    - include: container-close
+    - match: '^(?=[ \t]*:{7,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{7,}+){{container_tail}})'
+      push: [figure-7, container-header]
+    - include: figure-body
+
+  figure-8:
+    - include: container-close
+    - match: '^(?=[ \t]*:{8,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{8,}+){{container_tail}})'
+      push: [figure-8, container-header]
+    - include: figure-body
+
+  figure-9:
+    - include: container-close
+    - match: '^(?=[ \t]*:{9,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{9,}+){{container_tail}})'
+      push: [figure-9, container-header]
+    - include: figure-body
+
+  figure-10:
+    - include: container-close
+    - match: '^(?=[ \t]*:{10,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{10,}+){{container_tail}})'
+      push: [figure-10, container-header]
+    - include: figure-body
+
+  figure-11:
+    - include: container-close
+    - match: '^(?=[ \t]*:{11,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{11,}+){{container_tail}})'
+      push: [figure-11, container-header]
+    - include: figure-body
+
+  figure-12:
+    - include: container-close
+    - match: '^(?=[ \t]*:{12,}[ \t]*$)'
+      pop: true
+    - match: '^[ \t]*(?=(:{12,}+){{container_tail}})'
+      push: [figure-12, container-header]
+    - include: figure-body
+
+  figure-wide:
+    - include: container-close
+    - include: figure-body
+
+  group-start:
+    - match: '(?=(:{3})(?!:))'
+      set: [figure-3, figure-group-container]
+    - match: '(?=(:{4})(?!:))'
+      set: [figure-4, figure-group-container]
+    - match: '(?=(:{5})(?!:))'
+      set: [figure-5, figure-group-container]
+    - match: '(?=(:{6})(?!:))'
+      set: [figure-6, figure-group-container]
+    - match: '(?=(:{7})(?!:))'
+      set: [figure-7, figure-group-container]
+    - match: '(?=(:{8})(?!:))'
+      set: [figure-8, figure-group-container]
+    - match: '(?=(:{9})(?!:))'
+      set: [figure-9, figure-group-container]
+    - match: '(?=(:{10})(?!:))'
+      set: [figure-10, figure-group-container]
+    - match: '(?=(:{11})(?!:))'
+      set: [figure-11, figure-group-container]
+    - match: '(?=(:{12})(?!:))'
+      set: [figure-12, figure-group-container]
+    - match: '(?=(:::+))'
+      set: [figure-wide, figure-group-container]
 
   container-header:
     - include: line-block-container
@@ -3068,14 +3327,27 @@ contexts:
         2: entity.name.type.figure-group.carve
       set: figure-group-opener
 
-  # Figure groups do not nest (C2-B-127): a `figure` opener directly inside
-  # one is a plain div with the class `figure`.
-  figure-group-body:
-    - include: container-close
-    - match: '^[ \t]*(?=((\2|:::+):*+) *figure(?![-0-9A-Za-z_]))'
-      push: [container-body, div-container]
-    - include: nested-containers
+  # Descendants of a figure omit the group production (C2-B-127).
+  figure-body:
+    - include: figure-children
+    - match: '^(?={{list_item_line}})'
+      push: figure-list-item
     - include: document
+
+  figure-list-item:
+    - match: '^[ \t]*\n'
+      set: figure-list-gap
+    - match: '^(?=\S)(?!{{list_item_line}})(?={{block_interrupt}})'
+      pop: true
+    - include: figure-children
+    - include: list-item
+
+  figure-list-gap:
+    - match: '^[ \t]*\n'
+    - match: '^(?=[ \t]|{{list_item_line}})'
+      set: figure-list-item
+    - match: '^'
+      pop: true
 
   figure-group-opener:
     - meta_scope: markup.other.figure-group.carve
@@ -3090,12 +3362,7 @@ contexts:
         1: punctuation.definition.div.carve
       pop: true
 
-    - match: '^(?=[ \t]*\2:*[ \t]*$)'
-      pop: true
-
-  container-body:
-    - include: container-close
-    - include: nested-containers
+  div-body:
     - include: document
 
   line-block-container:
