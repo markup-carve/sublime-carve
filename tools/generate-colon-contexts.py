@@ -20,12 +20,15 @@ def entry(name: str, body: str, header: str) -> str:
             f"    - match: '(?=(:{{{width}}})(?!:))'",
             f"      set: [{body}-{width}, {header}]",
         ])
-    lines.extend(["    - match: '(?=(:::+))'", f"      set: [{body}-wide, {header}]"])
+    lines.extend([
+        "    - match: '(?=((:::+)))'",
+        f"      set: [wide-close, {stack(body)}, {header}]",
+    ])
     return "\n".join(lines)
 
 
 def children(body: str, minimum: int, state: str) -> str:
-    run = rf"^[ \t]*(?=(:{{{minimum},}}+)"
+    run = rf"^[ \t]*(?=((?>:{{{minimum},}}))"
     lines = []
     if body == "div":
         lines.extend([
@@ -50,16 +53,86 @@ def contexts(body: str, minimum: int) -> str:
     ])
 
 
+# A plain pop can compare a capture, but a push or set cannot. Use the
+# number of frames popped to select a zero-width split on the child line.
+# Capture 1 is the whole opener and capture 2 the shared minimum prefix.
+GAPS = range(1, WIDTHS.stop)
+
+
+def stack(body: str, gaps: range = GAPS) -> str:
+    states = [f"{body}-gap-{gap}" for gap in reversed(gaps)]
+    return ", ".join([*states, f"{body}-far", f"{body}-wide"])
+
+
+def guards(body: str, *, distant: bool = False) -> str:
+    # The fallback stays above the gap frames so a closed distant child
+    # cannot disable exact dispatch for subsequent nearby siblings.
+    state = "far" if distant else "wide"
+    offset = 0 if distant else 1
+    lines = [
+        f"  {body}-{state}:",
+        r"    - match: '^[ \t]*\n'",
+        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
+        f"      pop: {len(GAPS) + 1 + offset}",
+    ]
+    for gap in GAPS:
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2:{{{gap}}}{{{{container_tail}}}})'",
+            f"      pop: {gap + offset}",
+        ])
+    if distant:
+        lines.append(children(body, WIDTHS.stop, "distant"))
+    else:
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
+            "      pop: true",
+            f"    - include: {body}-body",
+        ])
+    return "\n".join(lines)
+
+
+def gap_context(body: str, gap: int) -> str:
+    # Restore only the popped frames. Deeper frames still hold the same minimum.
+    prefix = rf"^[ \t]*(?=((:{{{WIDTHS.stop},}}):{{{gap}}})"
+    parent = f"{stack(body, range(1, gap + 1))}, wide-close"
+    lines = [f"  {body}-gap-{gap}:"]
+    if body == "div":
+        lines.extend([
+            f"    - match: '{prefix}{{{{group_tail}}}})'",
+            f"      set: [{parent}, {stack('figure')}, figure-group-container]",
+        ])
+    lines.extend([
+        f"    - match: '{prefix}{{{{container_tail}}}})'",
+        f"      set: [{parent}, {stack(body)}, container-header]",
+    ])
+    return "\n".join(lines)
+
+
+def far_context(body: str) -> str:
+    # Preserve the old lower-bound check for distant widths. The parent
+    # retains its own minimum even after a distant child closes.
+    return "\n".join([
+        guards(body, distant=True),
+        f"  {body}-distant:",
+        "    - include: container-close",
+        rf"    - match: '^(?=[ \t]*:{{{WIDTHS.stop},}}[ \t]*$)'",
+        "      pop: true",
+        children(body, WIDTHS.stop, "distant"),
+    ])
+
+
 def render() -> str:
     blocks = [entry("group", "figure", "figure-group-container")]
     for body in ("div", "figure"):
         blocks.append(entry(body, body, "container-header"))
         blocks.extend(contexts(body, width) for width in WIDTHS)
-        blocks.append(f"  {body}-wide:\n    - include: container-close\n"
-                      + children(body, WIDTHS.stop, "nested-wide"))
-        blocks.append(f"  {body}-nested-wide:\n    - include: container-close\n"
-                      + rf"    - match: '^(?=[ \t]*:{{{WIDTHS.stop},}}[ \t]*$)'"
-                      + f"\n      pop: true\n    - include: {body}-wide")
+        blocks.append(guards(body))
+        blocks.append(far_context(body))
+        blocks.extend(gap_context(body, gap) for gap in GAPS)
+    blocks.append("""  wide-close:
+    - include: container-close
+    - match: '^'
+      pop: true""")
     return "\n\n".join(blocks) + "\n"
 
 

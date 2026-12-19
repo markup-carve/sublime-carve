@@ -1,0 +1,38 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+:::::::::::::::::: note
+::::::::::::::::::: figure
+# <- markup.other.figure-group.carve punctuation.definition.figure-group.carve
+:::::::::::::::::
+:::::::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.div.carve
+:::
+:::::::::::::::::::
+::::::::::::::::::
+
+:::::::::::::::::: figure
+:::::::::::::::::::: box
+::::::::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+:::
+
+::::::::::::::::::: figure
+# <- markup.other.figure-group.carve punctuation.definition.figure-group.carve
+:::::::::::::::::: figure
+#                  ^^^^^^ entity.name.type.div.carve
+::::::::::::::::: note
+:::::::::::::::::
+::::::::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.div.carve
+:::
+:::::::::::::::::::
+
+::::::::::::::::: figure
+:::::::::::::::::::::::::::::::::: box
+:::::::::::::::::
+::: figure
+#   ^^^^^^ entity.name.type.figure-group.carve
+:::
