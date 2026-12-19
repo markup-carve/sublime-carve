@@ -3074,8 +3074,9 @@ contexts:
   # a multi-line region is what it would take here too, and is not part of this
   # change.
   figure-groups:
-    # An attribute run may end the opener and still open the group (C2-B-255).
-    - match: '^[ \t]*(?=(:::+) *figure(?: *{{opener_attr_run}})?[ \t]*$)'
+    # Only a title or a label makes `figure` a plain div (C2-B-127); attributes
+    # and further words leave it a group (C2-B-255).
+    - match: '^[ \t]*(?=(:::+) *figure(?![-0-9A-Za-z_])(?! *["\[]))'
       embed: figure-group-container
       escape: '^[ \t]*(\1)[ \t]*$'
       escape_captures:

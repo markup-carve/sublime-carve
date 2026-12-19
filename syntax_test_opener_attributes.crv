@@ -316,3 +316,15 @@ body
 #   ^^^^^^^^^ -meta.attributes
 body
 :::
+
+::: figure {.x} more
+#   ^^^^^^ entity.name.type.figure-group.carve
+#          ^^^^ -meta.attributes
+body
+:::
+
+::: figure "T" {.x}
+#   ^^^^^^ entity.name.type.div.carve
+#              ^^^^ meta.attributes.carve
+body
+:::
