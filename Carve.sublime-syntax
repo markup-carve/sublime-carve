@@ -3317,6 +3317,8 @@ contexts:
     - match: '^[ \t]*\n'
     - match: '^(?=[ \t]*\2:*[ \t]*$)'
       pop: 2
+    - match: '^(?=[ \t]*\2{{container_tail}})'
+      pop: true
     - match: '^[ \t]*(?=(?>:+){{group_tail}})(:{1,1024})(?=\2{{group_tail}})'
       captures:
         1: markup.other.figure-group.carve punctuation.definition.figure-group.carve
@@ -3341,9 +3343,9 @@ contexts:
       captures:
         1: markup.other.div.carve punctuation.definition.div.carve
       pop: 1
-    - match: '^[ \t]*(?=((?>:{17,})){{group_tail}})'
+    - match: '^[ \t]*(?=((?>:{1042,})){{group_tail}})'
       push: [figure-distant, figure-group-container]
-    - match: '^[ \t]*(?=((?>:{17,})){{container_tail}})'
+    - match: '^[ \t]*(?=((?>:{1042,})){{container_tail}})'
       push: [div-distant, container-header]
     - include: div-body
   div-distant:
@@ -3357,6 +3359,8 @@ contexts:
     - include: div-body
 
   div-land:
+    - match: '^(?=[ \t]*((:+)))'
+      set: [div-land, div-far, div-wide]
     - match: '\G(?<=:{1})(?<!:{257})'
       set: div-land-1-256
     - match: '\G(?<=:{257})(?<!:{513})'
@@ -6615,6 +6619,8 @@ contexts:
     - match: '^[ \t]*\n'
     - match: '^(?=[ \t]*\2:*[ \t]*$)'
       pop: 2
+    - match: '^(?=[ \t]*\2{{container_tail}})'
+      pop: true
     - match: '^[ \t]*(?=(?>:+) +\|)(:{1,1024})(?=\2 +\|)'
       captures:
         1: markup.other.line-block.carve punctuation.definition.line-block.carve
@@ -6635,7 +6641,7 @@ contexts:
       captures:
         1: markup.other.div.carve punctuation.definition.div.carve
       pop: 1
-    - match: '^[ \t]*(?=((?>:{17,})){{container_tail}})'
+    - match: '^[ \t]*(?=((?>:{1042,})){{container_tail}})'
       push: [figure-distant, container-header]
     - include: figure-body
   figure-distant:
@@ -6647,6 +6653,8 @@ contexts:
     - include: figure-body
 
   figure-land:
+    - match: '^(?=[ \t]*((:+)))'
+      set: [figure-land, figure-far, figure-wide]
     - match: '\G(?<=:{1})(?<!:{257})'
       set: figure-land-1-256
     - match: '\G(?<=:{257})(?<!:{513})'

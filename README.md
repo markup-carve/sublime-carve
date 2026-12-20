@@ -12,6 +12,12 @@ Carve syntax support for Sublime Text 4 build 4050 or later. The package uses th
 - Highlighting for `.crv` files and embedded fence languages. The syntax reads Carve 0.2 source.
 - Formatting, import, and navigation commands.
 
+### Very wide colon fences
+
+Sublime compares a closing fence with its opener without a width cap. For figure highlighting, a sibling as wide as the shortest enclosing fence recovers that exact width even after an arbitrarily wide child.
+
+Sublime requires fixed-width lookbehind. Inside a child more than 1,024 colons wider than the shortest enclosing fence, the grammar can underestimate that minimum as 17. This can also affect a narrower sibling if it has at least 1,042 colons. In those cases a short anonymous fence can make a nested figure look like a new figure group.
+
 ## Install
 
 In Package Control, run **Install Package** and select **Carve**.
