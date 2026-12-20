@@ -81,7 +81,7 @@ KINDS = [
 
 
 def stack(body: str) -> str:
-    return f"{body}-land, {body}-far, {body}-wide"
+    return f"{body}-land, {body}-fallback, {body}-near, {body}-far, {body}-wide"
 
 
 def splits(body: str, pop: int) -> list[str]:
@@ -100,28 +100,39 @@ def splits(body: str, pop: int) -> list[str]:
 
 
 def wide(body: str) -> str:
-    # The far body replaces the wide one after a child past the table, so
-    # keep comparing against its saved minimum. Equal siblings can restart
-    # at column zero. Positive gaps through MAX_GAP use the split table.
-    # Only runs of at least WIDE + MAX_GAP + 1 can exceed that table,
-    # so smaller siblings below the minimum start their own exact stacks.
+    # Only a pop can compare the saved minimum. Keep it on the near
+    # frame so narrower siblings open normally without changing the
+    # parent's width. Equal and split runs rebuild the whole stack.
+    distant = rf"^(?=[ \t]*\2(?>:{{{MAX_GAP + 1},}}){{{{container_tail}}}})"
+    lines = []
+    for state, depth in (("wide", 4), ("far", 3), ("near", 2), ("fallback", 1)):
+        lines.extend([
+            f"  {body}-{state}:",
+            r"    - match: '^[ \t]*\n'",
+            r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
+            f"      pop: {depth + 1}",
+        ])
+        if state != "wide":
+            lines.extend([
+                r"    - match: '^(?=[ \t]*\2{{container_tail}})'",
+                f"      pop: {depth}",
+            ])
+        lines.extend(splits(body, depth))
+        if state in ("wide", "near"):
+            lines.extend([
+                f"    - match: '{distant}'",
+                "      pop: true",
+                f"    - include: {body}-body",
+            ])
+        else:
+            if state == "far":
+                lines.extend([
+                    rf"    - match: '^(?=[ \t]*(?!\2):{{{WIDE + MAX_GAP + 1},}}{{{{container_tail}}}})'",
+                    "      pop: true",
+                ])
+            lines.append(children(body, WIDE + MAX_GAP + 1, "distant"))
     return "\n".join([
-        f"  {body}-wide:",
-        r"    - match: '^[ \t]*\n'",
-        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
-        "      pop: 3",
-        *splits(body, 2),
-        rf"    - match: '^(?=[ \t]*\2(?>:{{{MAX_GAP + 1},}}){{{{container_tail}}}})'",
-        "      pop: 1",
-        f"    - include: {body}-body",
-        f"  {body}-far:",
-        r"    - match: '^[ \t]*\n'",
-        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
-        "      pop: 2",
-        r"    - match: '^(?=[ \t]*\2{{container_tail}})'",
-        "      pop: true",
-        *splits(body, 1),
-        children(body, WIDE + MAX_GAP + 1, "distant"),
+        *lines,
         f"  {body}-distant:",
         "    - include: container-close",
         rf"    - match: '^(?=[ \t]*:{{{WIDE},}}[ \t]*$)'",
