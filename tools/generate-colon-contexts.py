@@ -66,31 +66,38 @@ GAPS = range(1, MAX_GAP + 1)
 
 def stack(body: str, gaps: range = GAPS) -> str:
     states = [f"{body}-gap-{gap}" for gap in reversed(gaps)]
-    return ", ".join([*states, f"{body}-far", f"{body}-dispatch", f"{body}-wide"])
+    frames = ["far-dispatch", "far", "dispatch", "wide"]
+    return ", ".join([*states, *(f"{body}-{frame}" for frame in frames)])
 
 
 def guards(body: str, *, distant: bool = False) -> str:
     # The fallback stays above the gap frames so a closed distant child
     # cannot disable exact dispatch for subsequent nearby siblings.
+    # Each body tests one guard per line and reaches the gap table through
+    # a dispatch frame, so the table size does not cost lines that open no
+    # wide child.
     state = "far" if distant else "wide"
     lines = [
         f"  {body}-{state}:",
         r"    - match: '^[ \t]*\n'",
         r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
-        f"      pop: {len(GAPS) + (1 if distant else 3)}",
+        f"      pop: {len(GAPS) + (2 if distant else 4)}",
     ]
     if distant:
-        lines.extend(gap_guards(0))
-        lines.append(children(body, WIDTHS.stop, "distant"))
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2:{{1,{len(GAPS)}}}{{{{container_tail}}}})'",
+            "      pop: 1",
+            children(body, WIDTHS.stop, "distant"),
+            f"  {body}-far-dispatch:",
+            *gap_guards(0),
+        ])
     else:
-        # One guard per line keeps the gap table off lines that open no
-        # wide child, so the table size does not cost every body line.
         lines.extend([
             rf"    - match: '^(?=[ \t]*\2:+{{{{container_tail}}}})'",
             "      pop: 1",
             f"    - include: {body}-body",
             f"  {body}-dispatch:",
-            *gap_guards(1),
+            *gap_guards(2),
             rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
             "      pop: 1",
         ])
