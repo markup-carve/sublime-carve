@@ -101,7 +101,10 @@ def splits(body: str, pop: int) -> list[str]:
 
 def wide(body: str) -> str:
     # The far body replaces the wide one after a child past the table, so
-    # the lower bound applies to its children until a nearer sibling opens.
+    # keep comparing against its saved minimum. Equal siblings can restart
+    # at column zero. Positive gaps through MAX_GAP use the split table.
+    # Only runs of at least WIDE + MAX_GAP + 1 can exceed that table,
+    # so smaller siblings below the minimum start their own exact stacks.
     return "\n".join([
         f"  {body}-wide:",
         r"    - match: '^[ \t]*\n'",
@@ -115,8 +118,10 @@ def wide(body: str) -> str:
         r"    - match: '^[ \t]*\n'",
         r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
         "      pop: 2",
+        r"    - match: '^(?=[ \t]*\2{{container_tail}})'",
+        "      pop: true",
         *splits(body, 1),
-        children(body, WIDE, "distant"),
+        children(body, WIDE + MAX_GAP + 1, "distant"),
         f"  {body}-distant:",
         "    - include: container-close",
         rf"    - match: '^(?=[ \t]*:{{{WIDE},}}[ \t]*$)'",
@@ -158,6 +163,13 @@ def land(body: str) -> str:
 
 def tree(lines: list[str], body: str, name: str, low: int, high: int, fanout: tuple[int, ...]) -> None:
     lines.append(f"  {name}:")
+    if name == f"{body}-land":
+        # A zero gap returns at column zero. Recapture the saved minimum
+        # and let the ordinary wide body open the untouched header.
+        lines.extend([
+            r"    - match: '^(?=[ \t]*((:+)))'",
+            f"      set: [{stack(body)}]",
+        ])
     if not fanout:
         for gap in range(low, high + 1):
             lines.extend([
