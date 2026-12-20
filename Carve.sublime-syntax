@@ -3290,6 +3290,10 @@ contexts:
       captures:
         1: markup.other.figure-group.carve punctuation.definition.figure-group.carve
       pop: 2
+    - match: '^[ \t]*(?=(?>:+) +\|)(:{1,1024})(?=\2 +\|)'
+      captures:
+        1: markup.other.line-block.carve punctuation.definition.line-block.carve
+      pop: 2
     - match: '^[ \t]*(?=(?>:+) +\\)(:{1,1024})(?=\2 +\\)'
       captures:
         1: markup.other.local-hard-break.carve punctuation.definition.local-hard-break.carve
@@ -3302,7 +3306,7 @@ contexts:
       captures:
         1: markup.other.admonition.carve punctuation.definition.div.carve
       pop: 2
-    - match: '^[ \t]*(?=(?>:+)(?! +\|){{container_tail}})(:{1,1024})(?=\2(?! +\|){{container_tail}})'
+    - match: '^[ \t]*(?=(?>:+){{container_tail}})(:{1,1024})(?=\2{{container_tail}})'
       captures:
         1: markup.other.div.carve punctuation.definition.div.carve
       pop: 2
@@ -3317,6 +3321,10 @@ contexts:
       captures:
         1: markup.other.figure-group.carve punctuation.definition.figure-group.carve
       pop: 1
+    - match: '^[ \t]*(?=(?>:+) +\|)(:{1,1024})(?=\2 +\|)'
+      captures:
+        1: markup.other.line-block.carve punctuation.definition.line-block.carve
+      pop: 1
     - match: '^[ \t]*(?=(?>:+) +\\)(:{1,1024})(?=\2 +\\)'
       captures:
         1: markup.other.local-hard-break.carve punctuation.definition.local-hard-break.carve
@@ -3329,7 +3337,7 @@ contexts:
       captures:
         1: markup.other.admonition.carve punctuation.definition.div.carve
       pop: 1
-    - match: '^[ \t]*(?=(?>:+)(?! +\|){{container_tail}})(:{1,1024})(?=\2(?! +\|){{container_tail}})'
+    - match: '^[ \t]*(?=(?>:+){{container_tail}})(:{1,1024})(?=\2{{container_tail}})'
       captures:
         1: markup.other.div.carve punctuation.definition.div.carve
       pop: 1
@@ -6418,9 +6426,18 @@ contexts:
     - match: '\G(?<=(:{1024}))(?<!:{1025})(?=(:+))'
       set: [div-land, div-far, div-wide, gap-close, div-kind]
   div-kind:
-    - match: '(?=((:+)){{group_tail}})'
+    - match: '^[ \t]*(\1\2:*)[ \t]*$'
+      scope: markup.other.div.carve
+      captures:
+        1: punctuation.definition.div.carve
+      pop: 2
+    - match: '^[ \t]*:{3,}[ \t]*$'
+      push: wide-line-block
+    - match: '(?<=:)(?=:+ +\|)'
+      push: [wide-line-block, line-block-header]
+    - match: '(?<=:)(?=((:+)){{group_tail}})'
       set: [figure-land, figure-far, figure-wide, figure-group-container]
-    - match: '(?=((:+)){{container_tail}})'
+    - match: '(?<=:)(?=((:+)){{container_tail}})'
       set: [div-land, div-far, div-wide, container-header]
 
   figure-start:
@@ -6571,6 +6588,10 @@ contexts:
     - match: '^[ \t]*\n'
     - match: '^(?=[ \t]*\2:*[ \t]*$)'
       pop: 3
+    - match: '^[ \t]*(?=(?>:+) +\|)(:{1,1024})(?=\2 +\|)'
+      captures:
+        1: markup.other.line-block.carve punctuation.definition.line-block.carve
+      pop: 2
     - match: '^[ \t]*(?=(?>:+) +\\)(:{1,1024})(?=\2 +\\)'
       captures:
         1: markup.other.local-hard-break.carve punctuation.definition.local-hard-break.carve
@@ -6583,7 +6604,7 @@ contexts:
       captures:
         1: markup.other.admonition.carve punctuation.definition.div.carve
       pop: 2
-    - match: '^[ \t]*(?=(?>:+)(?! +\|){{container_tail}})(:{1,1024})(?=\2(?! +\|){{container_tail}})'
+    - match: '^[ \t]*(?=(?>:+){{container_tail}})(:{1,1024})(?=\2{{container_tail}})'
       captures:
         1: markup.other.div.carve punctuation.definition.div.carve
       pop: 2
@@ -6594,6 +6615,10 @@ contexts:
     - match: '^[ \t]*\n'
     - match: '^(?=[ \t]*\2:*[ \t]*$)'
       pop: 2
+    - match: '^[ \t]*(?=(?>:+) +\|)(:{1,1024})(?=\2 +\|)'
+      captures:
+        1: markup.other.line-block.carve punctuation.definition.line-block.carve
+      pop: 1
     - match: '^[ \t]*(?=(?>:+) +\\)(:{1,1024})(?=\2 +\\)'
       captures:
         1: markup.other.local-hard-break.carve punctuation.definition.local-hard-break.carve
@@ -6606,7 +6631,7 @@ contexts:
       captures:
         1: markup.other.admonition.carve punctuation.definition.div.carve
       pop: 1
-    - match: '^[ \t]*(?=(?>:+)(?! +\|){{container_tail}})(:{1,1024})(?=\2(?! +\|){{container_tail}})'
+    - match: '^[ \t]*(?=(?>:+){{container_tail}})(:{1,1024})(?=\2{{container_tail}})'
       captures:
         1: markup.other.div.carve punctuation.definition.div.carve
       pop: 1
@@ -9691,13 +9716,27 @@ contexts:
     - match: '\G(?<=(:{1024}))(?<!:{1025})(?=(:+))'
       set: [figure-land, figure-far, figure-wide, gap-close, figure-kind]
   figure-kind:
-    - match: '(?=((:+)){{container_tail}})'
+    - match: '^[ \t]*(\1\2:*)[ \t]*$'
+      scope: markup.other.div.carve
+      captures:
+        1: punctuation.definition.div.carve
+      pop: 2
+    - match: '^[ \t]*:{3,}[ \t]*$'
+      push: wide-line-block
+    - match: '(?<=:)(?=:+ +\|)'
+      push: [wide-line-block, line-block-header]
+    - match: '(?<=:)(?=((:+)){{container_tail}})'
       set: [figure-land, figure-far, figure-wide, container-header]
 
   wide-close:
     - include: container-close
     - match: '^'
       pop: true
+
+  wide-line-block:
+    - match: '^(?=[ \t]*:{3,}[ \t]*$)'
+      pop: true
+    - include: line-block-content
 
   gap-close:
     - match: '^[ \t]*\n'
@@ -9840,11 +9879,23 @@ contexts:
         2: entity.name.type.line-block.carve
       set: [line-block-body, sigil-further-words]
 
+  # The header of a line block whose colons a wide body already split.
+  line-block-header:
+    - match: '(:::+) +(\|)'
+      scope: markup.other.line-block.carve
+      captures:
+        1: punctuation.definition.line-block.carve
+        2: entity.name.type.line-block.carve
+      set: sigil-further-words
+
   # A line block is a leaf (C2-B-123). Return its closer to the div
   # context, but keep apparent code or div openers in the stanza as text.
   line-block-body:
     - match: '^(?=[ \t]*\1:*[ \t]*$)'
       pop: true
+    - include: line-block-content
+
+  line-block-content:
     - include: comments
     - include: inline-comment
     - include: trailing-comment

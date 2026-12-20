@@ -71,12 +71,12 @@ WIDE = WIDTHS.stop
 # opener scopes of each container kind here, in container-header order.
 GROUP_SCOPE = "markup.other.figure-group.carve punctuation.definition.figure-group.carve"
 KINDS = [
+    (r" +\|", "markup.other.line-block.carve punctuation.definition.line-block.carve"),
     (r" +\\", "markup.other.local-hard-break.carve punctuation.definition.local-hard-break.carve"),
     (r" +>", "markup.quote.carve punctuation.definition.quote.carve"),
     (r" *(?:note|tip|warning|danger|info|success|example|quote)(?![-0-9A-Za-z_])",
      "markup.other.admonition.carve punctuation.definition.div.carve"),
-    # A line block is a leaf, so it needs no minimum: the body opens it.
-    (r"(?! +\|){{container_tail}}", "markup.other.div.carve punctuation.definition.div.carve"),
+    (r"{{container_tail}}", "markup.other.div.carve punctuation.definition.div.carve"),
 ]
 
 
@@ -130,14 +130,27 @@ def land(body: str) -> str:
     # split popped, then the child: deeper frames keep the same minimum.
     lines = []
     tree(lines, body, f"{body}-land", 1, MAX_GAP, FANOUT)
-    lines.append(f"  {body}-kind:")
+    # The kind frame holds both captures. A line block keeps it as its closer:
+    # its stanza returns every bare run, and only the full width closes it.
+    lines.extend([
+        f"  {body}-kind:",
+        r"    - match: '^[ \t]*(\1\2:*)[ \t]*$'",
+        "      scope: markup.other.div.carve",
+        "      captures:",
+        "        1: punctuation.definition.div.carve",
+        "      pop: 2",
+        r"    - match: '^[ \t]*:{3,}[ \t]*$'",
+        "      push: wide-line-block",
+        "    - match: '(?<=:)(?=:+ +\\|)'",
+        "      push: [wide-line-block, line-block-header]",
+    ])
     if body == "div":
         lines.extend([
-            "    - match: '(?=((:+)){{group_tail}})'",
+            "    - match: '(?<=:)(?=((:+)){{group_tail}})'",
             f"      set: [{stack('figure')}, figure-group-container]",
         ])
     lines.extend([
-        "    - match: '(?=((:+)){{container_tail}})'",
+        "    - match: '(?<=:)(?=((:+)){{container_tail}})'",
         f"      set: [{stack(body)}, container-header]",
     ])
     return "\n".join(lines)
@@ -174,6 +187,11 @@ def render() -> str:
     - include: container-close
     - match: '^'
       pop: true
+
+  wide-line-block:
+    - match: '^(?=[ \\t]*:{3,}[ \\t]*$)'
+      pop: true
+    - include: line-block-content
 
   gap-close:
     - match: '^[ \\t]*\\n'
