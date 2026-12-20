@@ -14,9 +14,9 @@ Carve syntax support for Sublime Text 4 build 4050 or later. The package uses th
 
 ### Very wide colon fences
 
-Sublime compares a closing fence with its opener without a width cap. For figure highlighting, a sibling as wide as the shortest enclosing fence recovers that exact width even after an arbitrarily wide child.
+Sublime compares a closing fence with its opener without a width cap. For figure highlighting, a sibling at or below the shortest enclosing width starts with its own exact width after an arbitrarily wide child.
 
-Sublime requires fixed-width lookbehind. Inside a child more than 1,024 colons wider than the shortest enclosing fence, the grammar can underestimate that minimum as 17. This can also affect a narrower sibling if it has at least 1,042 colons. In those cases a short anonymous fence can make a nested figure look like a new figure group.
+Sublime requires fixed-width lookbehind. Inside a child more than 1,024 colons wider than the shortest enclosing fence, the grammar can underestimate that minimum as 17. If overlong children and narrower siblings alternate twice under one parent without an equal-width or split opener to reset the stack, the second narrower sibling can also be affected at 1,042 colons or more. In those cases a short anonymous fence can make a nested figure look like a new figure group.
 
 ## Install
 
