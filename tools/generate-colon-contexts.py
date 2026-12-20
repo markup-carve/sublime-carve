@@ -53,95 +53,114 @@ def contexts(body: str, minimum: int) -> str:
     ])
 
 
-# A plain pop can compare a capture, but a push or set cannot. Use the
-# number of frames popped to select a zero-width split on the child line.
-# Capture 1 is the whole opener and capture 2 the shared minimum prefix.
-# Each supported gap needs its own frame, so no table covers every width:
-# a child more than MAX_GAP colons wider than the shortest enclosing run
-# falls back to the lower bound (#142). The table costs grammar size
-# (quadratic) and frames on each wide opener, never other body lines.
-MAX_GAP = 64
-GAPS = range(1, MAX_GAP + 1)
+# A wide body holds the shortest enclosing run as capture 2. A push or set
+# cannot compare a capture, only a plain pop can, so a child wider than that
+# run is split: a pop consumes the excess colons, then a fixed-width
+# lookbehind recaptures the excess as capture 1 and the rest of the run as
+# capture 2. The child keeps the minimum and closes on `\1\2`, its full width.
+# The runner rejects variable-width lookbehind, so each excess needs its own
+# rule. A lookup tree with fanout 4 tries 20 of them per wide opener, and
+# `\G` anchors each: unanchored, they made a wide opener ten times dearer.
+# A child more than MAX_GAP colons wider than the shortest run falls back to
+# the lower bound of 17 (#142); no real document has a 1,025-colon excess.
+FANOUT = (4, 4, 4, 4)
+MAX_GAP = 1024
+WIDE = WIDTHS.stop
+
+# The excess colons are consumed before the header matches, so they take the
+# opener scopes of each container kind here, in container-header order.
+GROUP_SCOPE = "markup.other.figure-group.carve punctuation.definition.figure-group.carve"
+KINDS = [
+    (r" +\\", "markup.other.local-hard-break.carve punctuation.definition.local-hard-break.carve"),
+    (r" +>", "markup.quote.carve punctuation.definition.quote.carve"),
+    (r" *(?:note|tip|warning|danger|info|success|example|quote)(?![-0-9A-Za-z_])",
+     "markup.other.admonition.carve punctuation.definition.div.carve"),
+    # A line block is a leaf, so it needs no minimum: the body opens it.
+    (r"(?! +\|){{container_tail}}", "markup.other.div.carve punctuation.definition.div.carve"),
+]
 
 
-def stack(body: str, gaps: range = GAPS) -> str:
-    states = [f"{body}-gap-{gap}" for gap in reversed(gaps)]
-    frames = ["far-dispatch", "far", "dispatch", "wide"]
-    return ", ".join([*states, *(f"{body}-{frame}" for frame in frames)])
+def stack(body: str) -> str:
+    return f"{body}-land, {body}-far, {body}-wide"
 
 
-def guards(body: str, *, distant: bool = False) -> str:
-    # The fallback stays above the gap frames so a closed distant child
-    # cannot disable exact dispatch for subsequent nearby siblings.
-    # Each body tests one guard per line and reaches the gap table through
-    # a dispatch frame, so the table size does not cost lines that open no
-    # wide child.
-    state = "far" if distant else "wide"
-    lines = [
-        f"  {body}-{state}:",
-        r"    - match: '^[ \t]*\n'",
-        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
-        f"      pop: {len(GAPS) + (2 if distant else 4)}",
-    ]
-    if distant:
-        lines.extend([
-            rf"    - match: '^(?=[ \t]*\2:{{1,{len(GAPS)}}}{{{{container_tail}}}})'",
-            "      pop: 1",
-            children(body, WIDTHS.stop, "distant"),
-            f"  {body}-far-dispatch:",
-            *gap_guards(0),
-        ])
-    else:
-        lines.extend([
-            rf"    - match: '^(?=[ \t]*\2:+{{{{container_tail}}}})'",
-            "      pop: 1",
-            f"    - include: {body}-body",
-            f"  {body}-dispatch:",
-            *gap_guards(2),
-            rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
-            "      pop: 1",
-        ])
-    return "\n".join(lines)
-
-
-def gap_guards(offset: int) -> list[str]:
+def splits(body: str, pop: int) -> list[str]:
+    tails = ([("{{group_tail}}", GROUP_SCOPE)] if body == "div" else []) + KINDS
     lines = []
-    for gap in GAPS:
+    for tail, scope in tails:
+        # Test the tail before backtracking through the run for the split.
+        run = rf"^[ \t]*(?=(?>:+){tail})(:{{1,{MAX_GAP}}})(?=\2"
         lines.extend([
-            rf"    - match: '^(?=[ \t]*\2:{{{gap}}}{{{{container_tail}}}})'",
-            f"      pop: {gap + offset}",
+            f"    - match: '{run}{tail})'",
+            "      captures:",
+            f"        1: {scope}",
+            f"      pop: {pop}",
         ])
     return lines
 
 
-def gap_context(body: str, gap: int) -> str:
-    # Restore only the popped frames. Deeper frames still hold the same minimum.
-    prefix = rf"^[ \t]*(?=((:{{{WIDTHS.stop},}}):{{{gap}}})"
-    parent = f"{stack(body, range(1, gap + 1))}, wide-close"
-    lines = [f"  {body}-gap-{gap}:"]
+def wide(body: str) -> str:
+    # The far body replaces the wide one after a child past the table, so
+    # the lower bound applies to its children until a nearer sibling opens.
+    return "\n".join([
+        f"  {body}-wide:",
+        r"    - match: '^[ \t]*\n'",
+        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
+        "      pop: 3",
+        *splits(body, 2),
+        rf"    - match: '^(?=[ \t]*\2(?>:{{{MAX_GAP + 1},}}){{{{container_tail}}}})'",
+        "      pop: 1",
+        f"    - include: {body}-body",
+        f"  {body}-far:",
+        r"    - match: '^[ \t]*\n'",
+        r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
+        "      pop: 2",
+        *splits(body, 1),
+        children(body, WIDE, "distant"),
+        f"  {body}-distant:",
+        "    - include: container-close",
+        rf"    - match: '^(?=[ \t]*:{{{WIDE},}}[ \t]*$)'",
+        "      pop: true",
+        children(body, WIDE, "distant"),
+    ])
+
+
+def land(body: str) -> str:
+    # Runs right after the consumed excess. Restore the parent frames the
+    # split popped, then the child: deeper frames keep the same minimum.
+    lines = []
+    tree(lines, body, f"{body}-land", 1, MAX_GAP, FANOUT)
+    lines.append(f"  {body}-kind:")
     if body == "div":
         lines.extend([
-            f"    - match: '{prefix}{{{{group_tail}}}})'",
-            f"      set: [{parent}, {stack('figure')}, figure-group-container]",
+            "    - match: '(?=((:+)){{group_tail}})'",
+            f"      set: [{stack('figure')}, figure-group-container]",
         ])
     lines.extend([
-        f"    - match: '{prefix}{{{{container_tail}}}})'",
-        f"      set: [{parent}, {stack(body)}, container-header]",
+        "    - match: '(?=((:+)){{container_tail}})'",
+        f"      set: [{stack(body)}, container-header]",
     ])
     return "\n".join(lines)
 
 
-def far_context(body: str) -> str:
-    # Preserve the old lower-bound check for distant widths. The parent
-    # retains its own minimum even after a distant child closes.
-    return "\n".join([
-        guards(body, distant=True),
-        f"  {body}-distant:",
-        "    - include: container-close",
-        rf"    - match: '^(?=[ \t]*:{{{WIDTHS.stop},}}[ \t]*$)'",
-        "      pop: true",
-        children(body, WIDTHS.stop, "distant"),
-    ])
+def tree(lines: list[str], body: str, name: str, low: int, high: int, fanout: tuple[int, ...]) -> None:
+    lines.append(f"  {name}:")
+    if not fanout:
+        for gap in range(low, high + 1):
+            lines.extend([
+                f"    - match: '\\G(?<=(:{{{gap}}}))(?<!:{{{gap + 1}}})(?=(:+))'",
+                f"      set: [{stack(body)}, gap-close, {body}-kind]",
+            ])
+        return
+    size = (high - low + 1) // fanout[0]
+    parts = [(start, start + size - 1) for start in range(low, high + 1, size)]
+    for start, end in parts:
+        lines.extend([
+            f"    - match: '\\G(?<=:{{{start}}})(?<!:{{{end + 1}}})'",
+            f"      set: {body}-land-{start}-{end}",
+        ])
+    for start, end in parts:
+        tree(lines, body, f"{body}-land-{start}-{end}", start, end, fanout[1:])
 
 
 def render() -> str:
@@ -149,11 +168,20 @@ def render() -> str:
     for body in ("div", "figure"):
         blocks.append(entry(body, body, "container-header"))
         blocks.extend(contexts(body, width) for width in WIDTHS)
-        blocks.append(guards(body))
-        blocks.append(far_context(body))
-        blocks.extend(gap_context(body, gap) for gap in GAPS)
+        blocks.append(wide(body))
+        blocks.append(land(body))
     blocks.append("""  wide-close:
     - include: container-close
+    - match: '^'
+      pop: true
+
+  gap-close:
+    - match: '^[ \\t]*\\n'
+    - match: '^[ \\t]*(\\1\\2:*)[ \\t]*$'
+      scope: markup.other.div.carve
+      captures:
+        1: punctuation.definition.div.carve
+      pop: true
     - match: '^'
       pop: true""")
     return "\n\n".join(blocks) + "\n"
