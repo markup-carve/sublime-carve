@@ -141,16 +141,16 @@ def land(body: str) -> str:
         "      pop: 2",
         r"    - match: '^[ \t]*:{3,}[ \t]*$'",
         "      push: wide-line-block",
-        "    - match: '(?<=:)(?=:+ +\\|)'",
+        "    - match: '\\G(?<=:)(?=:+ +\\|)'",
         "      push: [wide-line-block, line-block-header]",
     ])
     if body == "div":
         lines.extend([
-            "    - match: '(?<=:)(?=((:+)){{group_tail}})'",
+            "    - match: '\\G(?<=:)(?=((:+)){{group_tail}})'",
             f"      set: [{stack('figure')}, figure-group-container]",
         ])
     lines.extend([
-        "    - match: '(?<=:)(?=((:+)){{container_tail}})'",
+        "    - match: '\\G(?<=:)(?=((:+)){{container_tail}})'",
         f"      set: [{stack(body)}, container-header]",
     ])
     return "\n".join(lines)

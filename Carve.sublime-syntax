@@ -6433,11 +6433,11 @@ contexts:
       pop: 2
     - match: '^[ \t]*:{3,}[ \t]*$'
       push: wide-line-block
-    - match: '(?<=:)(?=:+ +\|)'
+    - match: '\G(?<=:)(?=:+ +\|)'
       push: [wide-line-block, line-block-header]
-    - match: '(?<=:)(?=((:+)){{group_tail}})'
+    - match: '\G(?<=:)(?=((:+)){{group_tail}})'
       set: [figure-land, figure-far, figure-wide, figure-group-container]
-    - match: '(?<=:)(?=((:+)){{container_tail}})'
+    - match: '\G(?<=:)(?=((:+)){{container_tail}})'
       set: [div-land, div-far, div-wide, container-header]
 
   figure-start:
@@ -9723,9 +9723,9 @@ contexts:
       pop: 2
     - match: '^[ \t]*:{3,}[ \t]*$'
       push: wide-line-block
-    - match: '(?<=:)(?=:+ +\|)'
+    - match: '\G(?<=:)(?=:+ +\|)'
       push: [wide-line-block, line-block-header]
-    - match: '(?<=:)(?=((:+)){{container_tail}})'
+    - match: '\G(?<=:)(?=((:+)){{container_tail}})'
       set: [figure-land, figure-far, figure-wide, container-header]
 
   wide-close:
