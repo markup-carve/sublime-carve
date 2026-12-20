@@ -58,41 +58,60 @@ def contexts(body: str, minimum: int) -> str:
 # Capture 1 is the whole opener and capture 2 the shared minimum prefix.
 # Each supported gap needs its own frame, so no table covers every width:
 # a child more than MAX_GAP colons wider than the shortest enclosing run
-# falls back to the lower bound (#138).
-MAX_GAP = 32
+# falls back to the lower bound (#142). The table costs grammar size
+# (quadratic) and frames on each wide opener, never other body lines.
+MAX_GAP = 64
 GAPS = range(1, MAX_GAP + 1)
 
 
 def stack(body: str, gaps: range = GAPS) -> str:
     states = [f"{body}-gap-{gap}" for gap in reversed(gaps)]
-    return ", ".join([*states, f"{body}-far", f"{body}-wide"])
+    frames = ["far-dispatch", "far", "dispatch", "wide"]
+    return ", ".join([*states, *(f"{body}-{frame}" for frame in frames)])
 
 
 def guards(body: str, *, distant: bool = False) -> str:
     # The fallback stays above the gap frames so a closed distant child
     # cannot disable exact dispatch for subsequent nearby siblings.
+    # Each body tests one guard per line and reaches the gap table through
+    # a dispatch frame, so the table size does not cost lines that open no
+    # wide child.
     state = "far" if distant else "wide"
-    offset = 0 if distant else 1
     lines = [
         f"  {body}-{state}:",
         r"    - match: '^[ \t]*\n'",
         r"    - match: '^(?=[ \t]*\2:*[ \t]*$)'",
-        f"      pop: {len(GAPS) + 1 + offset}",
+        f"      pop: {len(GAPS) + (2 if distant else 4)}",
     ]
+    if distant:
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2:{{1,{len(GAPS)}}}{{{{container_tail}}}})'",
+            "      pop: 1",
+            children(body, WIDTHS.stop, "distant"),
+            f"  {body}-far-dispatch:",
+            *gap_guards(0),
+        ])
+    else:
+        lines.extend([
+            rf"    - match: '^(?=[ \t]*\2:+{{{{container_tail}}}})'",
+            "      pop: 1",
+            f"    - include: {body}-body",
+            f"  {body}-dispatch:",
+            *gap_guards(2),
+            rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
+            "      pop: 1",
+        ])
+    return "\n".join(lines)
+
+
+def gap_guards(offset: int) -> list[str]:
+    lines = []
     for gap in GAPS:
         lines.extend([
             rf"    - match: '^(?=[ \t]*\2:{{{gap}}}{{{{container_tail}}}})'",
             f"      pop: {gap + offset}",
         ])
-    if distant:
-        lines.append(children(body, WIDTHS.stop, "distant"))
-    else:
-        lines.extend([
-            rf"    - match: '^(?=[ \t]*\2(?>:{{{GAPS.stop},}}){{{{container_tail}}}})'",
-            "      pop: true",
-            f"    - include: {body}-body",
-        ])
-    return "\n".join(lines)
+    return lines
 
 
 def gap_context(body: str, gap: int) -> str:
