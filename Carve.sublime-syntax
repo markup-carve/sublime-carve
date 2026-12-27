@@ -95,7 +95,7 @@ variables:
   # run or behind one space (C2-B-254).
   opener_slot_tail_first: '(?: ?{{opener_title}}(?: +{{opener_label}})? *| ?{{opener_label}} *| ?){{opener_attr_run}}[ \t]*$'
   # Characters of a table cell: an escaped or coded pipe does not end it.
-  cell_opaque: '\\[^\n]|(?<!`)(?<ticks>`+)(?!`)[^\n]{0,1000}?(?<!`)\k<ticks>(?!`)'
+  cell_opaque: '\\[^\n]|(?:(?<!`)|(?<=\\`))(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`)'
   # A bracket pair within its cell, with one more pair inside it.
   cell_brackets: '\[(?>\\[^\n]|[^\[\]|\n\\]|\[(?>\\[^\n]|[^\[\]|\n\\])*\])*\]'
   opaque: '(?:!?{{link_label}}\({{link_dest}}(?: (?:"(?>\\"|[^"\n])*"|''(?>\\''|[^''\n])*''))?\)|{{url_autolink}}|{{email_autolink}})'
@@ -10196,13 +10196,16 @@ contexts:
         - match: '(?=\|)|$'
           pop: true
         - include: cell-inline
+        # A pair with no rule of its own, such as a citation, does not end the note.
+        - match: '{{cell_brackets}}'
 
   # An opener whose closer is not in its cell is text (C2-B-169, C2-B-223).
   # The bound keeps a long row of openers linear.
   cell-boundary:
     - match: '\*(?=(?>(?>{{cell_opaque}}|[^*|\n]){0,1000})\|)'
     - match: '/(?=(?>(?>{{cell_opaque}}|[^/|\n]){0,1000})\|)'
-    - match: '(?:[!^]|:{{ext_name}})?\[(?=(?>(?>{{cell_opaque}}|{{cell_brackets}}|[^\]|\n]){0,1000})(?:\][(\[{](?>\\[^\n]|[^)\]}|\n\\])*+)?\|)'
+    - match: '[!^]?\[++(?=(?>(?>{{cell_opaque}}|[^\]|\n]){0,1000})\|)'
+    - match: '(?:[!^]|:{{ext_name}})?\[(?!\[{8})(?=(?>(?>{{cell_opaque}}|{{cell_brackets}}|[^\]|\n]){0,1000})(?:\][(\[{](?>\\[^\n]|[^)\]}|\n\\])*+)?\|)'
     - match: '\{++(?=(?>(?>{{cell_opaque}}|[^}|\n]){0,1000})\|)'
     - match: '</#(?=[^>|\s]*+\|)'
 
