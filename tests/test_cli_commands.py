@@ -46,24 +46,37 @@ def build_call(name, path, binary):
 
 
 class FakeView:
-    """A view whose heading markers stand at the (row, column) pairs given."""
+    """A view over `text` whose scopes stand at the (row, column) pairs given."""
 
-    def __init__(self, text, headings):
+    def __init__(self, text, headings=(), continuations=(), literal=(), items=()):
         self.text = text
-        self.headings = headings
+        self.scopes = {
+            "punctuation.definition.heading.carve": headings,
+            "markup.heading.carve - punctuation.definition.heading.carve": continuations,
+            "punctuation.definition.list.begin.carve": items,
+        }
+        self.literal = literal
 
     def text_point(self, row, col):
         return (row, col)
 
     def match_selector(self, point, selector):
-        assert selector == "punctuation.definition.heading.carve"
-        return point in self.headings
+        if "markup.raw" in selector:
+            return point in self.literal
+        return point in self.scopes[selector]
 
     def size(self):
         return len(self.text)
 
     def substr(self, region):
         return self.text
+
+
+def heading_ids(text, **scopes):
+    """The ids of `text`; every line that starts with a marker is a heading unless `headings` is given."""
+    scopes.setdefault("headings", {(r, 0) for r, line in enumerate(text.split("\n")) if re.match("#+ ", line)})
+    with mock.patch.object(carve.sublime, "Region", lambda a, b: (a, b), create=True):
+        return carve.heading_ids(FakeView(text, **scopes))
 
 
 class Commands(unittest.TestCase):
@@ -117,10 +130,173 @@ class Commands(unittest.TestCase):
 
     def test_crossrefs_reach_both_heading_spellings(self):
         text = "= First one\n\n{#own}\n== Second\n\n # Third\n\ntext\n= no\n"
-        view = FakeView(text, {(0, 0), (3, 0), (5, 1)})
-        with mock.patch.object(carve.sublime, "Region", lambda a, b: (a, b), create=True):
-            ids = carve.heading_ids(view)
-        self.assertEqual(ids, {"First-one": 0, "own": 3, "Second": 3, "Third": 5})
+        ids = heading_ids(text, headings={(0, 0), (3, 0), (5, 1)})
+        self.assertEqual(ids, {"First-one": 0, "own": 3, "Third": 5})
+
+
+# Heading source and the id the Carve 0.2.3 engines give it.
+SLUGS = (
+    ("1. Caf\u00e9/\u8336 \U0001f6b2", "s-1-Caf\u00e9-\u8336-\U0001f6b2"),
+    ("Cafe\u0301", "Caf\u00e9"),
+    ("[Read](help \"T\") [on][ref] [t *x*]", "Read-on-t-x"),
+    ("![alt](i.png) `a b` $`x+1` `<b>`{=html}", "alt-a-b-x-1"),
+    ("a{*b*}c {+in+} {-out-} {#note#}", "abc-in-out"),
+    ("Note[^1] ^[inline] </#ref> :smile: {% gone %} %% tail", "Note"),
+    ("*Bold*{.c} [span]{#x} :kbd[Ctrl]", "Bold-span-Ctrl"),
+    ("Don't \u201cstop\u201d \u2013 go\u2026 (tm)", "Don-t-stop-go-tm"),
+    ("a\\*b `{#no}`", "a-b-no"),
+    ("zero\u200bwidth \u2122", "zerowidth-tm"),
+    ("\\*", "s"),
+    ("C:\\Users\\Alice", "C-Users-Alice"),
+    ("\u00bd cup", "s-\u00bd-cup"),
+    ("<https://x.y/z>", "https-x-y-z"),
+)
+
+
+class HeadingIds(unittest.TestCase):
+    def test_slugs(self):
+        for source, slug in SLUGS:
+            self.assertEqual(heading_ids("# " + source), {slug: 0}, source)
+
+    def test_a_heading_continues_on_the_next_line(self):
+        ids = heading_ids("# [Read](help)\n  guide\n %% note\n  more\n\n  text", continuations={(1, 2), (3, 2)})
+        self.assertEqual(ids, {"Read-guide-more": 0})
+
+    def test_authored_ids_are_reserved_before_generated_ones(self):
+        self.assertEqual(heading_ids("# A\n\n{#A}\n# B\n\n# B"), {"A-2": 0, "A": 3, "B": 5})
+        self.assertEqual(heading_ids("{#p-2}\n# x\n\n# p\n\n# p"), {"p-2": 1, "p": 3, "p-3": 5})
+
+    def test_ids_of_other_elements_are_reserved(self):
+        self.assertEqual(heading_ids("[x]{#A} t\n\n::: note {#B}\n:::\n\n# A\n# B"), {"A-2": 5, "B-2": 6})
+        self.assertEqual(heading_ids("no {#A} id\n\n`[x]{#A}`\n\n# A", literal={(2, 4)}), {"A": 4})
+
+    def test_headings_in_quotes_and_items_take_part(self):
+        ids = heading_ids("> # A\n\n- # A\n\n# A", headings={(0, 2), (4, 0)}, items={(2, 0)})
+        self.assertEqual(ids, {"A": 0, "A-2": 2, "A-3": 4})
+        self.assertEqual(heading_ids("text\n- # A", items=()), {})
+
+    def test_the_attribute_block_is_read_item_by_item(self):
+        for block, own in (('{#a title="Issue #7"}', "a"), ("{title='#x' .c #q}", "q"), ("{#a #b}", "b"),
+                           ("{#a}{.b}", "a"), ('{title="a } b" #a}', "a"), ("{title=#x}", "H"), ("  { #a }  ", "a")):
+            self.assertEqual(heading_ids(block + "\n# H"), {own: 1}, block)
+
+    def test_only_attached_blocks_are_reserved(self):
+        for text in ("word{#A} b", "{#A}\n", "{#A}{#B}\nText", "{#A}\n%% c\n{.x}\n", "{#A}\n{#B}\nText"):
+            self.assertIn("A", heading_ids(text + "\n\n# A"), text)
+        self.assertEqual(heading_ids("{id=foo}\n# T\n\n{.c id=\"a b\"}\n# U\n\n# foo"), {"foo": 1, "a b": 4, "foo-2": 6})
+
+    def test_blocks_behind_braced_markup_and_openers(self):
+        self.assertEqual(heading_ids("{*b*}{#A}\n\n# A"), {"A-2": 2})
+        self.assertEqual(heading_ids('::: note "Using {id=B}" {#C}\nt\n:::\n\n# B'), {"B": 4})
+        self.assertEqual(heading_ids("{id=X id=foo.bar}\n# T"), {"foo.bar": 1})
+
+    def test_an_underscore_starts_a_key_or_emphasis(self):
+        self.assertEqual(heading_ids("{_key=1 #A}\n# H"), {"A": 1})
+        self.assertEqual(heading_ids("# [test]{_key=1}"), {"test": 0})
+        self.assertEqual(heading_ids("{_a_}{#A}\n\n# A"), {"A-2": 2})
+
+    def test_inline_ids_in_terms_and_links_are_reserved(self):
+        for line in (":: [text]{#A} term", ":: *b*{#A} term", "[l](u){#A} x"):
+            self.assertEqual(heading_ids(line + "\n\n# A"), {"A-2": 2}, line)
+        for line in ("``` js [x]{#A} y\n```", '::: note "T" [*t*{#A}]\n:::', '::: note "V (b){#A}"\n:::', "\n(b){#A} x"):
+            self.assertEqual(heading_ids(line + "\n\n# A"), {"A": 3}, line)
+
+    def test_attributes_in_an_item_stay_in_it(self):
+        for text, own in (("- {#A}\n# B", "B"), ("- {#A}\n # B", "A"), ("- {#A}\n  {.x}\n  # B", "A"),
+                          ("- {#A}\n{#C}\n# B", "C"), ("{#C}\n- {.x}\n  # B", "B"), ("> - {#A}\n> # B", "B"),
+                          ("> - {#A}\n>   # B", "A"), ("- [ ] {#A}\n  # B", "A")):
+            row = text.count("\n")
+            headings = {(row, len(text.split("\n")[row]) - 3)}
+            self.assertEqual(heading_ids(text, headings=headings), {own: row}, text)
+
+    def test_a_task_box_needs_its_item(self):
+        self.assertEqual(heading_ids("[x] {#A}\ntext\n\n# A"), {"A": 3})
+        self.assertEqual(heading_ids("- [>] {#A}\n> # B", headings={(1, 2)}), {"B": 1})
+        self.assertEqual(heading_ids("- [>] {#A}\n  # B", headings={(1, 2)}), {"A": 1})
+
+    def test_long_marker_lines_stay_fast(self):
+        text = "\n".join(marker * 3000 + "text {#a} # x" for marker in ("-  ", "i. ", "> ", "1)   ", "- [ ] "))
+        text += "\n> ::: " + "{#X} " * 80000 + "\n-" + " " * 80000 + "x"
+        text += "\n" + "1" * 16000 + ". > {.x}\n" + "i" * 16000 + ". > {#a}\nx"
+        start = time.time()
+        heading_ids(text)
+        self.assertLess(time.time() - start, 5)
+
+    def test_attributes_above_a_container_stay_with_it(self):
+        self.assertEqual(heading_ids("{#o}\n> # A", headings={(1, 2)}), {"A": 1})
+        self.assertEqual(heading_ids("> {#o}\n> # A", headings={(1, 2)}), {"o": 1})
+        self.assertEqual(heading_ids("{#o}\n- # A", items={(1, 0)}), {"A": 1})
+        self.assertEqual(heading_ids("- {#o}\n  # A", headings={(1, 2)}), {"o": 1})
+
+    def test_an_id_outside_its_item_is_not_reserved(self):
+        for text in ("- {#A}", "- {#A}\ntext\n", "- {#A}\n%% c", "- {#A}\n  {.x}",
+                     "> {#A}", "> {#A}\n{.x}", "- {#A}\n> text\n"):
+            row = text.count("\n") + 1
+            self.assertEqual(heading_ids(text + "\n# A"), {"A": row}, text)
+        self.assertEqual(heading_ids("- {#A}\n  text\n\n# A"), {"A-2": 3})
+
+    def test_task_and_letter_items_hold_headings(self):
+        for item in ("- [x] ", "- [?] ", "a) ", "iv. "):
+            self.assertEqual(heading_ids(item + "# A\n\n# A", items={(0, 0)}), {"A": 0, "A-2": 2}, item)
+
+    def test_a_carve_example_holds_no_headings(self):
+        text = "# A\n\n```crv\n# A\n```\n\n# A"
+        self.assertEqual(heading_ids(text, literal={(3, 0)}), {"A": 0, "A-2": 6})
+
+    def test_a_link_wraps_in_a_heading(self):
+        ids = heading_ids("# See [the\n  manual](https://x.org) %% c\n  now", continuations={(1, 2), (2, 2)})
+        self.assertEqual(ids, {"See-the-manual-now": 0})
+
+    def test_an_id_reaches_its_heading_past_comments_and_attributes(self):
+        self.assertEqual(heading_ids("{#ref}\n%% comment\n{.c}\n# H"), {"ref": 3})
+        for between in ("", "text", "%%% block"):
+            self.assertEqual(heading_ids("{#ref}\n%s\n# H" % between), {"H": 2})
+
+
+class Region:
+    def __init__(self, a, b=None):
+        self.a, self.b = a, a if b is None else b
+
+    def begin(self):
+        return self.a
+
+
+class LineView(FakeView):
+    """A one-line view with the caret at `caret`; `literal` holds plain offsets."""
+
+    def __init__(self, text, caret, literal=()):
+        super().__init__(text, literal=literal)
+        self.caret = caret
+
+    def sel(self):
+        return [Region(self.caret)]
+
+    def line(self, point):
+        return Region(0, len(self.text))
+
+
+class CrossrefUnderCursor(unittest.TestCase):
+    def target(self, text, caret, literal=()):
+        command = carve.CarveGotoCrossrefCommand()
+        command.view = LineView(text, caret, literal)
+        return command.crossref_under_cursor()
+
+    def test_the_reference_behind_the_caret_wins(self):
+        text = "</#One></#Two> x"
+        self.assertEqual([self.target(text, n) for n in (0, 6, 7, 13, 14, 15)],
+                         ["One", "One", "Two", "Two", "Two", None])
+
+    def test_a_reference_in_code_is_no_reference(self):
+        self.assertIsNone(self.target("`</#One>`", 3, literal={1}))
+
+    def test_the_target_is_compared_in_nfc(self):
+        command = carve.CarveGotoCrossrefCommand()
+        command.view = mock.Mock()
+        with mock.patch.object(command, "crossref_under_cursor", return_value="Cafe\u0301"), \
+                mock.patch.object(carve, "heading_ids", return_value={"Caf\u00e9": 4}), \
+                mock.patch.object(carve, "sublime", mock.Mock()):
+            command.run(None)
+        command.view.text_point.assert_called_with(4, 0)
 
 
 def fake_sublime(binary="carve"):
@@ -402,6 +578,12 @@ class WithCli(unittest.TestCase):
         self.build("Render HTML to file")
         with open(os.path.join(self.tmp, "doc.html"), encoding="utf-8") as handle:
             self.assertIn("<h1>Hi</h1>", handle.read())
+
+    def test_the_engine_gives_the_same_heading_ids(self):
+        for source, slug in SLUGS:
+            path = self.write("h.crv", "# %s\n\n[ref]: /u\n\n[^1]: n\n" % source)
+            html = subprocess.run(shlex.split(CLI) + ["render", path], stdout=subprocess.PIPE, check=True)
+            self.assertIn('id="%s"' % slug, html.stdout.decode("utf-8"))
 
     def test_import_writes_the_converted_file(self):
         sublime = mock.Mock()
