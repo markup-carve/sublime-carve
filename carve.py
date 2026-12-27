@@ -31,14 +31,18 @@ SETTINGS_FILE = "Carve.sublime-settings"
 QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
 ATTR_BLOCK = r"\{(?:%s|[^{}\"'])*\}" % QUOTED
 # A heading or a block-attribute line, behind the markers of its containers.
-CONTAINER = r"(?:[\s>]|(?:[-*]|[0-9]+[.)])\s)*"
+ITEM_MARKER = r"(?:[-*]|(?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+)[.)])"
+CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"\s+(?:\[[ xX]\]\s)?)*"
 HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
-ITEM_MARKER_RE = re.compile(r"(?:[-*]|[0-9]+[.)])\s+$")
-ATTR_LINE_RE = re.compile(r"^" + CONTAINER + r"((?:" + ATTR_BLOCK + r")+)\s*$")
-# A block after other text is glued to it, or ends the opener of a fence or div.
-ATTR_BLOCK_RE = re.compile(ATTR_BLOCK)
+ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s+(?:\[[ xX]\]\s+)?$")
+ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$")
+# Behind an inline element, or at the end of the opener of a fence or div.
+ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
+ELEMENT_END = "])>`*/_~}"
 OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{2,})")
-ATTR_ID_RE = re.compile(QUOTED + r"|(?<=[{ ])#([-0-9A-Za-z_]+)(?=[ }])")
+ATTR_ID_RE = re.compile(
+    r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([-0-9A-Za-z_]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
+)
 COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
@@ -50,7 +54,7 @@ LABEL = r"(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*"
 INLINE_RE = re.compile(
     "|".join((
         r"(?:\$\$?|!)?(?P<run>`+)(?!`)(?P<code>.*?)(?<!`)(?P=run)(?!`)(?P<raw>\{=[\w-]+\})?",
-        r"\\(?P<escaped>.)",
+        r"\\(?P<escaped>[ -/:-@\[-`{-~])",
         r"\{%.*?%\}|(?<!\S)%%.*|\{#.*?#\}",
         r"</#[^>\s]+>|\[\^[^\[\]]+\]|\^\[" + LABEL + r"\]",
         r"(?<![\w:]):index\[[^\]]*\]|(?<!\w):[A-Za-z0-9+-][\w+-]*:",
@@ -183,27 +187,42 @@ def slugify(text):
 
 def block_id(blocks):
     """The id a run of `{...}` blocks sets: the last one wins."""
-    ids = [match.group(1) for match in ATTR_ID_RE.finditer(blocks) if match.group(1)]
+    ids = [match.group(match.lastindex) for match in ATTR_ID_RE.finditer(blocks) if match.lastindex]
     return ids[-1] if ids else None
 
 
 def explicit_ids(view, lines):
     """Every id written in the document: no generated id may repeat one."""
     ids = set()
-    for row, line in enumerate(lines):
-        if "{" not in line or "#" not in line:
+    # Whether a block stands below, past comments and more attributes, and
+    # whether those attributes set an id, which then wins.
+    block_below = id_below = False
+    for row in range(len(lines) - 1, -1, -1):
+        line = lines[row]
+        below = block_below
+        if not COMMENT_LINE_RE.match(line) and not ("{" in line and ATTR_LINE_RE.match(line)):
+            block_below, id_below = bool(line.strip(" \t>")), False
+        if "{" not in line or ("#" not in line and "id=" not in line):
             continue
         whole_line = ATTR_LINE_RE.match(line)
-        for block in ATTR_BLOCK_RE.finditer(line):
-            attached = whole_line or OPENER_RE.match(line) or line[block.start() - 1:block.start()].strip()
-            found = block_id(block.group(0)) if attached else None
-            if found and not view.match_selector(view.text_point(row, block.start()), LITERAL_SCOPES):
+        if whole_line and (id_below or not below):
+            continue
+        opener = OPENER_RE.match(line)
+        for run in ATTR_RUN_RE.finditer(line):
+            before = line[run.start() - 1:run.start()]
+            attached = whole_line or opener or (before and before in ELEMENT_END)
+            found = block_id(run.group(0)) if attached else None
+            if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
                 ids.add(found)
+                id_below = id_below or bool(whole_line)
     return ids
 
 
 def is_heading(view, row, match):
     """Whether the syntax reads a HEADING_RE match as a heading, not as text."""
+    # A fence with a Carve example embeds this syntax.
+    if view.match_selector(view.text_point(row, match.start(2)), LITERAL_SCOPES):
+        return False
     marker = ITEM_MARKER_RE.search(match.group(1))
     if marker:
         # Behind a list marker the syntax scopes only the list marker.
@@ -230,7 +249,7 @@ def heading_text(view, lines, row, match):
         ):
             break
         parts.append(line.strip())
-    return " ".join(plain_text(part) for part in parts)
+    return plain_text("\n".join(parts))
 
 
 def heading_ids(view):
@@ -244,12 +263,15 @@ def heading_ids(view):
     ids = {}
     suffixes = {}
     pending_id = None
+    quotes = 0
     for row, line in enumerate(lines):
         heading = HEADING_RE.match(line) if "# " in line or "= " in line else None
         if heading and is_heading(view, row, heading):
-            if pending_id is not None:
-                ids.setdefault(pending_id, row)
-                pending_id = None
+            own_id, pending_id = pending_id, None
+            prefix = heading.group(1)
+            # Above a quote or list, the attributes belong to that container.
+            if own_id is not None and prefix.count(">") == quotes and not ITEM_MARKER_RE.search(prefix):
+                ids.setdefault(own_id, row)
                 continue
             slug = unique = slugify(heading_text(view, lines, row, heading))
             while unique in taken:
@@ -260,7 +282,8 @@ def heading_ids(view):
             continue
         attrs = ATTR_LINE_RE.match(line) if "{" in line else None
         if attrs:
-            pending_id = block_id(attrs.group(1)) or pending_id
+            pending_id = block_id(attrs.group(2)) or pending_id
+            quotes = attrs.group(1).count(">")
         elif pending_id is not None and not COMMENT_LINE_RE.match(line):
             pending_id = None
     return ids

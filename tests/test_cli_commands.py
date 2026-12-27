@@ -99,6 +99,7 @@ SLUGS = (
     ("a\\*b `{#no}`", "a-b-no"),
     ("zero\u200bwidth \u2122", "zerowidth-tm"),
     ("\\*", "s"),
+    ("C:\\Users\\Alice", "C-Users-Alice"),
     ("\u00bd cup", "s-\u00bd-cup"),
     ("<https://x.y/z>", "https-x-y-z"),
 )
@@ -130,6 +131,29 @@ class HeadingIds(unittest.TestCase):
         for block, own in (('{#a title="Issue #7"}', "a"), ("{title='#x' .c #q}", "q"), ("{#a #b}", "b"),
                            ("{#a}{.b}", "a"), ('{title="a } b" #a}', "a"), ("{title=#x}", "H"), ("  { #a }  ", "a")):
             self.assertEqual(heading_ids(block + "\n# H"), {own: 1}, block)
+
+    def test_only_attached_blocks_are_reserved(self):
+        for text in ("word{#A} b", "{#A}\n", "{#A}{#B}\nText", "{#A}\n%% c\n{.x}\n", "{#A}\n{#B}\nText"):
+            self.assertIn("A", heading_ids(text + "\n\n# A"), text)
+        self.assertEqual(heading_ids("{id=foo}\n# T\n\n{.c id=\"a b\"}\n# U\n\n# foo"), {"foo": 1, "a b": 4, "foo-2": 6})
+
+    def test_attributes_above_a_container_stay_with_it(self):
+        self.assertEqual(heading_ids("{#o}\n> # A", headings={(1, 2)}), {"A": 1})
+        self.assertEqual(heading_ids("> {#o}\n> # A", headings={(1, 2)}), {"o": 1})
+        self.assertEqual(heading_ids("{#o}\n- # A", items={(1, 0)}), {"A": 1})
+        self.assertEqual(heading_ids("- {#o}\n  # A", headings={(1, 2)}), {"o": 1})
+
+    def test_task_and_letter_items_hold_headings(self):
+        for item in ("- [x] ", "a) ", "iv. "):
+            self.assertEqual(heading_ids(item + "# A\n\n# A", items={(0, 0)}), {"A": 0, "A-2": 2}, item)
+
+    def test_a_carve_example_holds_no_headings(self):
+        text = "# A\n\n```crv\n# A\n```\n\n# A"
+        self.assertEqual(heading_ids(text, literal={(3, 0)}), {"A": 0, "A-2": 6})
+
+    def test_a_link_wraps_in_a_heading(self):
+        ids = heading_ids("# See [the\n  manual](https://x.org) %% c\n  now", continuations={(1, 2), (2, 2)})
+        self.assertEqual(ids, {"See-the-manual-now": 0})
 
     def test_an_id_reaches_its_heading_past_comments_and_attributes(self):
         self.assertEqual(heading_ids("{#ref}\n%% comment\n{.c}\n# H"), {"ref": 3})
