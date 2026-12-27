@@ -95,9 +95,7 @@ variables:
   # run or behind one space (C2-B-254).
   opener_slot_tail_first: '(?: ?{{opener_title}}(?: +{{opener_label}})? *| ?{{opener_label}} *| ?){{opener_attr_run}}[ \t]*$'
   # Characters of a table cell: an escaped or coded pipe does not end it.
-  cell_opaque: '\\[^\n]|(?:(?<!`)|(?<=\\`))(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`)'
-  # A bracket pair within its cell, with one more pair inside it.
-  cell_brackets: '\[(?>\\[^\n]|[^\[\]|\n\\]|\[(?>\\[^\n]|[^\[\]|\n\\])*\])*\]'
+  cell_opaque: '\\[^`\n]|\\`(?:(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`))?|(?<!`)(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`)'
   opaque: '(?:!?{{link_label}}\({{link_dest}}(?: (?:"(?>\\"|[^"\n])*"|''(?>\\''|[^''\n])*''))?\)|{{url_autolink}}|{{email_autolink}})'
 
 contexts:
@@ -10158,11 +10156,6 @@ contexts:
       scope: punctuation.separator.table.carve
     - match: '\\[!-/:-@\[-`{-~]'
       scope: constant.character.escape.carve
-    - include: cell-inline
-    - match: '$'
-      pop: true
-
-  cell-inline:
     - include: cell-boundary
     - include: inline-comment
     - include: trailing-comment-cell
@@ -10172,7 +10165,6 @@ contexts:
     - include: critic-markup
     - include: emphasis
     - include: crossrefs
-    - include: cell-footnote
     - include: footnote-references
     - include: links
     - include: images
@@ -10181,31 +10173,15 @@ contexts:
     - include: highlight
     - include: forced-emphasis
     - include: attributes
-
-  # Unlike a note in a paragraph, one in a cell never leaves its cell.
-  cell-footnote:
-    - match: '\^\['
-      scope: punctuation.definition.footnote.begin.carve
-      push:
-        - meta_scope: meta.footnote.inline.carve
-        - match: '\\[!-/:-@\[-`{-~]'
-          scope: constant.character.escape.carve
-        - match: '\]'
-          scope: punctuation.definition.footnote.end.carve
-          pop: true
-        - match: '(?=\|)|$'
-          pop: true
-        - include: cell-inline
-        # A pair with no rule of its own, such as a citation, does not end the note.
-        - match: '{{cell_brackets}}'
+    - match: '$'
+      pop: true
 
   # An opener whose closer is not in its cell is text (C2-B-169, C2-B-223).
   # The bound keeps a long row of openers linear.
   cell-boundary:
     - match: '\*(?=(?>(?>{{cell_opaque}}|[^*|\n]){0,1000})\|)'
     - match: '/(?=(?>(?>{{cell_opaque}}|[^/|\n]){0,1000})\|)'
-    - match: '[!^]?\[++(?=(?>(?>{{cell_opaque}}|[^\]|\n]){0,1000})\|)'
-    - match: '(?:[!^]|:{{ext_name}})?\[(?!\[{8})(?=(?>(?>{{cell_opaque}}|{{cell_brackets}}|[^\]|\n]){0,1000})(?:\][(\[{](?>\\[^\n]|[^)\]}|\n\\])*+)?\|)'
+    - match: '(?:(?<!\[)|[!^]|:{{ext_name}})\[++(?=(?>(?>{{cell_opaque}}|[^\]|\n]){0,1000})(?:\][(\[{](?>\\[^\n]|[^)\]}|\n\\])*+)?\|)'
     - match: '\{++(?=(?>(?>{{cell_opaque}}|[^}|\n]){0,1000})\|)'
     - match: '</#(?=[^>|\s]*+\|)'
 
