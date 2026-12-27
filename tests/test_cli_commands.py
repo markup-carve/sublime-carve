@@ -205,6 +205,15 @@ class ImportWrites(unittest.TestCase):
         self.assertIn("could not write a.crv", self.sublime.error_message.call_args[0][0])
         os.chmod(self.target, 0o644)
 
+    @unittest.skipIf(os.name == "nt", "POSIX modes")
+    def test_a_write_only_file_is_replaced(self):
+        self.write(b"= Old\n")
+        os.chmod(self.target, 0o200)
+        self.convert()
+        self.assertEqual(os.stat(self.target).st_mode & 0o777, 0o200)
+        os.chmod(self.target, 0o600)
+        self.assertEqual(self.read(), b"= New\n")
+
     def test_messages_of_a_successful_import_are_shown(self):
         window = self.convert(err=b"a.html:1:14: warning import-element-dropped Raw content dropped\n")
         panel = window.create_output_panel.return_value
