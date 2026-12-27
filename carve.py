@@ -19,6 +19,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import unicodedata
 import uuid
 
 import sublime
@@ -27,11 +28,44 @@ from Default.exec import ExecCommand
 
 SETTINGS_FILE = "Carve.sublime-settings"
 
-# `{#id}` on a block-attribute line, and the id slug carve derives from a
-# heading when none is given.
-ATTR_ID_RE = re.compile(r"\{[^}\n]*#([^\s}]+)[^}\n]*\}")
-HEADING_RE = re.compile(r"^\s*(#{1,6}|={1,6})\s+(.+?)\s*$")
+QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
+ATTR_BLOCK = r"\{(?:%s|[^{}\"'])*\}" % QUOTED
+# A heading or a block-attribute line, behind the markers of its containers.
+CONTAINER = r"(?:[\s>]|(?:[-*]|[0-9]+[.)])\s)*"
+HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
+ITEM_MARKER_RE = re.compile(r"(?:[-*]|[0-9]+[.)])\s+$")
+ATTR_LINE_RE = re.compile(r"^" + CONTAINER + r"((?:" + ATTR_BLOCK + r")+)\s*$")
+# A block after other text is glued to it, or ends the opener of a fence or div.
+ATTR_BLOCK_RE = re.compile(ATTR_BLOCK)
+OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{2,})")
+ATTR_ID_RE = re.compile(QUOTED + r"|(?<=[{ ])#([-0-9A-Za-z_]+)(?=[ }])")
+COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
+INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
+LITERAL_SCOPES = "markup.raw, markup.other.math, comment, meta.frontmatter"
+
+LABEL = r"(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*"
+# Inline forms whose heading text differs from their source; the rest differs
+# only in punctuation, which a slug drops.
+INLINE_RE = re.compile(
+    "|".join((
+        r"(?:\$\$?|!)?(?P<run>`+)(?!`)(?P<code>.*?)(?<!`)(?P=run)(?!`)(?P<raw>\{=[\w-]+\})?",
+        r"\\(?P<escaped>.)",
+        r"\{%.*?%\}|(?<!\S)%%.*|\{#.*?#\}",
+        r"</#[^>\s]+>|\[\^[^\[\]]+\]|\^\[" + LABEL + r"\]",
+        r"(?<![\w:]):index\[[^\]]*\]|(?<!\w):[A-Za-z0-9+-][\w+-]*:",
+        r"\{(?=[*/_~=^,+-]\S)[*/_~=^,+-]|(?<=\S)[*/_~=^,+-]\}",
+        r"(?:!|(?<![\w:]):[A-Za-z_][\w-]*)?\[(?P<label>" + LABEL + r")\]"
+        r"(?:\((?:\\.|[^()\\]|\([^()]*\))*\)|\[[^\[\]]*\])?(?:" + ATTR_BLOCK + r")*",
+        r"(?<=[*/_~`>}])" + ATTR_BLOCK,
+    ))
+)
+
+# The characters a slug drops, and the glyphs it reads as ASCII punctuation.
+SLUG_REMOVED_RE = re.compile("[\u00ad\u200b-\u200d\u202a-\u202e\u2060\u2066-\u2069\ufeff]")
+SLUG_PUNCTUATION_RE = re.compile(
+    "[\\x00-/:-@\\[-`{-\x7f«±»–—‘’‚“”„‟…←→↔⇐⇒⇔≠≤≥]+"
+)
 
 IMPORT_FORMATS = {
     ".md": "gfm",
@@ -118,34 +152,110 @@ def write_atomically(path, data):
         raise
 
 
+def plain_text(text):
+    """The text a heading's inline source renders, as far as its slug can tell."""
+
+    def replace(match):
+        if match.group("run"):
+            return "" if match.group("raw") else match.group("code")
+        if match.group("escaped"):
+            return "\u00a0" if match.group("escaped") == " " else match.group("escaped")
+        return plain_text(match.group("label") or "")
+
+    return INLINE_RE.sub(replace, text) if INLINE_START_RE.search(text) else text
+
+
 def slugify(text):
-    """Carve's heading-id slug: case-preserving, GitHub-style."""
-    text = re.sub(r"[^\w\s-]", "", text, flags=re.UNICODE).strip()
-    return re.sub(r"\s+", "-", text)
+    """The id Carve generates for a heading with this plain text."""
+    text = SLUG_REMOVED_RE.sub("", unicodedata.normalize("NFC", text)).replace("™", "(tm)")
+    slug = SLUG_PUNCTUATION_RE.sub("-", text).strip("-")
+    if not slug or unicodedata.category(slug[0]).startswith("N"):
+        return ("s-" + slug).rstrip("-")
+    return slug
+
+
+def block_id(blocks):
+    """The id a run of `{...}` blocks sets: the last one wins."""
+    ids = [match.group(1) for match in ATTR_ID_RE.finditer(blocks) if match.group(1)]
+    return ids[-1] if ids else None
+
+
+def explicit_ids(view, lines):
+    """Every id written in the document: no generated id may repeat one."""
+    ids = set()
+    for row, line in enumerate(lines):
+        if "{" not in line or "#" not in line:
+            continue
+        whole_line = ATTR_LINE_RE.match(line)
+        for block in ATTR_BLOCK_RE.finditer(line):
+            attached = whole_line or OPENER_RE.match(line) or line[block.start() - 1:block.start()].strip()
+            found = block_id(block.group(0)) if attached else None
+            if found and not view.match_selector(view.text_point(row, block.start()), LITERAL_SCOPES):
+                ids.add(found)
+    return ids
+
+
+def is_heading(view, row, match):
+    """Whether the syntax reads a HEADING_RE match as a heading, not as text."""
+    marker = ITEM_MARKER_RE.search(match.group(1))
+    if marker:
+        # Behind a list marker the syntax scopes only the list marker.
+        return view.match_selector(
+            view.text_point(row, marker.start()), "punctuation.definition.list.begin.carve"
+        )
+    return view.match_selector(
+        view.text_point(row, match.start(2)), "punctuation.definition.heading.carve"
+    )
+
+
+def heading_text(view, lines, row, match):
+    """A heading's text with its continuation lines, which the syntax scopes."""
+    parts = [match.group(3).rstrip()]
+    for below in range(row + 1, len(lines)):
+        line = lines[below]
+        if not line.strip():
+            break
+        if COMMENT_LINE_RE.match(line):
+            continue
+        column = len(line) - len(line.lstrip())
+        if not view.match_selector(
+            view.text_point(below, column), "markup.heading.carve - punctuation.definition.heading.carve"
+        ):
+            break
+        parts.append(line.strip())
+    return " ".join(plain_text(part) for part in parts)
 
 
 def heading_ids(view):
-    """Map every reachable heading id in the view to its row.
+    """Map every heading id in the view to its row.
 
-    An explicit `{#id}` attribute line binds to the heading on the NEXT line;
-    a heading with no attribute line binds to its slug.
+    An explicit `{#id}` attribute line binds to the heading below it. Any other
+    heading takes its slug, or the first free `slug-2`, `slug-3` and so on.
     """
-    ids = {}
     lines = view.substr(sublime.Region(0, view.size())).split("\n")
+    taken = explicit_ids(view, lines)
+    ids = {}
+    suffixes = {}
     pending_id = None
     for row, line in enumerate(lines):
-        heading = HEADING_RE.match(line)
-        # The syntax knows which heading-shaped lines are text.
-        if heading and view.match_selector(
-            view.text_point(row, heading.start(1)), "punctuation.definition.heading.carve"
-        ):
+        heading = HEADING_RE.match(line) if "# " in line or "= " in line else None
+        if heading and is_heading(view, row, heading):
             if pending_id is not None:
                 ids.setdefault(pending_id, row)
                 pending_id = None
-            ids.setdefault(slugify(heading.group(2)), row)
+                continue
+            slug = unique = slugify(heading_text(view, lines, row, heading))
+            while unique in taken:
+                suffixes[slug] = suffixes.get(slug, 1) + 1
+                unique = "%s-%d" % (slug, suffixes[slug])
+            taken.add(unique)
+            ids[unique] = row
             continue
-        attr = ATTR_ID_RE.match(line.strip())
-        pending_id = attr.group(1) if attr else None
+        attrs = ATTR_LINE_RE.match(line) if "{" in line else None
+        if attrs:
+            pending_id = block_id(attrs.group(1)) or pending_id
+        elif pending_id is not None and not COMMENT_LINE_RE.match(line):
+            pending_id = None
     return ids
 
 
@@ -158,7 +268,7 @@ class CarveGotoCrossrefCommand(sublime_plugin.TextCommand):
             sublime.status_message("Carve: no cross-reference under the cursor")
             return
 
-        row = heading_ids(self.view).get(target)
+        row = heading_ids(self.view).get(unicodedata.normalize("NFC", target))
         if row is None:
             sublime.status_message("Carve: no heading with id '%s'" % target)
             return
@@ -173,9 +283,17 @@ class CarveGotoCrossrefCommand(sublime_plugin.TextCommand):
             line = self.view.line(region.begin())
             text = self.view.substr(line)
             offset = region.begin() - line.begin()
+            before = None
             for match in CROSSREF_RE.finditer(text):
-                if match.start() <= offset <= match.end():
+                if not match.start() <= offset <= match.end() or self.view.match_selector(
+                    line.begin() + match.start(), LITERAL_SCOPES
+                ):
+                    continue
+                if offset < match.end():
                     return match.group(1)
+                before = match.group(1)
+            if before:
+                return before
         return None
 
     def is_enabled(self):
