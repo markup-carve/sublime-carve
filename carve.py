@@ -19,6 +19,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import uuid
 
 import sublime
 import sublime_plugin
@@ -76,6 +77,45 @@ def carve_binary(view=None):
 def carve_command(binary):
     """`carve_binary` as an argv prefix; a list allows e.g. ["node", ".../cli.js"]."""
     return list(binary) if isinstance(binary, list) else [binary]
+
+
+def configured_command(view=None):
+    """The argv prefix from `carve_binary`, or None after reporting an unusable value.
+
+    An empty value would run the subcommand itself, such as the system `fmt`.
+    """
+    command = carve_command(carve_binary(view))
+    if command and all(isinstance(part, str) for part in command) and command[0].strip():
+        return command
+    sublime.error_message(
+        "Carve: \"carve_binary\" is empty or invalid.\n\n"
+        "Set it to the carve executable, such as \"carve\", or to a command list "
+        "such as [\"node\", \"/path/to/cli.js\"]."
+    )
+    return None
+
+
+def temp_sibling(path):
+    """A new file name in the directory of `path`, for output that replaces it."""
+    return os.path.join(os.path.dirname(path), ".carve-%s.tmp" % uuid.uuid4().hex)
+
+
+def write_atomically(path, data):
+    """Replace `path` with `data` in one step, so a failed write keeps the old file."""
+    path = os.path.realpath(path)
+    temp = temp_sibling(path)
+    try:
+        with open(temp, "wb") as handle:
+            handle.write(data)
+        if os.path.exists(path):
+            shutil.copymode(path, temp)
+        os.replace(temp, path)
+    except OSError:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        raise
 
 
 def slugify(text):
@@ -151,10 +191,12 @@ class CarveFormatCommand(sublime_plugin.TextCommand):
 
     def run(self, edit):
         source = self.view.substr(sublime.Region(0, self.view.size()))
-        binary = carve_binary(self.view)
+        command = configured_command(self.view)
+        if command is None:
+            return
         try:
             proc = subprocess.Popen(
-                carve_command(binary) + ["fmt"],
+                command + ["fmt"],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -166,7 +208,7 @@ class CarveFormatCommand(sublime_plugin.TextCommand):
             sublime.error_message(
                 "Carve: '%s' not found on PATH.\n\n"
                 "Install it (npm install -g @markup-carve/carve) or set "
-                "\"carve_binary\" in settings (package, project, or view)." % carve_command(binary)[0]
+                "\"carve_binary\" in settings (package, project, or view)." % command[0]
             )
             return
         except subprocess.TimeoutExpired:
@@ -223,6 +265,10 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
             sublime.status_message("Carve: import needs a .md or .html file")
             return
 
+        command = configured_command(self.window.active_view())
+        if command is None:
+            return
+
         target = os.path.splitext(source)[0] + ".crv"
         if os.path.exists(target) and not sublime.ok_cancel_dialog(
             "Carve: %s already exists.\n\nOverwrite it?" % os.path.basename(target),
@@ -230,13 +276,12 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
         ):
             return
 
-        binary = carve_binary(self.window.active_view())
-        sublime.set_timeout_async(lambda: self.convert(binary, fmt, source, target), 0)
+        sublime.set_timeout_async(lambda: self.convert(command, fmt, source, target), 0)
 
-    def convert(self, binary, fmt, source, target):
+    def convert(self, command, fmt, source, target):
         try:
             proc = subprocess.Popen(
-                carve_command(binary) + ["import", "--from", fmt, source],
+                command + ["import", "--from", fmt, source],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 cwd=os.path.dirname(source) or None,
@@ -247,7 +292,7 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
             sublime.error_message(
                 "Carve: '%s' not found on PATH.\n\n"
                 "Install it (npm install -g @markup-carve/carve) or set "
-                "\"carve_binary\" in settings (package, project, or view)." % carve_command(binary)[0]
+                "\"carve_binary\" in settings (package, project, or view)." % command[0]
             )
             return
         except subprocess.TimeoutExpired:
@@ -264,10 +309,27 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
             sublime.error_message("Carve: 'carve import' produced no output")
             return
 
-        with open(target, "wb") as handle:
-            handle.write(out)
+        try:
+            write_atomically(target, out)
+        except OSError as error:
+            sublime.error_message(
+                "Carve: could not write %s\n\n%s" % (os.path.basename(target), error)
+            )
+            return
         sublime.set_timeout(lambda: self.window.open_file(target), 0)
-        sublime.status_message("Carve: imported %s" % os.path.basename(target))
+
+        name = os.path.basename(target)
+        report = err.decode("utf-8", "replace").strip()
+        if not report:
+            sublime.status_message("Carve: imported %s" % name)
+            return
+        self.show_report("Carve: imported %s with messages from carve import:\n\n%s\n" % (name, report))
+        sublime.status_message("Carve: imported %s, see the output panel" % name)
+
+    def show_report(self, text):
+        panel = self.window.create_output_panel("carve_import")
+        panel.run_command("append", {"characters": text})
+        self.window.run_command("show_panel", {"panel": "output.carve_import"})
 
     def source_path(self, paths):
         if paths:
@@ -499,7 +561,9 @@ class CarveLintCommand(ExecCommand):
             sublime.status_message("Carve: save the file before linting it")
             return
 
-        command = carve_command(carve_binary(view))
+        command = configured_command(view)
+        if command is None:
+            return
         value = setting(view, "carve_lint_include_root", "project")
         rules, rules_notice = lint_rules_args(lint_rules_setting(self.window, view))
         if project:
