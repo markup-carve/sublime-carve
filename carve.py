@@ -41,7 +41,7 @@ ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$"
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
 ELEMENT_END = "])>`*/_~}"
-OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{2,})")
+OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{3,})")
 ATTR_ID_RE = re.compile(
     r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
@@ -210,12 +210,15 @@ def explicit_ids(view, lines):
         if whole_line and (id_below or not below):
             continue
         opener = OPENER_RE.match(line)
-        end = len(line.rstrip())
+        end, link = len(line.rstrip()), line.find("](")
         for run in ATTR_RUN_RE.finditer(line):
-            before = line[run.start() - 1:run.start()]
-            attached = whole_line or (before and before in ELEMENT_END)
-            if opener and (not attached or opener.group(0).endswith("`")):
+            if opener:
                 attached = run.end() >= end
+            else:
+                before = line[run.start() - 1:run.start()]
+                attached = whole_line or (before and before in ELEMENT_END)
+                if before == ")":
+                    attached = 0 <= link < run.start()
             found = block_id(run.group(0)) if attached else None
             if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
                 ids.add(found)
@@ -273,14 +276,15 @@ def heading_ids(view):
     ids = {}
     suffixes = {}
     pending_id = None
-    quotes = 0
+    quotes = indent = 0
     for row, line in enumerate(lines):
         heading = HEADING_RE.match(line) if "# " in line or "= " in line else None
         if heading and is_heading(view, row, heading):
             own_id, pending_id = pending_id, None
             prefix = heading.group(1)
             # Above a quote or list, the attributes belong to that container.
-            if own_id is not None and quote_depth(prefix) == quotes and not ITEM_MARKER_RE.search(prefix):
+            same_container = quote_depth(prefix) == quotes and len(prefix) >= indent
+            if own_id is not None and same_container and not ITEM_MARKER_RE.search(prefix):
                 ids.setdefault(own_id, row)
                 continue
             slug = unique = slugify(heading_text(view, lines, row, heading))
@@ -292,8 +296,13 @@ def heading_ids(view):
             continue
         attrs = ATTR_LINE_RE.match(line) if "{" in line else None
         if attrs:
+            prefix = attrs.group(1)
+            marker = ITEM_MARKER_RE.search(prefix)
+            if marker or pending_id is None or len(prefix) < indent:
+                # An item holds what is indented past its marker.
+                pending_id, indent = None, marker.start() + 1 if marker else 0
             pending_id = block_id(attrs.group(2)) or pending_id
-            quotes = quote_depth(attrs.group(1))
+            quotes = quote_depth(prefix)
         elif pending_id is not None and not COMMENT_LINE_RE.match(line):
             pending_id = None
     return ids

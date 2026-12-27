@@ -148,10 +148,19 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(heading_ids("# [test]{_key=1}"), {"test": 0})
         self.assertEqual(heading_ids("{_a_}{#A}\n\n# A"), {"A-2": 2})
 
-    def test_inline_ids_in_titles_and_terms_are_reserved(self):
-        for opener in ('::: note "Using [text]{#A}" {#C}', ":: [text]{#A} term", ":: *b*{#A} term"):
-            self.assertEqual(heading_ids(opener + "\n\n# A"), {"A-2": 2}, opener)
-        self.assertEqual(heading_ids("``` js [x]{#A} y\n```\n\n# A"), {"A": 3})
+    def test_inline_ids_in_terms_and_links_are_reserved(self):
+        for line in (":: [text]{#A} term", ":: *b*{#A} term", "[l](u){#A} x"):
+            self.assertEqual(heading_ids(line + "\n\n# A"), {"A-2": 2}, line)
+        for line in ("``` js [x]{#A} y\n```", '::: note "T" [*t*{#A}]\n:::', '::: note "V (b){#A}"\n:::', "\n(b){#A} x"):
+            self.assertEqual(heading_ids(line + "\n\n# A"), {"A": 3}, line)
+
+    def test_attributes_in_an_item_stay_in_it(self):
+        for text, own in (("- {#A}\n# B", "B"), ("- {#A}\n # B", "A"), ("- {#A}\n  {.x}\n  # B", "A"),
+                          ("- {#A}\n{#C}\n# B", "C"), ("{#C}\n- {.x}\n  # B", "B"), ("> - {#A}\n> # B", "B"),
+                          ("> - {#A}\n>   # B", "A"), ("- [ ] {#A}\n  # B", "A")):
+            row = text.count("\n")
+            headings = {(row, len(text.split("\n")[row]) - 3)}
+            self.assertEqual(heading_ids(text, headings=headings), {own: row}, text)
 
     def test_a_task_box_needs_its_item(self):
         self.assertEqual(heading_ids("[x] {#A}\ntext\n\n# A"), {"A": 3})
