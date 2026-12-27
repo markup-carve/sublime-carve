@@ -143,7 +143,7 @@ def write_atomically(path, data):
         return
     if os.path.exists(path):
         # A replacement needs no write access to the old file, so ask for it here.
-        open(path, "r+b").close()
+        os.close(os.open(path, os.O_WRONLY))
     temp = temp_sibling(path)
     try:
         with open(temp, "wb") as handle:
