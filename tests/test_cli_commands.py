@@ -85,8 +85,8 @@ class Commands(unittest.TestCase):
             cmd = carve.replace_output_command(["carve", "render", "C:\\w\\a.crv"], "C:\\w\\a.html", windows=True)
         self.assertEqual(
             cmd,
-            '"carve" "render" "C:\\w\\a.crv" > "C:\\w\\t.tmp" && move /y "C:\\w\\t.tmp" "C:\\w\\a.html" > nul '
-            '|| (del "C:\\w\\t.tmp" & exit 1)',
+            '"carve" "render" "C:\\w\\a.crv" > "C:\\w\\t.tmp" && copy /b /y "C:\\w\\t.tmp" "C:\\w\\a.html" > nul '
+            '&& del "C:\\w\\t.tmp" || (del "C:\\w\\t.tmp" & exit 1)',
         )
 
     def test_a_build_can_be_cancelled(self):
@@ -200,6 +200,19 @@ class RenderToFile(unittest.TestCase):
         self.assertEqual(self.read(), "new\n")
         self.assertEqual(os.stat(self.html).st_mode & 0o777, 0o600)
         self.assertEqual(os.listdir(self.tmp), ["a.b.html"])
+
+    def test_a_symlink_is_written_through_and_a_read_only_file_is_kept(self):
+        real = os.path.join(self.tmp, "real.html")
+        os.symlink("real.html", self.html)
+        self.assertEqual(self.build(["sh", "-c", "echo new"]), 0)
+        self.assertTrue(os.path.islink(self.html))
+        with open(real, encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), "new\n")
+        if os.geteuid() == 0:
+            return
+        os.chmod(real, 0o444)
+        self.assertNotEqual(self.build(["sh", "-c", "echo newer"]), 0)
+        self.assertEqual(self.read(), "new\n")
 
     def test_a_cancelled_render_leaves_no_temporary_file(self):
         self.write("old")

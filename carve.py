@@ -623,18 +623,18 @@ def replace_output_command(command, output, windows=os.name == "nt"):
     """A shell command that writes the output of `command` to `output` once it succeeded.
 
     A plain redirect would empty an existing file before the command starts.
+    The copy at the end keeps the mode and symlink of an existing file.
     """
     temp = temp_sibling(output)
+    run = shell_join(command, windows=windows)
     if windows:
-        run, temp, output = (shell_join(argv, windows=True) for argv in (command, [temp], [output]))
-        return '%s > %s && move /y %s %s > nul || (del %s & exit 1)' % (run, temp, temp, output, temp)
-    # `cp -p` hands the mode of an existing file to its replacement.
-    return "trap %s EXIT; { [ ! -e %s ] || cp -p %s %s; } && %s > %s && mv -f %s %s" % (
-        (shlex.quote(shell_join(["rm", "-f", temp], windows=False)),)
-        + tuple(shlex.quote(path) for path in (output, output, temp))
-        + (shell_join(command, windows=False),)
-        + tuple(shlex.quote(path) for path in (temp, temp, output))
-    )
+        temp, output = (shell_join([path], windows=True) for path in (temp, output))
+        return "%s > %s && copy /b /y %s %s > nul && del %s || (del %s & exit 1)" % (
+            run, temp, temp, output, temp, temp
+        )
+    cleanup = shlex.quote(shell_join(["rm", "-f", temp], windows=False))
+    temp, output = shlex.quote(temp), shlex.quote(output)
+    return "trap %s EXIT; %s > %s && cat %s > %s" % (cleanup, run, temp, temp, output)
 
 
 class CarveBuildCommand(ExecCommand):
@@ -658,7 +658,7 @@ class CarveBuildCommand(ExecCommand):
 
         command = command + list(args) + [file_path]
         if to_file:
-            output = os.path.realpath(os.path.splitext(file_path)[0] + to_file)
+            output = os.path.splitext(file_path)[0] + to_file
             shell_cmd = replace_output_command(command, output)
         else:
             shell_cmd = shell_join(command)
