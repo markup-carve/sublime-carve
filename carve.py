@@ -95,23 +95,28 @@ def setting(view, key, default):
     return sublime.load_settings(SETTINGS_FILE).get(key, default)
 
 
-def lint_rules_setting(window, view):
-    """carve_lint_rules: the project's map, else the view's, else the package's.
+def project_setting(window, view, key, default):
+    """A setting from the project, else the view, else the package.
 
     Carve.sublime-settings is syntax-specific and Sublime applies it after the
-    project, so its empty default would mask a project map read via the view.
+    project, so its default would mask a project value read via the view.
     """
     project_data = getattr(window, "project_data", None)
     data = project_data() if project_data is not None else None
     settings = data.get("settings") if isinstance(data, dict) else None
-    if isinstance(settings, dict) and settings.get("carve_lint_rules") is not None:
-        return settings["carve_lint_rules"]
-    return setting(view, "carve_lint_rules", {})
+    if isinstance(settings, dict) and settings.get(key) is not None:
+        return settings[key]
+    return setting(view, key, default)
 
 
-def carve_binary(view=None):
-    """The `carve` executable: view/project setting, else package setting."""
-    return setting(view, "carve_binary", "carve")
+def lint_rules_setting(window, view):
+    """The carve_lint_rules map."""
+    return project_setting(window, view, "carve_lint_rules", {})
+
+
+def carve_binary(view=None, window=None):
+    """The `carve` executable."""
+    return project_setting(window or (view.window() if view else None), view, "carve_binary", "carve")
 
 
 def carve_command(binary):
@@ -119,12 +124,12 @@ def carve_command(binary):
     return list(binary) if isinstance(binary, list) else [binary]
 
 
-def configured_command(view=None):
+def configured_command(view=None, window=None):
     """The argv prefix from `carve_binary`, or None after reporting an unusable value.
 
     An empty value would run the subcommand itself, such as the system `fmt`.
     """
-    command = carve_command(carve_binary(view))
+    command = carve_command(carve_binary(view, window))
     if command and all(isinstance(part, str) for part in command) and command[0].strip():
         return command
     sublime.error_message(
@@ -443,7 +448,7 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
             sublime.status_message("Carve: import needs a .md or .html file")
             return
 
-        command = configured_command(self.window.active_view())
+        command = configured_command(self.window.active_view(), self.window)
         if command is None:
             return
 
@@ -531,7 +536,7 @@ INCLUDE_ROOT_NOTICE = (
     "followed (the Carve 0.2 CLI and later have it).\n"
 )
 
-_include_root_support = {}
+_flag_support = {}
 
 
 def _inside(path, folder):
@@ -604,20 +609,28 @@ def build_env(env=None, path="", view_env=None):
 
 
 def supports_include_root(command, root, env=None):
-    """Whether `carve lint` accepts `--include-root`.
+    """Whether `carve lint` accepts `--include-root`, probed from the root, where the build runs."""
+    return _supports_lint_flag(command, ["--include-root", root], root, env)
+
+
+def supports_no_includes(command, cwd, env=None):
+    """Whether `carve lint` accepts `--no-includes`; a CLI without it follows no includes."""
+    return _supports_lint_flag(command, ["--no-includes"], cwd, env)
+
+
+def _supports_lint_flag(command, flag, cwd, env):
+    """True or False when the CLI says so, None when the probe tells nothing.
 
     Probed by running it on empty input: carve-js lists `--include-root` under
     render in its help before lint took it, so the help text cannot tell.
     """
     env = env if env is not None else os.environ.copy()
-    exe = shutil.which(command[0], path=env.get("PATH"))
-    try:
-        stamp = os.path.getmtime(exe) if exe else None
-    except OSError:
-        stamp = None
-    key = (tuple(command), stamp, env.get("PATH"))
-    if key not in _include_root_support:
-        argv, shell = shell_argv(shell_join(command + ["lint", "--include-root", root]))
+    parts = [os.path.join(cwd, part) for part in command]
+    if not os.path.dirname(command[0]):
+        parts[0] = shutil.which(command[0], path=env.get("PATH"))
+    key = (tuple(command), flag[0], cwd, tuple(_mtime(part) for part in parts), env.get("PATH"))
+    if key not in _flag_support:
+        argv, shell = shell_argv(shell_join(command + ["lint"] + flag))
         try:
             proc = subprocess.Popen(
                 argv,
@@ -625,6 +638,7 @@ def supports_include_root(command, root, env=None):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 shell=shell,
+                cwd=cwd,
                 env=env,
                 startupinfo=_startupinfo(),
                 start_new_session=os.name != "nt",
@@ -632,7 +646,7 @@ def supports_include_root(command, root, env=None):
         except OSError:
             return None
         try:
-            proc.communicate(b"", timeout=15)
+            _, err = proc.communicate(b"", timeout=15)
         except subprocess.TimeoutExpired:
             _kill_tree(proc)
             try:
@@ -640,9 +654,18 @@ def supports_include_root(command, root, env=None):
             except subprocess.TimeoutExpired:
                 pass
             return None
-        supported = proc.returncode == 0
-        _include_root_support[key] = supported
-    return _include_root_support[key]
+        # Only a refusal names the flag; a failed launch or an unreadable root does not.
+        if proc.returncode != 0 and flag[0].encode("ascii") not in err:
+            return None
+        _flag_support[key] = proc.returncode == 0
+    return _flag_support[key]
+
+
+def _mtime(path):
+    try:
+        return os.path.getmtime(path) if path else None
+    except OSError:
+        return None
 
 
 LINT_RULES_NOTICE = (
@@ -670,12 +693,16 @@ def lint_rules_args(value):
 def lint_command(command, file_path, root, supported, rules=()):
     """The lint shell command and its working directory.
 
-    An included file is reported relative to the include root, so the root is
-    the working directory the result regex resolves paths against.
+    `supported` tells whether the CLI takes `--include-root`, or `--no-includes`
+    when `root` is None; None means unknown, and then includes stay off. An included file is reported relative to the include
+    root, so the root is the working directory the result regex resolves paths
+    against.
     """
     argv = command + ["lint"] + list(rules)
     if root is not None and supported:
         return shell_join(argv + ["--include-root", root, file_path]), root
+    if root is None and supported is not False:
+        argv.append("--no-includes")
     return shell_join(argv + [file_path]), os.path.dirname(file_path)
 
 
@@ -693,19 +720,28 @@ def project_root(value, folder):
 
 
 def project_lint_command(command, folder, root, supported, windows=os.name == "nt", rules=()):
-    """Lint every .crv under `folder`, from `folder`; exit 1 if any file fails."""
+    """Lint every .crv under `folder`; exit 1 if any file fails.
+
+    As in `lint_command`, the include root is the working directory.
+    """
     argv = command + ["lint"] + list(rules)
+    start, cwd = ".", folder
     if root is not None and supported:
         argv += ["--include-root", root]
+        if os.path.normpath(root) != os.path.normpath(folder):
+            # -H follows a project folder that is itself a symlink.
+            start, cwd = ("" if windows else "-H ") + shell_join([folder], windows=windows), root
+    elif root is None and supported is not False:
+        argv.append("--no-includes")
     if windows:
         # cmd.exe has no $(...) and its find searches text, so loop per file.
         return (
-            'cmd /v:on /c "set e=0& (for /r . %%f in (*.crv) do @%s \"%%f\" || set e=1)& exit !e!"'
-            % shell_join(argv, windows=True),
-            folder,
+            'cmd /v:on /c "set e=0& (for /r %s %%f in (*.crv) do @%s \"%%f\" || set e=1)& exit !e!"'
+            % (start, shell_join(argv, windows=True)),
+            cwd,
         )
     # The shell outlives find so Sublime sees the exit code once output ends.
-    return "find . -name '*.crv' -exec %s {} +; exit $?" % shell_join(argv, windows=False), folder
+    return "find %s -name '*.crv' -exec %s {} +; exit $?" % (start, shell_join(argv, windows=False)), cwd
 
 
 class CarveLintCommand(ExecCommand):
@@ -739,7 +775,7 @@ class CarveLintCommand(ExecCommand):
             sublime.status_message("Carve: save the file before linting it")
             return
 
-        command = configured_command(view)
+        command = configured_command(view, self.window)
         if command is None:
             return
         value = setting(view, "carve_lint_include_root", "project")
@@ -759,9 +795,6 @@ class CarveLintCommand(ExecCommand):
 
         options = {key: kwargs[key] for key in self.FORWARDED if key in kwargs}
         options["file_regex"] = file_regex
-        if root is None:
-            self.launch(self.pending, build, None, False, notice, options)
-            return
 
         settings = view.settings() if view else None
         env = build_env(
@@ -772,7 +805,10 @@ class CarveLintCommand(ExecCommand):
         ticket = self.pending
 
         def probe():
-            supported = supports_include_root(command, root, env)
+            if root is not None:
+                supported = supports_include_root(command, root, env)
+            else:
+                supported = supports_no_includes(command, build(False)[1], env)
             sublime.set_timeout(
                 lambda: self.launch(ticket, build, root, supported, notice, options), 0
             )
@@ -788,6 +824,66 @@ class CarveLintCommand(ExecCommand):
         super().run(shell_cmd=shell_cmd, working_dir=working_dir, **options)
         if notice and self.output_view is not None:
             self.output_view.run_command("append", {"characters": notice, "force": True})
+
+
+def replace_output_command(command, output, windows=os.name == "nt"):
+    """A shell command that writes the output of `command` to `output` once it succeeded.
+
+    A plain redirect would empty an existing file before the command starts. A
+    symlink, read-only or special file is written to, since a rename would replace it.
+    """
+    temp = temp_sibling(output)
+    exists = os.path.lexists(output)
+    plain = os.path.isfile(output) and not os.path.islink(output)
+    rename = not exists or (plain and os.access(output, os.W_OK))
+    run = shell_join(command, windows=windows)
+    if windows:
+        temp, output = (shell_join([path], windows=True) for path in (temp, output))
+        finish = "move /y %s %s > nul" % (temp, output)
+        if not rename:
+            finish = "copy /b /y %s %s > nul && del %s" % (temp, output, temp)
+        return "%s > %s && %s || (del %s & exit 1)" % (run, temp, finish, temp)
+    mode = "%o" % (os.stat(output).st_mode & 0o7777) if exists and rename else None
+    cleanup = shlex.quote(shell_join(["rm", "-f", temp], windows=False))
+    temp, output = shlex.quote(temp), shlex.quote(output)
+    if not rename:
+        return "trap %s EXIT; %s > %s && cat %s > %s" % (cleanup, run, temp, temp, output)
+    chmod = " && chmod %s %s" % (mode, temp) if mode else ""
+    return "trap %s EXIT; %s > %s%s && mv -f %s %s" % (cleanup, run, temp, chmod, temp, output)
+
+
+class CarveBuildCommand(ExecCommand):
+    """The format and render builds: a carve subcommand over the current file.
+
+    With `to_file`, the output goes to the sibling file with that extension.
+    """
+
+    def run(self, kill=False, args=(), to_file=None, file_regex=LINT_FILE_REGEX, **kwargs):
+        if kill:
+            return super().run(kill=True)
+
+        view = self.window.active_view()
+        file_path = view.file_name() if view else None
+        if not file_path:
+            sublime.status_message("Carve: save the file before building it")
+            return
+        command = configured_command(view, self.window)
+        if command is None:
+            return
+
+        command = command + list(args) + [file_path]
+        if to_file:
+            output = os.path.splitext(file_path)[0] + to_file
+            if os.path.isdir(output):
+                sublime.error_message("Carve: cannot write %s, a folder has that name" % output)
+                return
+            shell_cmd = replace_output_command(command, output)
+        else:
+            shell_cmd = shell_join(command)
+        options = {key: kwargs[key] for key in CarveLintCommand.FORWARDED if key in kwargs}
+        super().run(
+            shell_cmd=shell_cmd, working_dir=os.path.dirname(file_path), file_regex=file_regex, **options
+        )
 
 
 def _kill_tree(proc):

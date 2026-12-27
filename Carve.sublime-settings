@@ -1,5 +1,6 @@
 {
-	// Path to the `carve` executable used by the format and import commands.
+	// Path to the `carve` executable used by the format and import commands
+	// and by every build.
 	// Leave as "carve" to use whatever is on PATH, or give a command list such
 	// as ["node", "/path/to/@markup-carve/carve/dist/cli.js"].
 	"carve_binary": "carve",
@@ -14,7 +15,7 @@
 	//   "project"   the deepest project folder that holds the file, else the
 	//               file's own directory
 	//   "file_dir"  the file's own directory
-	//   false       no include root: includes are not followed
+	//   false       includes are not followed (`carve lint --no-includes`)
 	//   "/abs/dir"  an explicit absolute directory
 	// Lint Project lints one folder in a single run, so there "project" and
 	// "file_dir" both mean the folder being linted.

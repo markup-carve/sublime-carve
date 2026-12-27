@@ -48,6 +48,7 @@ def load_carve():
 
 carve = load_carve()
 SUPPORTS = carve.supports_include_root
+SUPPORTS_NO_INCLUDES = getattr(carve, "supports_no_includes", None)
 
 
 class ResolveIncludeRoot(unittest.TestCase):
@@ -95,8 +96,14 @@ class LintCommand(unittest.TestCase):
         self.assertEqual(shlex.split(cmd), ["carve", "lint", "--include-root", "/w", "/w/docs/main.crv"])
         self.assertEqual(cwd, "/w")
 
-    def test_unsupported_or_disabled_lints_the_file_alone(self):
-        for root, supported in (("/w", False), ("/w", None), (None, True)):
+    def test_disabled_turns_includes_off(self):
+        cmd, cwd = carve.lint_command(["carve"], "/w/docs/main.crv", None, True)
+        self.assertEqual(shlex.split(cmd), ["carve", "lint", "--no-includes", "/w/docs/main.crv"])
+        self.assertEqual(cwd, "/w/docs")
+        self.assertEqual(carve.lint_command(["carve"], "/w/docs/main.crv", None, None)[0], cmd)
+
+    def test_an_unsupported_flag_is_left_out(self):
+        for root, supported in (("/w", False), ("/w", None), (None, False)):
             cmd, cwd = carve.lint_command(["carve"], "/w/docs/main.crv", root, supported)
             self.assertEqual(shlex.split(cmd), ["carve", "lint", "/w/docs/main.crv"])
             self.assertEqual(cwd, "/w/docs")
@@ -112,6 +119,9 @@ class FakeSettings(dict):
 
 
 class FakeView:
+    def window(self):
+        return None
+
     def __init__(self, path, settings):
         self.path = path
         self._settings = FakeSettings(settings)
@@ -181,12 +191,25 @@ class ProjectRoot(unittest.TestCase):
 
 class ProjectLintCommand(unittest.TestCase):
     def test_posix_lints_every_file_from_the_folder(self):
-        cmd, cwd = carve.project_lint_command(["carve"], "/w", "/r", True, windows=False)
-        self.assertEqual(cmd, "find . -name '*.crv' -exec carve lint --include-root /r {} +; exit $?")
+        cmd, cwd = carve.project_lint_command(["carve"], "/w", "/w/", True, windows=False)
+        self.assertEqual(cmd, "find . -name '*.crv' -exec carve lint --include-root /w/ {} +; exit $?")
         self.assertEqual(cwd, "/w")
 
+    def test_another_root_is_the_working_directory(self):
+        cmd, cwd = carve.project_lint_command(["carve"], "/r/a b", "/r", True, windows=False)
+        self.assertEqual(cmd, "find -H '/r/a b' -name '*.crv' -exec carve lint --include-root /r {} +; exit $?")
+        self.assertEqual(cwd, "/r")
+        cmd, cwd = carve.project_lint_command(["carve"], "C:\\r\\w", "C:\\r", True, windows=True)
+        self.assertIn('(for /r "C:\\r\\w" %f in (*.crv)', cmd)
+        self.assertEqual(cwd, "C:\\r")
+
+    def test_disabled_turns_includes_off(self):
+        cmd, _ = carve.project_lint_command(["carve"], "/w", None, True, windows=False)
+        self.assertEqual(cmd, "find . -name '*.crv' -exec carve lint --no-includes {} +; exit $?")
+        self.assertEqual(carve.project_lint_command(["carve"], "/w", None, None, windows=False)[0], cmd)
+
     def test_posix_without_support_has_no_flag(self):
-        for root, supported in (("/r", False), ("/r", None), (None, True)):
+        for root, supported in (("/r", False), ("/r", None), (None, False)):
             cmd, _ = carve.project_lint_command(["carve"], "/w", root, supported, windows=False)
             self.assertEqual(cmd, "find . -name '*.crv' -exec carve lint {} +; exit $?")
 
@@ -237,6 +260,57 @@ class ProbeTimeout(unittest.TestCase):
                     __import__("time").sleep(0.05)
 
 
+@unittest.skipIf(os.name == "nt", "uses a POSIX shell script")
+class ProbeCache(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = os.path.realpath(tmp.name)
+        self.cli = os.path.join(self.tmp, "cli.sh")
+
+    def write_cli(self, text, mtime=1):
+        with open(self.cli, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.utime(self.cli, (mtime, mtime))
+
+    def test_a_failed_launch_is_not_remembered(self):
+        command = ["sh", self.cli]
+        self.assertIsNone(carve.supports_include_root(command, self.tmp))
+        self.write_cli("exit 0\n")
+        self.assertIs(carve.supports_include_root(command, self.tmp), True)
+
+    def test_an_unreadable_root_is_not_a_missing_option(self):
+        self.write_cli("echo 'the include root cannot be read' >&2; exit 2\n")
+        self.assertIsNone(carve.supports_include_root(["sh", self.cli], self.tmp))
+        self.assertIsNone(carve.supports_include_root(["sh", self.cli], os.path.join(self.tmp, "none")))
+
+    def test_the_probe_runs_in_the_root(self):
+        self.write_cli("exit 0\n")
+        self.assertIs(carve.supports_include_root(["sh", "cli.sh"], self.tmp), True)
+
+    def test_an_updated_script_is_probed_again(self):
+        self.write_cli("echo \"Unknown option '$2'\" >&2; exit 2\n")
+        self.assertIs(carve.supports_include_root(["sh", self.cli], self.tmp), False)
+        self.write_cli("exit 0\n", mtime=2)
+        self.assertIs(carve.supports_include_root(["sh", self.cli], self.tmp), True)
+
+
+    def test_a_relative_executable_is_found_from_the_root(self):
+        self.write_cli("#!/bin/sh\necho \"Unknown option '$2'\" >&2; exit 2\n")
+        os.chmod(self.cli, 0o755)
+        self.assertIs(carve.supports_include_root(["./cli.sh"], self.tmp), False)
+        self.write_cli("#!/bin/sh\nexit 0\n", mtime=2)
+        self.assertIs(carve.supports_include_root(["./cli.sh"], self.tmp), True)
+
+    def test_a_symlinked_project_folder_is_searched(self):
+        os.mkdir(os.path.join(self.tmp, "real"))
+        open(os.path.join(self.tmp, "real", "a.crv"), "w").close()
+        link = os.path.join(self.tmp, "link")
+        os.symlink("real", link)
+        shell_cmd, cwd = carve.project_lint_command(["echo"], link, self.tmp, True)
+        self.assertIn("link/a.crv", run_shell(shell_cmd, cwd)[0])
+
+
 class ProjectRun(Cancel):
     def test_the_project_variant_runs_in_the_folder_with_the_root(self):
         self.command.run(project=True, working_dir="/w")
@@ -255,6 +329,17 @@ class ProjectRun(Cancel):
         self.queued.pop(0)()
         self.assertEqual(self.command.calls[0]["shell_cmd"], "find . -name '*.crv' -exec carve lint {} +; exit $?")
         self.assertEqual(appended, [carve.INCLUDE_ROOT_NOTICE])
+
+    def test_a_disabled_root_passes_no_includes(self):
+        self.command.window.view._settings["carve_lint_include_root"] = False
+        probed = []
+        carve.supports_no_includes = lambda command, cwd, env=None: probed.append(cwd) or True
+        self.addCleanup(setattr, carve, "supports_no_includes", SUPPORTS_NO_INCLUDES)
+        for options in ({}, {"project": True, "working_dir": "/w"}):
+            self.command.run(**options)
+            self.queued.pop(0)()
+            self.assertIn("lint --no-includes", self.command.calls[-1]["shell_cmd"])
+        self.assertEqual(probed, ["/w/docs", "/w"])
 
     def test_an_unexpanded_folder_falls_back_to_the_file_dir(self):
         self.command.run(project=True, working_dir="$folder")
@@ -349,6 +434,36 @@ class WithIncludeRoot(unittest.TestCase):
             self.assertEqual(files, expected, out)
 
 
+    @unittest.skipIf(os.name == "nt", "the project command uses find")
+    def test_a_root_above_the_folder_resolves_every_finding(self):
+        command = shlex.split(os.environ["CARVE_LINT_NEW"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = os.path.realpath(tmp)
+            make_project(tmp)
+            folder = os.path.join(tmp, "docs")
+            supported = carve.supports_include_root(command, tmp)
+            shell_cmd, cwd = carve.project_lint_command(command, folder, tmp, supported)
+            out, hits = run_shell(shell_cmd, cwd)
+            self.assertTrue([m for m in hits if "(included from" in m.group(4)], out)
+            files = {os.path.normpath(os.path.join(cwd, m.group(1))) for m in hits}
+            expected = {os.path.join(tmp, p) for p in ("docs/parts/a.crv", "docs/parts/b.crv", "shared/s.crv")}
+            self.assertEqual(files, expected, out)
+
+    @unittest.skipIf(os.name == "nt", "the project command uses find")
+    def test_disabled_follows_no_include(self):
+        command = shlex.split(os.environ["CARVE_LINT_NEW"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = os.path.realpath(tmp)
+            main = make_project(tmp)
+            supported = carve.supports_no_includes(command, tmp)
+            self.assertIs(supported, True)
+            out, hits = run_shell(*carve.lint_command(command, main, None, supported))
+            self.assertNotIn("included from", out)
+            self.assertEqual({m.group(1) for m in hits}, {main}, out)
+            out, _ = run_shell(*carve.project_lint_command(command, tmp, None, supported))
+            self.assertNotIn("included from", out)
+
+
 @unittest.skipUnless(os.environ.get("CARVE_LINT_OLD"), "CARVE_LINT_OLD not set")
 class WithoutIncludeRoot(unittest.TestCase):
     def test_an_older_cli_lints_without_the_flag(self):
@@ -361,6 +476,11 @@ class WithoutIncludeRoot(unittest.TestCase):
             self.assertEqual(cwd, os.path.dirname(main))
             self.assertNotIn("nknown option", out)
             self.assertEqual(hits, [], out)
+
+    def test_an_older_cli_has_no_includes_to_turn_off(self):
+        command = shlex.split(os.environ["CARVE_LINT_OLD"])
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIs(carve.supports_no_includes(command, tmp), False)
 
     @unittest.skipIf(os.name == "nt", "the project command uses find")
     def test_an_older_cli_lints_the_project_without_the_flag(self):
