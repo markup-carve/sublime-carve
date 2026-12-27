@@ -43,3 +43,28 @@ A cell is inline content of its own (C2-B-169, C2-B-223).
 # ^^^^^^^^^ meta.link.crossref.carve
 #             ^^^^ constant.other.reference.footnote.carve
 #                    ^^^^^^^^ meta.footnote.inline.carve
+| ^[see [x](u) | end | *x* |
+# ^^ -meta.footnote
+#       ^^^^^^ meta.link.inline.carve
+#              ^ punctuation.separator.table.carve
+#                    ^ punctuation.separator.table.carve
+#                      ^^^ markup.bold.carve -meta.footnote
+| next | *x* |
+#      ^ punctuation.separator.table.carve -meta.footnote
+#        ^^^ markup.bold.carve
+| ^[[x](u) | ^[see [x](u) and `|`] | b |
+# ^^ -meta.footnote
+#          ^ punctuation.separator.table.carve
+#            ^^^^^^^^^^^^^^^^^^^^^ meta.footnote.inline.carve
+#                  ^^^^^^ meta.link.inline.carve
+#                                  ^ punctuation.separator.table.carve
+| [x](a\|b) | ![x](a\|b) | [a \] | b](u) |
+# ^^^^^^^^^ meta.link.inline.carve
+#             ^^^^^^^^^^ meta.image.inline.carve
+#                          ^ -meta.link
+#                                ^ punctuation.separator.table.carve
+| *a ``p `| q`` b* | ``a ` b`` *c* |
+# ^^^^^^^^^^^^^^^^ markup.bold.carve
+#                  ^ punctuation.separator.table.carve
+#                    ^^^^^^^^^ markup.raw.inline.carve
+#                              ^^^ markup.bold.carve
