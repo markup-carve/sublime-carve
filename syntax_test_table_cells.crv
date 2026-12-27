@@ -1,0 +1,45 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+A cell is inline content of its own (C2-B-169, C2-B-223).
+
+| *one | two* |
+#      ^ punctuation.separator.table.carve
+# ^^^^ -markup.bold.carve
+#        ^^^^ -markup.bold.carve
+| a \| b | c \\| d |
+#   ^^ constant.character.escape.carve -punctuation.separator.table.carve
+#        ^ punctuation.separator.table.carve
+#              ^ punctuation.separator.table.carve
+| *a \| b* | /x `p|q` y/ | `a | b` |
+# ^^^^^^^^ markup.bold.carve
+#            ^^^^^^^^^^^ markup.italic.carve
+#                           ^^^^^ markup.raw.inline.content.carve
+| [a | b](u) | [t](u|v) | :kbd[a | b] | {+a | b+} |
+# ^^ -meta.link
+#    ^ punctuation.separator.table.carve
+#            ^ punctuation.separator.table.carve
+#                   ^ punctuation.separator.table.carve
+#                       ^ punctuation.separator.table.carve
+#                                ^ punctuation.separator.table.carve
+#                                     ^ punctuation.separator.table.carve
+#                                           ^ punctuation.separator.table.carve
+#                                                 ^ punctuation.separator.table.carve
+| /a | b/ | {*a | b*} | ^[a | b] | </#a|b> |
+#    ^ punctuation.separator.table.carve
+#         ^ punctuation.separator.table.carve
+#               ^ punctuation.separator.table.carve
+#                     ^ punctuation.separator.table.carve
+#                           ^ punctuation.separator.table.carve
+#                                ^ punctuation.separator.table.carve
+#                                      ^ punctuation.separator.table.carve
+#                                          ^ punctuation.separator.table.carve
+| *b* | [x](u) | {+a+} | :kbd[a] | /i/ |
+# ^^^ markup.bold.carve
+#       ^^^^^^ meta.link.inline.carve
+#                ^^^^^ markup.inserted.critic.carve
+#                        ^^^^^^^ meta.extension.inline.carve
+#                                  ^^^ markup.italic.carve
+| </#Intro> | [^a] | ^[a *b*] |
+# ^^^^^^^^^ meta.link.crossref.carve
+#             ^^^^ constant.other.reference.footnote.carve
+#                    ^^^^^^^^ meta.footnote.inline.carve
