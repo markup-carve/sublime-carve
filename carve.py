@@ -55,23 +55,28 @@ def setting(view, key, default):
     return sublime.load_settings(SETTINGS_FILE).get(key, default)
 
 
-def lint_rules_setting(window, view):
-    """carve_lint_rules: the project's map, else the view's, else the package's.
+def project_setting(window, view, key, default):
+    """A setting from the project, else the view, else the package.
 
     Carve.sublime-settings is syntax-specific and Sublime applies it after the
-    project, so its empty default would mask a project map read via the view.
+    project, so its default would mask a project value read via the view.
     """
     project_data = getattr(window, "project_data", None)
     data = project_data() if project_data is not None else None
     settings = data.get("settings") if isinstance(data, dict) else None
-    if isinstance(settings, dict) and settings.get("carve_lint_rules") is not None:
-        return settings["carve_lint_rules"]
-    return setting(view, "carve_lint_rules", {})
+    if isinstance(settings, dict) and settings.get(key) is not None:
+        return settings[key]
+    return setting(view, key, default)
+
+
+def lint_rules_setting(window, view):
+    """The carve_lint_rules map."""
+    return project_setting(window, view, "carve_lint_rules", {})
 
 
 def carve_binary(view=None):
-    """The `carve` executable: view/project setting, else package setting."""
-    return setting(view, "carve_binary", "carve")
+    """The `carve` executable."""
+    return project_setting(view.window() if view else None, view, "carve_binary", "carve")
 
 
 def carve_command(binary):
@@ -622,19 +627,24 @@ class CarveLintCommand(ExecCommand):
 def replace_output_command(command, output, windows=os.name == "nt"):
     """A shell command that writes the output of `command` to `output` once it succeeded.
 
-    A plain redirect would empty an existing file before the command starts.
-    The copy at the end keeps the mode and symlink of an existing file.
+    A plain redirect would empty an existing file before the command starts. A
+    symlink or a read-only file is written to, since a rename would replace it.
     """
     temp = temp_sibling(output)
+    exists = os.path.lexists(output)
+    rename = not exists or (not os.path.islink(output) and os.access(output, os.W_OK))
     run = shell_join(command, windows=windows)
     if windows:
         temp, output = (shell_join([path], windows=True) for path in (temp, output))
-        return "%s > %s && copy /b /y %s %s > nul && del %s || (del %s & exit 1)" % (
-            run, temp, temp, output, temp, temp
-        )
+        finish = "move /y %s %s > nul" if rename else "copy /b /y %s %s > nul && del " + temp
+        return "%s > %s && %s || (del %s & exit 1)" % (run, temp, finish % (temp, output), temp)
+    mode = "%o" % (os.stat(output).st_mode & 0o7777) if exists and rename else None
     cleanup = shlex.quote(shell_join(["rm", "-f", temp], windows=False))
     temp, output = shlex.quote(temp), shlex.quote(output)
-    return "trap %s EXIT; %s > %s && cat %s > %s" % (cleanup, run, temp, temp, output)
+    if not rename:
+        return "trap %s EXIT; %s > %s && cat %s > %s" % (cleanup, run, temp, temp, output)
+    chmod = " && chmod %s %s" % (mode, temp) if mode else ""
+    return "trap %s EXIT; %s > %s%s && mv -f %s %s" % (cleanup, run, temp, chmod, temp, output)
 
 
 class CarveBuildCommand(ExecCommand):

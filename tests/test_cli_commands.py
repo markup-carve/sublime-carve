@@ -81,13 +81,23 @@ class Commands(unittest.TestCase):
             self.assertNotIn("shell_cmd", variant)
 
     def test_windows_replaces_the_output_after_success(self):
-        with mock.patch.object(carve, "temp_sibling", return_value="C:\\w\\t.tmp"):
-            cmd = carve.replace_output_command(["carve", "render", "C:\\w\\a.crv"], "C:\\w\\a.html", windows=True)
-        self.assertEqual(
-            cmd,
-            '"carve" "render" "C:\\w\\a.crv" > "C:\\w\\t.tmp" && copy /b /y "C:\\w\\t.tmp" "C:\\w\\a.html" > nul '
-            '&& del "C:\\w\\t.tmp" || (del "C:\\w\\t.tmp" & exit 1)',
-        )
+        run = '"carve" "render" "C:\\w\\a.crv" > "C:\\w\\t.tmp" && '
+        fail = ' || (del "C:\\w\\t.tmp" & exit 1)'
+        for link, finish in ((False, 'move /y "C:\\w\\t.tmp" "C:\\w\\a.html" > nul'),
+                             (True, 'copy /b /y "C:\\w\\t.tmp" "C:\\w\\a.html" > nul && del "C:\\w\\t.tmp"')):
+            with mock.patch.object(carve, "temp_sibling", return_value="C:\\w\\t.tmp"), \
+                    mock.patch.object(carve.os.path, "lexists", return_value=link), \
+                    mock.patch.object(carve.os.path, "islink", return_value=link):
+                cmd = carve.replace_output_command(["carve", "render", "C:\\w\\a.crv"], "C:\\w\\a.html", windows=True)
+            self.assertEqual(cmd, run + finish + fail)
+
+    def test_a_project_overrides_the_binary(self):
+        view = text_view("")
+        view.settings.return_value = {"carve_binary": "carve"}
+        view.window.return_value.project_data.return_value = {"settings": {"carve_binary": ["node", "p.js"]}}
+        self.assertEqual(carve.carve_binary(view), ["node", "p.js"])
+        view.window.return_value = None
+        self.assertEqual(carve.carve_binary(view), "carve")
 
     def test_a_build_can_be_cancelled(self):
         command = carve.CarveBuildCommand(None)
@@ -200,6 +210,15 @@ class RenderToFile(unittest.TestCase):
         self.assertEqual(self.read(), "new\n")
         self.assertEqual(os.stat(self.html).st_mode & 0o777, 0o600)
         self.assertEqual(os.listdir(self.tmp), ["a.b.html"])
+
+    @unittest.skipUnless(os.path.exists("/dev/full"), "needs /dev/full")
+    def test_a_full_disk_keeps_the_old_output(self):
+        self.write("old")
+        with mock.patch.object(carve, "temp_sibling", return_value="/dev/full"), \
+                mock.patch.object(carve, "shell_join", side_effect=lambda argv, **_: "true" if argv[0] == "rm" else " ".join(argv)):
+            command = carve.replace_output_command(["echo", "new"], self.html)
+        self.assertNotEqual(subprocess.run(["sh", "-c", command], stderr=subprocess.DEVNULL).returncode, 0)
+        self.assertEqual(self.read(), "old")
 
     def test_a_symlink_is_written_through_and_a_read_only_file_is_kept(self):
         real = os.path.join(self.tmp, "real.html")
