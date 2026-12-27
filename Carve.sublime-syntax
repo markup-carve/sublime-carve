@@ -10165,8 +10165,6 @@ contexts:
     - include: critic-markup
     - include: emphasis
     - include: crossrefs
-    # Not a link text: `^[note][^a]` is two notes.
-    - match: '\^\['
     - include: footnote-references
     - include: links
     - include: images
