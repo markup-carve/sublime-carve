@@ -612,6 +612,55 @@ class CarveLintCommand(ExecCommand):
             self.output_view.run_command("append", {"characters": notice, "force": True})
 
 
+def replace_output_command(command, output, windows=os.name == "nt"):
+    """A shell command that writes the output of `command` to `output` once it succeeded.
+
+    A plain redirect would empty an existing file before the command starts.
+    """
+    temp = temp_sibling(output)
+    if windows:
+        run, temp, output = (shell_join(argv, windows=True) for argv in (command, [temp], [output]))
+        return '%s > %s && move /y %s %s > nul || (del %s & exit 1)' % (run, temp, temp, output, temp)
+    # `cp -p` hands the mode of an existing file to its replacement.
+    return "trap %s EXIT; { [ ! -e %s ] || cp -p %s %s; } && %s > %s && mv -f %s %s" % (
+        (shlex.quote(shell_join(["rm", "-f", temp], windows=False)),)
+        + tuple(shlex.quote(path) for path in (output, output, temp))
+        + (shell_join(command, windows=False),)
+        + tuple(shlex.quote(path) for path in (temp, temp, output))
+    )
+
+
+class CarveBuildCommand(ExecCommand):
+    """The format and render builds: a carve subcommand over the current file.
+
+    With `to_file`, the output goes to the sibling file with that extension.
+    """
+
+    def run(self, kill=False, args=(), to_file=None, file_regex=LINT_FILE_REGEX, **kwargs):
+        if kill:
+            return super().run(kill=True)
+
+        view = self.window.active_view()
+        file_path = view.file_name() if view else None
+        if not file_path:
+            sublime.status_message("Carve: save the file before building it")
+            return
+        command = configured_command(view)
+        if command is None:
+            return
+
+        command = command + list(args) + [file_path]
+        if to_file:
+            output = os.path.realpath(os.path.splitext(file_path)[0] + to_file)
+            shell_cmd = replace_output_command(command, output)
+        else:
+            shell_cmd = shell_join(command)
+        options = {key: kwargs[key] for key in CarveLintCommand.FORWARDED if key in kwargs}
+        super().run(
+            shell_cmd=shell_cmd, working_dir=os.path.dirname(file_path), file_regex=file_regex, **options
+        )
+
+
 def _kill_tree(proc):
     """Kill a probe and the carve it started, not only the shell around it."""
     try:
