@@ -10,6 +10,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -137,6 +138,17 @@ class HeadingIds(unittest.TestCase):
             self.assertIn("A", heading_ids(text + "\n\n# A"), text)
         self.assertEqual(heading_ids("{id=foo}\n# T\n\n{.c id=\"a b\"}\n# U\n\n# foo"), {"foo": 1, "a b": 4, "foo-2": 6})
 
+    def test_blocks_behind_braced_markup_and_openers(self):
+        self.assertEqual(heading_ids("{*b*}{#A}\n\n# A"), {"A-2": 2})
+        self.assertEqual(heading_ids('::: note "Using {id=B}" {#C}\nt\n:::\n\n# B'), {"B": 4})
+        self.assertEqual(heading_ids("{id=X id=foo.bar}\n# T"), {"foo.bar": 1})
+
+    def test_long_marker_lines_stay_fast(self):
+        text = "\n".join(marker * 3000 + "text {#a} # x" for marker in ("-  ", "i. ", "> ", "1)   ", "- [ ] "))
+        start = time.time()
+        heading_ids(text)
+        self.assertLess(time.time() - start, 5)
+
     def test_attributes_above_a_container_stay_with_it(self):
         self.assertEqual(heading_ids("{#o}\n> # A", headings={(1, 2)}), {"A": 1})
         self.assertEqual(heading_ids("> {#o}\n> # A", headings={(1, 2)}), {"o": 1})
@@ -144,7 +156,7 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(heading_ids("- {#o}\n  # A", headings={(1, 2)}), {"o": 1})
 
     def test_task_and_letter_items_hold_headings(self):
-        for item in ("- [x] ", "a) ", "iv. "):
+        for item in ("- [x] ", "- [?] ", "a) ", "iv. "):
             self.assertEqual(heading_ids(item + "# A\n\n# A", items={(0, 0)}), {"A": 0, "A-2": 2}, item)
 
     def test_a_carve_example_holds_no_headings(self):

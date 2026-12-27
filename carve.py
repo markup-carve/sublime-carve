@@ -29,19 +29,21 @@ from Default.exec import ExecCommand
 SETTINGS_FILE = "Carve.sublime-settings"
 
 QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
-ATTR_BLOCK = r"\{(?:%s|[^{}\"'])*\}" % QUOTED
+ATTR_BLOCK = r"\{(?![*/_~=^,+%%-])(?:%s|[^{}\"'])*\}" % QUOTED
 # A heading or a block-attribute line, behind the markers of its containers.
-ITEM_MARKER = r"(?:[-*]|(?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+)[.)])"
-CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"\s+(?:\[[ xX]\]\s)?)*"
+# Each alternative starts differently, so a long line cannot backtrack.
+ITEM_MARKER = r"(?:[-*]|(?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]{2,})[.)])\s"
+TASK_BOX = r"\[[ xX_>?-]\]\s"
+CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + "|" + TASK_BOX + r")*"
 HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
-ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s+(?:\[[ xX]\]\s+)?$")
+ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s*(?:" + TASK_BOX + r"\s*)?$")
 ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$")
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
 ELEMENT_END = "])>`*/_~}"
 OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{2,})")
 ATTR_ID_RE = re.compile(
-    r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([-0-9A-Za-z_]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
+    r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
 COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
@@ -209,8 +211,11 @@ def explicit_ids(view, lines):
             continue
         opener = OPENER_RE.match(line)
         for run in ATTR_RUN_RE.finditer(line):
-            before = line[run.start() - 1:run.start()]
-            attached = whole_line or opener or (before and before in ELEMENT_END)
+            if opener:
+                attached = not line[run.end():].strip()
+            else:
+                before = line[run.start() - 1:run.start()]
+                attached = whole_line or (before and before in ELEMENT_END)
             found = block_id(run.group(0)) if attached else None
             if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
                 ids.add(found)
