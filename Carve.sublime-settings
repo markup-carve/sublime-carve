@@ -1,5 +1,6 @@
 {
-	// Path to the `carve` executable used by the format and import commands.
+	// Path to the `carve` executable used by the format and import commands
+	// and by every build.
 	// Leave as "carve" to use whatever is on PATH, or give a command list such
 	// as ["node", "/path/to/@markup-carve/carve/dist/cli.js"].
 	"carve_binary": "carve",

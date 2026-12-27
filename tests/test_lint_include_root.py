@@ -119,6 +119,9 @@ class FakeSettings(dict):
 
 
 class FakeView:
+    def window(self):
+        return None
+
     def __init__(self, path, settings):
         self.path = path
         self._settings = FakeSettings(settings)
