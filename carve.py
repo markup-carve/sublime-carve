@@ -32,7 +32,7 @@ QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
 ATTR_BLOCK = r"\{(?![*/~=^,+%%-]|_(?![\w-]*=))(?:%s|[^{}\"'])*\}" % QUOTED
 # A heading or a block-attribute line, behind the markers of its containers.
 # Each alternative starts differently, so a long line cannot backtrack.
-ITEM_MARKER = r"(?:[-*]|(?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]{2,})[.)])\s"
+ITEM_MARKER = r"(?:[-*]|(?:[0-9]{1,9}|[A-Za-z]|[ivxlcdmIVXLCDM]{2,15})[.)])\s"
 TASK_BOX = r"\[[ xX_>?-]\]\s"
 CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"(?:\s*" + TASK_BOX + r")?)*"
 HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
@@ -199,14 +199,25 @@ def explicit_ids(view, lines):
     # Whether a block stands below, past comments and more attributes, and
     # whether those attributes set an id, which then wins.
     block_below = id_below = False
+    indent = quotes = 0
     for row in range(len(lines) - 1, -1, -1):
         line = lines[row]
         below = block_below
-        if not COMMENT_LINE_RE.match(line) and not ("{" in line and ATTR_LINE_RE.match(line)):
+        whole_line = ATTR_LINE_RE.match(line) if "{" in line else None
+        if whole_line:
+            prefix = whole_line.group(1)
+            marker, depth = ITEM_MARKER_RE.search(prefix), quote_depth(prefix)
+            if quotes < depth or marker and (quotes > depth or indent <= marker.start()):
+                # The block below stands outside this quote or item.
+                below = False
+            indent = marker.start() if marker else min(indent, len(prefix))
+            quotes = min(quotes, depth)
+        elif not COMMENT_LINE_RE.match(line):
             block_below, id_below = bool(line.strip(" \t>")), False
+            indent = len(line) - len(line.lstrip(" \t>"))
+            quotes = line[:indent].count(">")
         if "{" not in line or ("#" not in line and "id=" not in line):
             continue
-        whole_line = ATTR_LINE_RE.match(line)
         if whole_line and (id_below or not below):
             continue
         opener = OPENER_RE.match(line)
@@ -298,8 +309,8 @@ def heading_ids(view):
         if attrs:
             prefix = attrs.group(1)
             marker = ITEM_MARKER_RE.search(prefix)
-            if marker or pending_id is None or len(prefix) < indent:
-                # An item holds what is indented past its marker.
+            if marker or pending_id is None or len(prefix) < indent or quote_depth(prefix) < quotes:
+                # An item holds what is indented past its marker, a quote what is quoted.
                 pending_id, indent = None, marker.start() + 1 if marker else 0
             pending_id = block_id(attrs.group(2)) or pending_id
             quotes = quote_depth(prefix)

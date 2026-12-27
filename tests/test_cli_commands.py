@@ -170,6 +170,7 @@ class HeadingIds(unittest.TestCase):
     def test_long_marker_lines_stay_fast(self):
         text = "\n".join(marker * 3000 + "text {#a} # x" for marker in ("-  ", "i. ", "> ", "1)   ", "- [ ] "))
         text += "\n> ::: " + "{#X} " * 80000 + "\n-" + " " * 80000 + "x"
+        text += "\n" + "1" * 16000 + ". > {.x}\n" + "i" * 16000 + ". > {#a}\nx"
         start = time.time()
         heading_ids(text)
         self.assertLess(time.time() - start, 5)
@@ -179,6 +180,13 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(heading_ids("> {#o}\n> # A", headings={(1, 2)}), {"o": 1})
         self.assertEqual(heading_ids("{#o}\n- # A", items={(1, 0)}), {"A": 1})
         self.assertEqual(heading_ids("- {#o}\n  # A", headings={(1, 2)}), {"o": 1})
+
+    def test_an_id_outside_its_item_is_not_reserved(self):
+        for text in ("- {#A}", "- {#A}\ntext\n", "- {#A}\n%% c", "- {#A}\n  {.x}",
+                     "> {#A}", "> {#A}\n{.x}", "- {#A}\n> text\n"):
+            row = text.count("\n") + 1
+            self.assertEqual(heading_ids(text + "\n# A"), {"A": row}, text)
+        self.assertEqual(heading_ids("- {#A}\n  text\n\n# A"), {"A-2": 3})
 
     def test_task_and_letter_items_hold_headings(self):
         for item in ("- [x] ", "- [?] ", "a) ", "iv. "):
