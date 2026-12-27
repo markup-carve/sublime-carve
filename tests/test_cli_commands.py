@@ -143,8 +143,24 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(heading_ids('::: note "Using {id=B}" {#C}\nt\n:::\n\n# B'), {"B": 4})
         self.assertEqual(heading_ids("{id=X id=foo.bar}\n# T"), {"foo.bar": 1})
 
+    def test_an_underscore_starts_a_key_or_emphasis(self):
+        self.assertEqual(heading_ids("{_key=1 #A}\n# H"), {"A": 1})
+        self.assertEqual(heading_ids("# [test]{_key=1}"), {"test": 0})
+        self.assertEqual(heading_ids("{_a_}{#A}\n\n# A"), {"A-2": 2})
+
+    def test_inline_ids_in_titles_and_terms_are_reserved(self):
+        for opener in ('::: note "Using [text]{#A}" {#C}', ":: [text]{#A} term", ":: *b*{#A} term"):
+            self.assertEqual(heading_ids(opener + "\n\n# A"), {"A-2": 2}, opener)
+        self.assertEqual(heading_ids("``` js [x]{#A} y\n```\n\n# A"), {"A": 3})
+
+    def test_a_task_box_needs_its_item(self):
+        self.assertEqual(heading_ids("[x] {#A}\ntext\n\n# A"), {"A": 3})
+        self.assertEqual(heading_ids("- [>] {#A}\n> # B", headings={(1, 2)}), {"B": 1})
+        self.assertEqual(heading_ids("- [>] {#A}\n  # B", headings={(1, 2)}), {"A": 1})
+
     def test_long_marker_lines_stay_fast(self):
         text = "\n".join(marker * 3000 + "text {#a} # x" for marker in ("-  ", "i. ", "> ", "1)   ", "- [ ] "))
+        text += "\n> ::: " + "{#X} " * 80000 + "\n-" + " " * 80000 + "x"
         start = time.time()
         heading_ids(text)
         self.assertLess(time.time() - start, 5)

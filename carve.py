@@ -29,12 +29,12 @@ from Default.exec import ExecCommand
 SETTINGS_FILE = "Carve.sublime-settings"
 
 QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
-ATTR_BLOCK = r"\{(?![*/_~=^,+%%-])(?:%s|[^{}\"'])*\}" % QUOTED
+ATTR_BLOCK = r"\{(?![*/~=^,+%%-]|_(?![\w-]*=))(?:%s|[^{}\"'])*\}" % QUOTED
 # A heading or a block-attribute line, behind the markers of its containers.
 # Each alternative starts differently, so a long line cannot backtrack.
 ITEM_MARKER = r"(?:[-*]|(?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]{2,})[.)])\s"
 TASK_BOX = r"\[[ xX_>?-]\]\s"
-CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + "|" + TASK_BOX + r")*"
+CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"(?:\s*" + TASK_BOX + r")?)*"
 HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
 ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s*(?:" + TASK_BOX + r"\s*)?$")
 ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$")
@@ -210,17 +210,22 @@ def explicit_ids(view, lines):
         if whole_line and (id_below or not below):
             continue
         opener = OPENER_RE.match(line)
+        end = len(line.rstrip())
         for run in ATTR_RUN_RE.finditer(line):
-            if opener:
-                attached = not line[run.end():].strip()
-            else:
-                before = line[run.start() - 1:run.start()]
-                attached = whole_line or (before and before in ELEMENT_END)
+            before = line[run.start() - 1:run.start()]
+            attached = whole_line or (before and before in ELEMENT_END)
+            if opener and (not attached or opener.group(0).endswith("`")):
+                attached = run.end() >= end
             found = block_id(run.group(0)) if attached else None
             if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
                 ids.add(found)
                 id_below = id_below or bool(whole_line)
     return ids
+
+
+def quote_depth(prefix):
+    """The number of quotes in a line's container markers; `[>]` is a task state."""
+    return prefix.replace("[>]", "").count(">")
 
 
 def is_heading(view, row, match):
@@ -275,7 +280,7 @@ def heading_ids(view):
             own_id, pending_id = pending_id, None
             prefix = heading.group(1)
             # Above a quote or list, the attributes belong to that container.
-            if own_id is not None and prefix.count(">") == quotes and not ITEM_MARKER_RE.search(prefix):
+            if own_id is not None and quote_depth(prefix) == quotes and not ITEM_MARKER_RE.search(prefix):
                 ids.setdefault(own_id, row)
                 continue
             slug = unique = slugify(heading_text(view, lines, row, heading))
@@ -288,7 +293,7 @@ def heading_ids(view):
         attrs = ATTR_LINE_RE.match(line) if "{" in line else None
         if attrs:
             pending_id = block_id(attrs.group(2)) or pending_id
-            quotes = attrs.group(1).count(">")
+            quotes = quote_depth(attrs.group(1))
         elif pending_id is not None and not COMMENT_LINE_RE.match(line):
             pending_id = None
     return ids
