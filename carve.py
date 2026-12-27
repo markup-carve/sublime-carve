@@ -74,9 +74,9 @@ def lint_rules_setting(window, view):
     return project_setting(window, view, "carve_lint_rules", {})
 
 
-def carve_binary(view=None):
+def carve_binary(view=None, window=None):
     """The `carve` executable."""
-    return project_setting(view.window() if view else None, view, "carve_binary", "carve")
+    return project_setting(window or (view.window() if view else None), view, "carve_binary", "carve")
 
 
 def carve_command(binary):
@@ -84,12 +84,12 @@ def carve_command(binary):
     return list(binary) if isinstance(binary, list) else [binary]
 
 
-def configured_command(view=None):
+def configured_command(view=None, window=None):
     """The argv prefix from `carve_binary`, or None after reporting an unusable value.
 
     An empty value would run the subcommand itself, such as the system `fmt`.
     """
-    command = carve_command(carve_binary(view))
+    command = carve_command(carve_binary(view, window))
     if command and all(isinstance(part, str) for part in command) and command[0].strip():
         return command
     sublime.error_message(
@@ -277,7 +277,7 @@ class CarveImportCommand(sublime_plugin.WindowCommand):
             sublime.status_message("Carve: import needs a .md or .html file")
             return
 
-        command = configured_command(self.window.active_view())
+        command = configured_command(self.window.active_view(), self.window)
         if command is None:
             return
 
@@ -573,7 +573,7 @@ class CarveLintCommand(ExecCommand):
             sublime.status_message("Carve: save the file before linting it")
             return
 
-        command = configured_command(view)
+        command = configured_command(view, self.window)
         if command is None:
             return
         value = setting(view, "carve_lint_include_root", "project")
@@ -628,16 +628,19 @@ def replace_output_command(command, output, windows=os.name == "nt"):
     """A shell command that writes the output of `command` to `output` once it succeeded.
 
     A plain redirect would empty an existing file before the command starts. A
-    symlink or a read-only file is written to, since a rename would replace it.
+    symlink, read-only or special file is written to, since a rename would replace it.
     """
     temp = temp_sibling(output)
     exists = os.path.lexists(output)
-    rename = not exists or (not os.path.islink(output) and os.access(output, os.W_OK))
+    plain = os.path.isfile(output) and not os.path.islink(output)
+    rename = not exists or (plain and os.access(output, os.W_OK))
     run = shell_join(command, windows=windows)
     if windows:
         temp, output = (shell_join([path], windows=True) for path in (temp, output))
-        finish = "move /y %s %s > nul" if rename else "copy /b /y %s %s > nul && del " + temp
-        return "%s > %s && %s || (del %s & exit 1)" % (run, temp, finish % (temp, output), temp)
+        finish = "move /y %s %s > nul" % (temp, output)
+        if not rename:
+            finish = "copy /b /y %s %s > nul && del %s" % (temp, output, temp)
+        return "%s > %s && %s || (del %s & exit 1)" % (run, temp, finish, temp)
     mode = "%o" % (os.stat(output).st_mode & 0o7777) if exists and rename else None
     cleanup = shlex.quote(shell_join(["rm", "-f", temp], windows=False))
     temp, output = shlex.quote(temp), shlex.quote(output)
@@ -662,7 +665,7 @@ class CarveBuildCommand(ExecCommand):
         if not file_path:
             sublime.status_message("Carve: save the file before building it")
             return
-        command = configured_command(view)
+        command = configured_command(view, self.window)
         if command is None:
             return
 
