@@ -95,7 +95,7 @@ variables:
   # run or behind one space (C2-B-254).
   opener_slot_tail_first: '(?: ?{{opener_title}}(?: +{{opener_label}})? *| ?{{opener_label}} *| ?){{opener_attr_run}}[ \t]*$'
   # Characters of a table cell: an escaped or coded pipe does not end it.
-  cell_opaque: '\\[^`\n]|\\`(?:(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`))?|(?<!`)(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`)'
+  cell_opaque: '\\[^`\n]|\\`(?:(?<escaped_ticks>`+)(?!`)[^\n]*?(?<!`)\k<escaped_ticks>(?!`))?|(?<!`)(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`)'
   opaque: '(?:!?{{link_label}}\({{link_dest}}(?: (?:"(?>\\"|[^"\n])*"|''(?>\\''|[^''\n])*''))?\)|{{url_autolink}}|{{email_autolink}})'
 
 contexts:
@@ -10165,6 +10165,8 @@ contexts:
     - include: critic-markup
     - include: emphasis
     - include: crossrefs
+    # Not a link text: `^[note][^a]` is two notes.
+    - match: '\^\['
     - include: footnote-references
     - include: links
     - include: images
