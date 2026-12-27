@@ -365,7 +365,7 @@ INCLUDE_ROOT_NOTICE = (
     "followed (the Carve 0.2 CLI and later have it).\n"
 )
 
-_include_root_support = {}
+_flag_support = {}
 
 
 def _inside(path, folder):
@@ -438,20 +438,28 @@ def build_env(env=None, path="", view_env=None):
 
 
 def supports_include_root(command, root, env=None):
-    """Whether `carve lint` accepts `--include-root`.
+    """Whether `carve lint` accepts `--include-root`, probed from the root, where the build runs."""
+    return _supports_lint_flag(command, ["--include-root", root], root, env)
+
+
+def supports_no_includes(command, cwd, env=None):
+    """Whether `carve lint` accepts `--no-includes`; a CLI without it follows no includes."""
+    return _supports_lint_flag(command, ["--no-includes"], cwd, env)
+
+
+def _supports_lint_flag(command, flag, cwd, env):
+    """True or False when the CLI says so, None when the probe tells nothing.
 
     Probed by running it on empty input: carve-js lists `--include-root` under
     render in its help before lint took it, so the help text cannot tell.
     """
     env = env if env is not None else os.environ.copy()
-    exe = shutil.which(command[0], path=env.get("PATH"))
-    try:
-        stamp = os.path.getmtime(exe) if exe else None
-    except OSError:
-        stamp = None
-    key = (tuple(command), stamp, env.get("PATH"))
-    if key not in _include_root_support:
-        argv, shell = shell_argv(shell_join(command + ["lint", "--include-root", root]))
+    parts = [os.path.join(cwd, part) for part in command]
+    if not os.path.dirname(command[0]):
+        parts[0] = shutil.which(command[0], path=env.get("PATH"))
+    key = (tuple(command), flag[0], cwd, tuple(_mtime(part) for part in parts), env.get("PATH"))
+    if key not in _flag_support:
+        argv, shell = shell_argv(shell_join(command + ["lint"] + flag))
         try:
             proc = subprocess.Popen(
                 argv,
@@ -459,6 +467,7 @@ def supports_include_root(command, root, env=None):
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 shell=shell,
+                cwd=cwd,
                 env=env,
                 startupinfo=_startupinfo(),
                 start_new_session=os.name != "nt",
@@ -466,7 +475,7 @@ def supports_include_root(command, root, env=None):
         except OSError:
             return None
         try:
-            proc.communicate(b"", timeout=15)
+            _, err = proc.communicate(b"", timeout=15)
         except subprocess.TimeoutExpired:
             _kill_tree(proc)
             try:
@@ -474,9 +483,18 @@ def supports_include_root(command, root, env=None):
             except subprocess.TimeoutExpired:
                 pass
             return None
-        supported = proc.returncode == 0
-        _include_root_support[key] = supported
-    return _include_root_support[key]
+        # Only a refusal names the flag; a failed launch or an unreadable root does not.
+        if proc.returncode != 0 and flag[0].encode("ascii") not in err:
+            return None
+        _flag_support[key] = proc.returncode == 0
+    return _flag_support[key]
+
+
+def _mtime(path):
+    try:
+        return os.path.getmtime(path) if path else None
+    except OSError:
+        return None
 
 
 LINT_RULES_NOTICE = (
@@ -504,12 +522,16 @@ def lint_rules_args(value):
 def lint_command(command, file_path, root, supported, rules=()):
     """The lint shell command and its working directory.
 
-    An included file is reported relative to the include root, so the root is
-    the working directory the result regex resolves paths against.
+    `supported` tells whether the CLI takes `--include-root`, or `--no-includes`
+    when `root` is None; None means unknown, and then includes stay off. An included file is reported relative to the include
+    root, so the root is the working directory the result regex resolves paths
+    against.
     """
     argv = command + ["lint"] + list(rules)
     if root is not None and supported:
         return shell_join(argv + ["--include-root", root, file_path]), root
+    if root is None and supported is not False:
+        argv.append("--no-includes")
     return shell_join(argv + [file_path]), os.path.dirname(file_path)
 
 
@@ -527,19 +549,28 @@ def project_root(value, folder):
 
 
 def project_lint_command(command, folder, root, supported, windows=os.name == "nt", rules=()):
-    """Lint every .crv under `folder`, from `folder`; exit 1 if any file fails."""
+    """Lint every .crv under `folder`; exit 1 if any file fails.
+
+    As in `lint_command`, the include root is the working directory.
+    """
     argv = command + ["lint"] + list(rules)
+    start, cwd = ".", folder
     if root is not None and supported:
         argv += ["--include-root", root]
+        if os.path.normpath(root) != os.path.normpath(folder):
+            # -H follows a project folder that is itself a symlink.
+            start, cwd = ("" if windows else "-H ") + shell_join([folder], windows=windows), root
+    elif root is None and supported is not False:
+        argv.append("--no-includes")
     if windows:
         # cmd.exe has no $(...) and its find searches text, so loop per file.
         return (
-            'cmd /v:on /c "set e=0& (for /r . %%f in (*.crv) do @%s \"%%f\" || set e=1)& exit !e!"'
-            % shell_join(argv, windows=True),
-            folder,
+            'cmd /v:on /c "set e=0& (for /r %s %%f in (*.crv) do @%s \"%%f\" || set e=1)& exit !e!"'
+            % (start, shell_join(argv, windows=True)),
+            cwd,
         )
     # The shell outlives find so Sublime sees the exit code once output ends.
-    return "find . -name '*.crv' -exec %s {} +; exit $?" % shell_join(argv, windows=False), folder
+    return "find %s -name '*.crv' -exec %s {} +; exit $?" % (start, shell_join(argv, windows=False)), cwd
 
 
 class CarveLintCommand(ExecCommand):
@@ -593,9 +624,6 @@ class CarveLintCommand(ExecCommand):
 
         options = {key: kwargs[key] for key in self.FORWARDED if key in kwargs}
         options["file_regex"] = file_regex
-        if root is None:
-            self.launch(self.pending, build, None, False, notice, options)
-            return
 
         settings = view.settings() if view else None
         env = build_env(
@@ -606,7 +634,10 @@ class CarveLintCommand(ExecCommand):
         ticket = self.pending
 
         def probe():
-            supported = supports_include_root(command, root, env)
+            if root is not None:
+                supported = supports_include_root(command, root, env)
+            else:
+                supported = supports_no_includes(command, build(False)[1], env)
             sublime.set_timeout(
                 lambda: self.launch(ticket, build, root, supported, notice, options), 0
             )
