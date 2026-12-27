@@ -184,6 +184,27 @@ class ImportWrites(unittest.TestCase):
         self.assertEqual(self.read(), b"= New\n")
         self.assertEqual(os.stat(real).st_mode & 0o777, 0o640)
 
+    @unittest.skipIf(os.name == "nt", "POSIX symlinks")
+    def test_a_dangling_symlink_never_reaches_another_file(self):
+        other = os.path.join(self.tmp, "b.crv")
+        with open(other, "wb") as handle:
+            handle.write(b"= Other\n")
+        os.symlink(os.path.join("missing", "..", "b.crv"), self.target)
+        self.convert()
+        with open(other, "rb") as handle:
+            self.assertEqual(handle.read(), b"= Other\n")
+        self.assertIn("could not write a.crv", self.sublime.error_message.call_args[0][0])
+
+    @unittest.skipIf(os.name != "nt" and os.geteuid() == 0, "root writes read-only files")
+    def test_a_read_only_file_is_kept(self):
+        self.write(b"= Old\n")
+        os.chmod(self.target, 0o444)
+        self.convert()
+        self.assertEqual(self.read(), b"= Old\n")
+        self.assertEqual(os.listdir(self.tmp), ["a.crv"])
+        self.assertIn("could not write a.crv", self.sublime.error_message.call_args[0][0])
+        os.chmod(self.target, 0o644)
+
     def test_messages_of_a_successful_import_are_shown(self):
         window = self.convert(err=b"a.html:1:14: warning import-element-dropped Raw content dropped\n")
         panel = window.create_output_panel.return_value
