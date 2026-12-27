@@ -7,9 +7,11 @@ import json
 import os
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -25,7 +27,22 @@ def read_json(name):
 
 
 def build_variants():
-    return {v["name"]: v.get("shell_cmd") for v in read_json("Carve.sublime-build")["variants"]}
+    return {v["name"]: v for v in read_json("Carve.sublime-build")["variants"]}
+
+
+def build_call(name, path, binary):
+    """What a variant passes to Sublime's exec for the file at `path`."""
+    build = read_json("Carve.sublime-build")
+    options = dict(build, **build_variants()[name])
+    for key in ("selector", "file_patterns", "cancel", "variants", "name"):
+        options.pop(key, None)
+    command = {"carve_build": carve.CarveBuildCommand}[options.pop("target")]
+    window = mock.Mock()
+    window.active_view.return_value.file_name.return_value = path
+    window.active_view.return_value.settings.return_value = {"carve_binary": binary}
+    instance = command(window)
+    instance.run(**options)
+    return instance.calls[0]
 
 
 class FakeView:
@@ -50,13 +67,44 @@ class FakeView:
 
 
 class Commands(unittest.TestCase):
-    def test_the_render_builds_use_the_0_2_commands(self):
-        variants = build_variants()
-        self.assertEqual(variants["Render HTML to stdout"], 'carve render "$file"')
-        self.assertEqual(
-            variants["Render HTML to file"], 'carve render "$file" > "${file_base_name}.html"'
-        )
-        self.assertEqual(variants["Render ANSI preview"], 'carve render --to ansi "$file"')
+    @unittest.skipIf(os.name == "nt", "POSIX quoting")
+    def test_every_build_uses_the_configured_binary(self):
+        binary = ["node", "/opt/c li.js"]
+        for name, args in (("Format (check only)", ["fmt", "--check"]), ("Format (write file)", ["fmt", "-w"]),
+                           ("Render HTML to stdout", ["render"]), ("Render ANSI preview", ["render", "--to", "ansi"])):
+            call = build_call(name, "/w/my doc.crv", binary)
+            self.assertEqual(shlex.split(call["shell_cmd"]), binary + args + ["/w/my doc.crv"])
+            self.assertEqual(call["working_dir"], "/w")
+            self.assertEqual(call["file_regex"], carve.LINT_FILE_REGEX)
+        self.assertIn("node '/opt/c li.js' render", build_call("Render HTML to file", "/w/a.crv", binary)["shell_cmd"])
+        for variant in build_variants().values():
+            self.assertNotIn("shell_cmd", variant)
+
+    def test_windows_replaces_the_output_after_success(self):
+        run = '"carve" "render" "C:\\100% w\\a.crv" > "C:\\100% w\\t.tmp" && '
+        fail = ' || (del "C:\\100% w\\t.tmp" & exit 1)'
+        for link, finish in ((False, 'move /y "C:\\100% w\\t.tmp" "C:\\100% w\\a.html" > nul'),
+                             (True, 'copy /b /y "C:\\100% w\\t.tmp" "C:\\100% w\\a.html" > nul && del "C:\\100% w\\t.tmp"')):
+            with mock.patch.object(carve, "temp_sibling", return_value="C:\\100% w\\t.tmp"), \
+                    mock.patch.object(carve.os.path, "lexists", return_value=link), \
+                    mock.patch.object(carve.os.path, "islink", return_value=link):
+                cmd = carve.replace_output_command(["carve", "render", "C:\\100% w\\a.crv"], "C:\\100% w\\a.html", windows=True)
+            self.assertEqual(cmd, run + finish + fail)
+
+    def test_a_project_overrides_the_binary(self):
+        view = text_view("")
+        view.settings.return_value = {"carve_binary": "carve"}
+        view.window.return_value.project_data.return_value = {"settings": {"carve_binary": ["node", "p.js"]}}
+        self.assertEqual(carve.carve_binary(view), ["node", "p.js"])
+        window = view.window.return_value
+        self.assertEqual(carve.carve_binary(None, window), ["node", "p.js"])
+        view.window.return_value = None
+        self.assertEqual(carve.carve_binary(view), "carve")
+
+    def test_a_build_can_be_cancelled(self):
+        command = carve.CarveBuildCommand(None)
+        command.run(kill=True)
+        self.assertEqual(command.calls, [{"kill": True}])
 
     def test_import_formats(self):
         for path, fmt in (("a.md", "gfm"), ("a.markdown", "gfm"), ("a.html", "html"),
@@ -123,6 +171,89 @@ class EmptyBinary(unittest.TestCase):
         popen.assert_not_called()
         self.assertEqual(lint.calls, [])
         self.assertEqual(sublime.error_message.call_count, 2)
+
+
+@unittest.skipIf(os.name == "nt", "uses POSIX shell commands")
+class RenderToFile(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = os.path.join(os.path.realpath(tmp.name), "it's a dir")
+        os.mkdir(self.tmp)
+        self.source = os.path.join(self.tmp, "a.b.crv")
+        self.html = os.path.join(self.tmp, "a.b.html")
+
+    def write(self, text):
+        with open(self.html, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def read(self):
+        with open(self.html, encoding="utf-8") as handle:
+            return handle.read()
+
+    def build(self, binary):
+        call = build_call("Render HTML to file", self.source, binary)
+        argv, shell = carve.shell_argv(call["shell_cmd"])
+        return subprocess.run(argv, shell=shell, cwd=call["working_dir"], stderr=subprocess.DEVNULL).returncode
+
+    def test_a_failed_render_keeps_the_old_output(self):
+        self.write("old")
+        self.assertEqual(self.build("/no/such/carve"), 127)
+        self.assertEqual(self.build(["sh", "-c", "echo partial; exit 2"]), 2)
+        self.assertEqual(self.read(), "old")
+        self.assertEqual(os.listdir(self.tmp), ["a.b.html"])
+
+    def test_success_replaces_the_output_and_keeps_its_mode(self):
+        self.assertEqual(self.build(["sh", "-c", "echo new"]), 0)
+        self.assertEqual(self.read(), "new\n")
+        self.write("a longer old text")
+        os.chmod(self.html, 0o600)
+        self.assertEqual(self.build(["sh", "-c", "echo new"]), 0)
+        self.assertEqual(self.read(), "new\n")
+        self.assertEqual(os.stat(self.html).st_mode & 0o777, 0o600)
+        self.assertEqual(os.listdir(self.tmp), ["a.b.html"])
+
+    def test_a_plain_file_is_replaced_not_rewritten(self):
+        self.write("old")
+        before = os.stat(self.html).st_ino
+        with open(self.html, encoding="utf-8") as handle:
+            self.assertEqual(self.build(["sh", "-c", "echo new"]), 0)
+            self.assertEqual(handle.read(), "old")
+            self.assertNotEqual(os.stat(self.html).st_ino, before)
+
+    def test_a_folder_at_the_output_is_refused(self):
+        os.mkdir(self.html)
+        with mock.patch.object(carve.sublime, "error_message", mock.Mock(), create=True) as error, \
+                self.assertRaises(IndexError):
+            build_call("Render HTML to file", self.source, "carve")
+        self.assertIn("a.b.html, a folder has that name", error.call_args[0][0])
+
+    def test_a_symlink_is_written_through_and_a_read_only_file_is_kept(self):
+        real = os.path.join(self.tmp, "real.html")
+        os.symlink("real.html", self.html)
+        self.assertEqual(self.build(["sh", "-c", "echo new"]), 0)
+        self.assertTrue(os.path.islink(self.html))
+        with open(real, encoding="utf-8") as handle:
+            self.assertEqual(handle.read(), "new\n")
+        if os.geteuid() == 0:
+            return
+        os.chmod(real, 0o444)
+        self.assertNotEqual(self.build(["sh", "-c", "echo newer"]), 0)
+        self.assertEqual(self.read(), "new\n")
+
+    def test_a_cancelled_render_leaves_no_temporary_file(self):
+        self.write("old")
+        call = build_call("Render HTML to file", self.source, ["sh", "-c", "echo x; sleep 30"])
+        argv, shell = carve.shell_argv(call["shell_cmd"])
+        proc = subprocess.Popen(argv, shell=shell, start_new_session=True)
+        for _ in range(100):
+            if len(os.listdir(self.tmp)) == 2:
+                break
+            time.sleep(0.05)
+        os.killpg(proc.pid, signal.SIGTERM)
+        proc.wait(timeout=10)
+        self.assertEqual(os.listdir(self.tmp), ["a.b.html"])
+        self.assertEqual(self.read(), "old")
 
 
 class ImportWrites(unittest.TestCase):
@@ -260,9 +391,10 @@ class WithCli(unittest.TestCase):
 
     def build(self, name):
         path = self.write("doc.crv", "= Hi\n")
-        cmd = build_variants()[name].replace("${file_base_name}", "doc").replace("$file", path)
-        cmd = re.sub(r"^carve\b", lambda _: CLI, cmd)
-        return subprocess.run(cmd, shell=True, cwd=self.tmp, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8")
+        call = build_call(name, path, shlex.split(CLI))
+        argv, shell = carve.shell_argv(call["shell_cmd"])
+        out = subprocess.run(argv, shell=shell, cwd=call["working_dir"], stdout=subprocess.PIPE, check=True)
+        return out.stdout.decode("utf-8")
 
     def test_render_builds(self):
         self.assertIn("<h1>Hi</h1>", self.build("Render HTML to stdout"))
