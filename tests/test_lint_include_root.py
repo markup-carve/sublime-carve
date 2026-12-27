@@ -100,9 +100,10 @@ class LintCommand(unittest.TestCase):
         cmd, cwd = carve.lint_command(["carve"], "/w/docs/main.crv", None, True)
         self.assertEqual(shlex.split(cmd), ["carve", "lint", "--no-includes", "/w/docs/main.crv"])
         self.assertEqual(cwd, "/w/docs")
+        self.assertEqual(carve.lint_command(["carve"], "/w/docs/main.crv", None, None)[0], cmd)
 
     def test_an_unsupported_flag_is_left_out(self):
-        for root, supported in (("/w", False), ("/w", None), (None, False), (None, None)):
+        for root, supported in (("/w", False), ("/w", None), (None, False)):
             cmd, cwd = carve.lint_command(["carve"], "/w/docs/main.crv", root, supported)
             self.assertEqual(shlex.split(cmd), ["carve", "lint", "/w/docs/main.crv"])
             self.assertEqual(cwd, "/w/docs")
@@ -193,7 +194,7 @@ class ProjectLintCommand(unittest.TestCase):
 
     def test_another_root_is_the_working_directory(self):
         cmd, cwd = carve.project_lint_command(["carve"], "/r/a b", "/r", True, windows=False)
-        self.assertEqual(cmd, "find '/r/a b' -name '*.crv' -exec carve lint --include-root /r {} +; exit $?")
+        self.assertEqual(cmd, "find -H '/r/a b' -name '*.crv' -exec carve lint --include-root /r {} +; exit $?")
         self.assertEqual(cwd, "/r")
         cmd, cwd = carve.project_lint_command(["carve"], "C:\\r\\w", "C:\\r", True, windows=True)
         self.assertIn('(for /r "C:\\r\\w" %f in (*.crv)', cmd)
@@ -202,9 +203,10 @@ class ProjectLintCommand(unittest.TestCase):
     def test_disabled_turns_includes_off(self):
         cmd, _ = carve.project_lint_command(["carve"], "/w", None, True, windows=False)
         self.assertEqual(cmd, "find . -name '*.crv' -exec carve lint --no-includes {} +; exit $?")
+        self.assertEqual(carve.project_lint_command(["carve"], "/w", None, None, windows=False)[0], cmd)
 
     def test_posix_without_support_has_no_flag(self):
-        for root, supported in (("/r", False), ("/r", None), (None, False), (None, None)):
+        for root, supported in (("/r", False), ("/r", None), (None, False)):
             cmd, _ = carve.project_lint_command(["carve"], "/w", root, supported, windows=False)
             self.assertEqual(cmd, "find . -name '*.crv' -exec carve lint {} +; exit $?")
 
@@ -288,6 +290,22 @@ class ProbeCache(unittest.TestCase):
         self.assertIs(carve.supports_include_root(["sh", self.cli], self.tmp), False)
         self.write_cli("exit 0\n", mtime=2)
         self.assertIs(carve.supports_include_root(["sh", self.cli], self.tmp), True)
+
+
+    def test_a_relative_executable_is_found_from_the_root(self):
+        self.write_cli("#!/bin/sh\necho \"Unknown option '$2'\" >&2; exit 2\n")
+        os.chmod(self.cli, 0o755)
+        self.assertIs(carve.supports_include_root(["./cli.sh"], self.tmp), False)
+        self.write_cli("#!/bin/sh\nexit 0\n", mtime=2)
+        self.assertIs(carve.supports_include_root(["./cli.sh"], self.tmp), True)
+
+    def test_a_symlinked_project_folder_is_searched(self):
+        os.mkdir(os.path.join(self.tmp, "real"))
+        open(os.path.join(self.tmp, "real", "a.crv"), "w").close()
+        link = os.path.join(self.tmp, "link")
+        os.symlink("real", link)
+        shell_cmd, cwd = carve.project_lint_command(["echo"], link, self.tmp, True)
+        self.assertIn("link/a.crv", run_shell(shell_cmd, cwd)[0])
 
 
 class ProjectRun(Cancel):

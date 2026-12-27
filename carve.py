@@ -449,8 +449,9 @@ def _supports_lint_flag(command, flag, cwd, env):
     render in its help before lint took it, so the help text cannot tell.
     """
     env = env if env is not None else os.environ.copy()
-    parts = [shutil.which(command[0], path=env.get("PATH"))]
-    parts += [os.path.join(cwd, part) for part in command[1:]]
+    parts = [os.path.join(cwd, part) for part in command]
+    if not os.path.dirname(command[0]):
+        parts[0] = shutil.which(command[0], path=env.get("PATH"))
     key = (tuple(command), flag[0], cwd, tuple(_mtime(part) for part in parts), env.get("PATH"))
     if key not in _flag_support:
         argv, shell = shell_argv(shell_join(command + ["lint"] + flag))
@@ -517,14 +518,14 @@ def lint_command(command, file_path, root, supported, rules=()):
     """The lint shell command and its working directory.
 
     `supported` tells whether the CLI takes `--include-root`, or `--no-includes`
-    when `root` is None. An included file is reported relative to the include
+    when `root` is None; None means unknown, and then includes stay off. An included file is reported relative to the include
     root, so the root is the working directory the result regex resolves paths
     against.
     """
     argv = command + ["lint"] + list(rules)
     if root is not None and supported:
         return shell_join(argv + ["--include-root", root, file_path]), root
-    if supported:
+    if root is None and supported is not False:
         argv.append("--no-includes")
     return shell_join(argv + [file_path]), os.path.dirname(file_path)
 
@@ -552,8 +553,9 @@ def project_lint_command(command, folder, root, supported, windows=os.name == "n
     if root is not None and supported:
         argv += ["--include-root", root]
         if os.path.normpath(root) != os.path.normpath(folder):
-            start, cwd = shell_join([folder], windows=windows), root
-    elif supported:
+            # -H follows a project folder that is itself a symlink.
+            start, cwd = ("" if windows else "-H ") + shell_join([folder], windows=windows), root
+    elif root is None and supported is not False:
         argv.append("--no-includes")
     if windows:
         # cmd.exe has no $(...) and its find searches text, so loop per file.
