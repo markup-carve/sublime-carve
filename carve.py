@@ -672,6 +672,9 @@ class CarveBuildCommand(ExecCommand):
         command = command + list(args) + [file_path]
         if to_file:
             output = os.path.splitext(file_path)[0] + to_file
+            if os.path.isdir(output):
+                sublime.error_message("Carve: cannot write %s, a folder has that name" % output)
+                return
             shell_cmd = replace_output_command(command, output)
         else:
             shell_cmd = shell_join(command)

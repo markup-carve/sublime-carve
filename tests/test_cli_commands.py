@@ -221,11 +221,12 @@ class RenderToFile(unittest.TestCase):
             self.assertEqual(handle.read(), "old")
             self.assertNotEqual(os.stat(self.html).st_ino, before)
 
-    def test_a_directory_at_the_output_fails(self):
+    def test_a_folder_at_the_output_is_refused(self):
         os.mkdir(self.html)
-        self.assertNotEqual(self.build(["sh", "-c", "echo new"]), 0)
-        self.assertEqual(os.listdir(self.html), [])
-        self.assertEqual(os.listdir(self.tmp), ["a.b.html"])
+        with mock.patch.object(carve.sublime, "error_message", mock.Mock(), create=True) as error, \
+                self.assertRaises(IndexError):
+            build_call("Render HTML to file", self.source, "carve")
+        self.assertIn("a.b.html, a folder has that name", error.call_args[0][0])
 
     def test_a_symlink_is_written_through_and_a_read_only_file_is_kept(self):
         real = os.path.join(self.tmp, "real.html")
