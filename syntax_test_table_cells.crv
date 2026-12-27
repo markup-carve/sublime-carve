@@ -1,0 +1,68 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+A cell is inline content of its own (C2-B-169, C2-B-223).
+
+| *one | two* |
+#      ^ punctuation.separator.table.carve
+# ^^^^ -markup.bold.carve
+#        ^^^^ -markup.bold.carve
+| a \| b | c \\| d |
+#   ^^ constant.character.escape.carve -punctuation.separator.table.carve
+#        ^ punctuation.separator.table.carve
+#              ^ punctuation.separator.table.carve
+| *a \| b* | /x `p|q` y/ | `a | b` |
+# ^^^^^^^^ markup.bold.carve
+#            ^^^^^^^^^^^ markup.italic.carve
+#                           ^^^^^ markup.raw.inline.content.carve
+| [a | b](u) | [t](u|v) | :kbd[a | b] | {+a | b+} |
+# ^^ -meta.link
+#    ^ punctuation.separator.table.carve
+#            ^ punctuation.separator.table.carve
+#                   ^ punctuation.separator.table.carve
+#                       ^ punctuation.separator.table.carve
+#                                ^ punctuation.separator.table.carve
+#                                     ^ punctuation.separator.table.carve
+#                                           ^ punctuation.separator.table.carve
+#                                                 ^ punctuation.separator.table.carve
+| /a | b/ | {*a | b*} | ^[a | b] | </#a|b> |
+#    ^ punctuation.separator.table.carve
+#         ^ punctuation.separator.table.carve
+#               ^ punctuation.separator.table.carve
+#                     ^ punctuation.separator.table.carve
+#                           ^ punctuation.separator.table.carve
+#                                ^ punctuation.separator.table.carve
+#                                      ^ punctuation.separator.table.carve
+#                                          ^ punctuation.separator.table.carve
+| *b* | [x](u) | {+a+} | :kbd[a] | /i/ |
+# ^^^ markup.bold.carve
+#       ^^^^^^ meta.link.inline.carve
+#                ^^^^^ markup.inserted.critic.carve
+#                        ^^^^^^^ meta.extension.inline.carve
+#                                  ^^^ markup.italic.carve
+| </#Intro> | [^a] |
+# ^^^^^^^^^ meta.link.crossref.carve
+#             ^^^^ constant.other.reference.footnote.carve
+| ^[see [x](u) | [see [*bold*] now] | *x* |
+#       ^^^^^^ meta.link.inline.carve
+#                      ^^^^^^ markup.bold.carve
+#                                     ^^^ markup.bold.carve
+| next | *x* |
+#        ^^^ markup.bold.carve
+| [x](a\|b) | ![x](a\|b) | [a \] | b](u) |
+# ^^^^^^^^^ meta.link.inline.carve
+#             ^^^^^^^^^^ meta.image.inline.carve
+#                                ^ punctuation.separator.table.carve
+| *a ``p `| q`` b* | ``a ` b`` *c* |
+# ^^^^^^^^^^^^^^^^ markup.bold.carve
+#                    ^^^^^^^^^ markup.raw.inline.carve
+#                              ^^^ markup.bold.carve
+| *a \``p|q` b* | end |
+# ^^^^^^^^^^^^^ markup.bold.carve
+| *a \\``p | q` b* | end |
+# ^^ -markup.bold.carve
+| :kbd[[[[[[[[[a | b] | c |
+#                ^ punctuation.separator.table.carve
+| *`p|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx` b* | end |
+# ^^^^ markup.bold.carve
+| *a \``x` ``p` | q`` b* | end |
+# ^^^^^^^^^^^^^^^^^^^^^^ markup.bold.carve
