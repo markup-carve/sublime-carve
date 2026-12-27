@@ -363,6 +363,26 @@ class WithCli(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.tmp = tmp.name
 
+    def render(self, text, *args):
+        path = self.write("c.crv", text)
+        out = subprocess.run(shlex.split(CLI) + ["render"] + list(args) + [path], stdout=subprocess.PIPE, check=True)
+        return out.stdout.decode("utf-8")
+
+    def completions(self):
+        for item in read_json("Carve.sublime-completions")["completions"]:
+            text = re.sub(r"\$\{\d:([^}]*)\}", r"\1", item["contents"])
+            yield item["trigger"].split("\t") + [re.sub(r"\$\d", "Body", text)]
+
+    def test_the_completions_named_admonition_are_admonitions(self):
+        for trigger, kind, text in self.completions():
+            if kind in (" admonition", " div"):
+                element = "<aside" if kind == " admonition" else "<div"
+                self.assertIn(element, self.render(text), trigger)
+
+    def test_the_tabs_completion_renders_tabs(self):
+        text = {trigger: text for trigger, _, text in self.completions()}["tabs"]
+        self.assertIn('type="radio"', self.render(text, "--extensions", '["carve.tabs"]'))
+
     def write(self, name, text):
         path = os.path.join(self.tmp, name)
         with open(path, "w", encoding="utf-8") as handle:
