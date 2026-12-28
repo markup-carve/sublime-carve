@@ -460,6 +460,21 @@ class ImportWrites(unittest.TestCase):
 
     def test_a_failed_write_keeps_the_old_file_and_is_reported(self):
         self.write(b"= Old\n")
+        self.assert_a_full_disk_keeps_the_old_file()
+
+    @unittest.skipIf(os.name == "nt", "POSIX symlinks")
+    def test_a_failed_write_keeps_the_target_of_a_symlink(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        real = os.path.join(folder.name, "real.crv")
+        os.symlink(real, os.path.join(folder.name, "link.crv"))
+        os.symlink(os.path.join(folder.name, "link.crv"), self.target)
+        self.write(b"= Old\n")
+        self.assert_a_full_disk_keeps_the_old_file()
+        self.assertTrue(os.path.islink(self.target))
+        self.assertEqual(sorted(os.listdir(folder.name)), ["link.crv", "real.crv"])
+
+    def assert_a_full_disk_keeps_the_old_file(self):
         real = open
 
         def full_disk(path, mode="r", *args, **kwargs):

@@ -148,10 +148,13 @@ def temp_sibling(path):
 def write_atomically(path, data):
     """Replace `path` with `data` in one step, so a failed write keeps the old file."""
     if os.path.islink(path):
-        # Replacing would swap the link itself for a file.
-        with open(path, "wb") as handle:
-            handle.write(data)
-        return
+        real = os.path.realpath(path)
+        # Replacing would swap the link itself for a file. Python 3.3 does not resolve it on Windows.
+        if os.path.islink(real) or not os.path.isfile(path):
+            with open(path, "wb") as handle:
+                handle.write(data)
+            return
+        path = real
     if os.path.exists(path):
         # A replacement needs no write access to the old file, so ask for it here.
         os.close(os.open(path, os.O_WRONLY))
