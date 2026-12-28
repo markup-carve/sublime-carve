@@ -69,6 +69,9 @@ A cell is inline content of its own (C2-B-169, C2-B-223).
 # ^^^^^^^^^^^^ meta.link.inline.carve
 #                ^^^^^^^^^^^^^^^ meta.link.inline.carve
 #                                  ^^^^^^^ meta.extension.inline.carve
+| [x](foo "Use (") | [foo [bar]](u "`a|b`") | [x](u 'a)') |
+# ^^^^^^^^^^^^^^^^ meta.link.inline.carve
+#                    ^^^^^^^^^^^^^^^^^^^^^^ meta.link.inline.carve
 | [x](a\|b) | ![x](a\|b) | [a \] | b](u) |
 # ^^^^^^^^^ meta.link.inline.carve
 #             ^^^^^^^^^^ meta.image.inline.carve

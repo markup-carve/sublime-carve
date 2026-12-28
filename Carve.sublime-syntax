@@ -97,7 +97,7 @@ variables:
   # Characters of a table cell: an escaped or coded pipe does not end it.
   cell_opaque: '\\[^`\n]|\\`(?:(?<escaped_ticks>`+)(?!`)[^\n]*?(?<!`)\k<escaped_ticks>(?!`))?|(?<!`)(?<ticks>`+)(?!`)[^\n]*?(?<!`)\k<ticks>(?!`)'
   # What follows a bracket in its cell, nested pairs included.
-  cell_label: '(?>(?>(?<cell_text>{{cell_opaque}}|[^\[\]|\n])|\[\g<cell_text>*+\]){0,1000})'
+  cell_label: '(?>(?>(?<cell_text>(?<cell_code>{{cell_opaque}})|[^\[\]|\n])|\[\g<cell_text>*+\]){0,1000})'
   opaque: '(?:!?{{link_label}}\({{link_dest}}(?: (?:"(?>\\"|[^"\n])*"|''(?>\\''|[^''\n])*''))?\)|{{url_autolink}}|{{email_autolink}})'
 
 contexts:
@@ -10187,7 +10187,7 @@ contexts:
     # The same for an opener around nested pairs of brackets, and for a label
     # whose destination, reference or attributes run past the cell.
     - match: '(?:[!^]|:{{ext_name}})?\[(?={{cell_label}}(?:\[\g<cell_text>*+)?\|)'
-    - match: '!?\[(?!\^)(?={{cell_label}}\][(\[{](?>\\[^\n]|\([^()|\n]*+\)|[^)\]}|\n\\])*+\|)'
+    - match: '!?\[(?!\^)(?={{cell_label}}\][(\[{](?>\g<cell_code>| "(?>\g<cell_code>|[^"|\n\\])*+"| ''(?>\g<cell_code>|[^''|\n\\])*+''|\([^()|\n]*+\)|[^)\]}|\n\\])*+\|)'
     - match: '\{++(?=(?>(?>{{cell_opaque}}|[^}|\n]){0,1000})\|)'
     - match: '</#(?=[^>|\s]*+\|)'
 

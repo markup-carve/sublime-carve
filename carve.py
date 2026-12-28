@@ -47,6 +47,8 @@ ATTR_ID_RE = re.compile(
     r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
 QUOTE_RE = re.compile(r"(?<!\[)>")
+# Blocks that end a paragraph or heading without a blank line.
+INTERRUPTER_RE = re.compile(r"`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}\s*$")
 COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
@@ -217,8 +219,10 @@ def explicit_ids(view, lines):
         if whole_line:
             prefix = whole_line.group(1)
             marker, depth = ITEM_MARKER_RE.search(prefix), quote_depth(prefix)
-            # Where the block below starts, seen from this line's quotes.
+            # Where the block below starts, counted like the marker from the innermost shared quote.
             start = quotes[depth] if len(quotes) > depth else indent
+            if 0 < depth <= len(quotes):
+                start += quote_columns(prefix)[-1] - quotes[depth - 1]
             if len(quotes) < depth or marker and start <= marker.start():
                 # The block below stands outside this quote or item.
                 below = False
@@ -278,11 +282,23 @@ def is_heading(view, row, match):
 def heading_text(view, lines, row, match):
     """A heading's text with its continuation lines, which the syntax scopes."""
     parts = [match.group(3).rstrip()]
+    prefix = match.group(1)
+    # The syntax does not scope the continuation of a quoted heading.
+    quotes = quote_columns(prefix) if prefix.strip(" \t>") == "" else []
     for below in range(row + 1, len(lines)):
         line = lines[below]
         if not line.strip():
             break
         if COMMENT_LINE_RE.match(line):
+            continue
+        if quotes:
+            text = line.lstrip(" \t>")
+            column = len(line) - len(text)
+            own = quote_columns(line[:column])
+            if (not text or len(own) != len(quotes) or column - own[-1] <= len(prefix) - quotes[-1]
+                    or INTERRUPTER_RE.match(text)):
+                break
+            parts.append(text.strip())
             continue
         column = len(line) - len(line.lstrip())
         if not view.match_selector(

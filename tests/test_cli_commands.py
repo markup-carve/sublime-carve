@@ -182,10 +182,16 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(heading_ids("text\n- > # A"), {})
         self.assertEqual(heading_ids("> {#o}\n- > # A", items={(1, 0)}), {"A": 1})
 
+    def test_a_quoted_heading_runs_on_over_deeper_lines(self):
+        for text, ids in (("> = A\n>   b", {"A-b": 0}), ("> # A\n>   b\n>    c\n> d", {"A-b-c": 0}), ("> = A\n> b", {"A": 0}),
+                          ("> = A\n>   ```\n>   b", {"A": 0}), ("> = A\n>\n>   b", {"A": 0}), ("> > = A\n>     b", {"A": 0}),
+                          ("> = A\n  > b", {"A": 0})):
+            self.assertEqual(heading_ids(text, headings={(0, text.index(text.lstrip("> ")))}), ids, text)
+
     def test_an_id_of_an_item_with_a_quote_is_reserved(self):
         for text in ("- {#A}\n  > text", "- {#A}\n  > # B", "> - {#A}\n>   > text", "- {#A}\n  > {.x}\n  > text"):
             self.assertEqual(heading_ids(text + "\n\n# A"), {"A-2": text.count("\n") + 2}, text)
-        for text in ("- {#A}\n> text", "> - {#A}\n> > text"):
+        for text in ("- {#A}\n> text", "> - {#A}\n> > text", "> - {#A}\n > > text"):
             self.assertEqual(heading_ids(text + "\n\n# A"), {"A": 3}, text)
 
     def test_the_attribute_block_is_read_item_by_item(self):
@@ -616,7 +622,8 @@ class WithCli(unittest.TestCase):
     def test_the_engine_gives_the_same_ids_in_nested_containers(self):
         for text, ids in (("- > # A\n\n> - > # A\n\n1. - [x] # A\n\n# A", ["A", "A-2", "A-3", "A-4"]),
                           ("> {#o}\n- > # A", ["A"]), ("- {#A}\n  > text\n\n# A", ["A-2"]),
-                          ("> - {#A}\n>   > text\n\n# A", ["A-2"]), ("- {#A}\n> text\n\n# A", ["A"])):
+                          ("> - {#A}\n>   > text\n\n# A", ["A-2"]), ("- {#A}\n> text\n\n# A", ["A"]),
+                          ("> - {#A}\n > > text\n\n# A", ["A"]), ("> = A\n>   b\n\n# A", ["A-b", "A"])):
             path = self.write("n.crv", text + "\n")
             html = subprocess.run(shlex.split(CLI) + ["render", "--no-sections", path], stdout=subprocess.PIPE, check=True)
             self.assertEqual(re.findall(r'<h1 id="([^"]*)"', html.stdout.decode("utf-8")), ids, text)
