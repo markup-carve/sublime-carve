@@ -258,6 +258,11 @@ def quote_columns(prefix):
     return [match.start() for match in QUOTE_RE.finditer(prefix)] if ">" in prefix else []
 
 
+def quoted_width(prefix):
+    """The width of a line's container markers from the innermost quote on."""
+    return len(prefix) - (quote_columns(prefix) or [0])[-1]
+
+
 def quote_depth(prefix):
     """The number of quotes in a line's container markers."""
     return len(quote_columns(prefix))
@@ -295,7 +300,8 @@ def heading_text(view, lines, row, match):
             text = line.lstrip(" \t>")
             column = len(line) - len(text)
             own = quote_columns(line[:column])
-            if (not text or len(own) != len(quotes) or column - own[-1] <= len(prefix) - quotes[-1]
+            # A quote that stands further left may be outside of the item around this one.
+            if (not text or len(own) != len(quotes) or own[0] < quotes[0] > 1 or column - own[-1] <= len(prefix) - quotes[-1]
                     or INTERRUPTER_RE.match(text)):
                 break
             parts.append(text.strip())
@@ -327,7 +333,7 @@ def heading_ids(view):
             own_id, pending_id = pending_id, None
             prefix = heading.group(1)
             # Above a quote or a new item, the attributes belong to that container.
-            same_container = quote_depth(prefix) == quotes and len(prefix) >= indent
+            same_container = quote_depth(prefix) == quotes and quoted_width(prefix) >= indent
             if own_id is not None and same_container and not FIRST_ITEM_MARKER_RE.search(prefix):
                 ids.setdefault(own_id, row)
                 continue
@@ -342,9 +348,9 @@ def heading_ids(view):
         if attrs:
             prefix = attrs.group(1)
             marker = ITEM_MARKER_RE.search(prefix)
-            if marker or pending_id is None or len(prefix) < indent or quote_depth(prefix) < quotes:
+            if marker or pending_id is None or quoted_width(prefix) < indent or quote_depth(prefix) < quotes:
                 # An item holds what is indented past its marker, a quote what is quoted.
-                pending_id, indent = None, marker.start() + 1 if marker else 0
+                pending_id, indent = None, quoted_width(prefix[:marker.start()]) + 1 if marker else 0
             pending_id = block_id(attrs.group(2)) or pending_id
             quotes = quote_depth(prefix)
         elif pending_id is not None and not COMMENT_LINE_RE.match(line):

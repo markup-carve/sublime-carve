@@ -188,6 +188,12 @@ class HeadingIds(unittest.TestCase):
                           ("> = A\n  > b", {"A": 0})):
             self.assertEqual(heading_ids(text, headings={(0, text.index(text.lstrip("> ")))}), ids, text)
 
+    def test_a_shifted_quote_keeps_its_containers_apart(self):
+        for text, headings, ids in (("> - {#A}\n  > # A\n\n# A", {(1, 4), (3, 0)}, {"A": 1, "A-2": 3}),
+                                    ("> - {#A}\n > # A\n\n# A", {(1, 3), (3, 0)}, {"A": 1, "A-2": 3}),
+                                    ("- x\n\n  > # A\n>   b\n\n# A", {(2, 4), (5, 0)}, {"A": 2, "A-2": 5})):
+            self.assertEqual(heading_ids(text, headings=headings), ids, text)
+
     def test_an_id_of_an_item_with_a_quote_is_reserved(self):
         for text in ("- {#A}\n  > text", "- {#A}\n  > # B", "> - {#A}\n>   > text", "- {#A}\n  > {.x}\n  > text"):
             self.assertEqual(heading_ids(text + "\n\n# A"), {"A-2": text.count("\n") + 2}, text)
