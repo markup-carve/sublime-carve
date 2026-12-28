@@ -37,6 +37,7 @@ TASK_BOX = r"\[[ xX_>?-]\]\s"
 CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"(?:\s*" + TASK_BOX + r")?)*"
 HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
 ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s*(?:" + TASK_BOX + r"\s*)?$")
+FIRST_ITEM_MARKER_RE = re.compile(ITEM_MARKER)
 ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$")
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
@@ -45,6 +46,9 @@ OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{3,})")
 ATTR_ID_RE = re.compile(
     r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
+QUOTE_RE = re.compile(r"(?<!\[)>")
+# Blocks that end a paragraph or heading without a blank line.
+INTERRUPTER_RE = re.compile(r"`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}\s*$")
 COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
@@ -148,10 +152,13 @@ def temp_sibling(path):
 def write_atomically(path, data):
     """Replace `path` with `data` in one step, so a failed write keeps the old file."""
     if os.path.islink(path):
-        # Replacing would swap the link itself for a file.
-        with open(path, "wb") as handle:
-            handle.write(data)
-        return
+        real = os.path.realpath(path)
+        # Replacing would swap the link itself for a file. Python 3.3 does not resolve it on Windows.
+        if os.path.islink(real) or not os.path.isfile(path):
+            with open(path, "wb") as handle:
+                handle.write(data)
+            return
+        path = real
     if os.path.exists(path):
         # A replacement needs no write access to the old file, so ask for it here.
         os.close(os.open(path, os.O_WRONLY))
@@ -204,7 +211,7 @@ def explicit_ids(view, lines):
     # Whether a block stands below, past comments and more attributes, and
     # whether those attributes set an id, which then wins.
     block_below = id_below = False
-    indent = quotes = 0
+    indent, quotes = 0, []
     for row in range(len(lines) - 1, -1, -1):
         line = lines[row]
         below = block_below
@@ -212,15 +219,19 @@ def explicit_ids(view, lines):
         if whole_line:
             prefix = whole_line.group(1)
             marker, depth = ITEM_MARKER_RE.search(prefix), quote_depth(prefix)
-            if quotes < depth or marker and (quotes > depth or indent <= marker.start()):
+            # Where the block below starts, counted like the marker from the innermost shared quote.
+            start = quotes[depth] if len(quotes) > depth else indent
+            if 0 < depth <= len(quotes):
+                start += quote_columns(prefix)[-1] - quotes[depth - 1]
+            if len(quotes) < depth or marker and start <= marker.start():
                 # The block below stands outside this quote or item.
                 below = False
             indent = marker.start() if marker else min(indent, len(prefix))
-            quotes = min(quotes, depth)
+            quotes = quote_columns(prefix)[:len(quotes)]
         elif not COMMENT_LINE_RE.match(line):
             block_below, id_below = bool(line.strip(" \t>")), False
             indent = len(line) - len(line.lstrip(" \t>"))
-            quotes = line[:indent].count(">")
+            quotes = quote_columns(line[:indent]) if indent else []
         if "{" not in line or ("#" not in line and "id=" not in line):
             continue
         if whole_line and (id_below or not below):
@@ -242,9 +253,19 @@ def explicit_ids(view, lines):
     return ids
 
 
+def quote_columns(prefix):
+    """Where the quotes in a line's container markers stand; `[>]` is a task state."""
+    return [match.start() for match in QUOTE_RE.finditer(prefix)] if ">" in prefix else []
+
+
+def quoted_width(prefix):
+    """The width of a line's container markers from the innermost quote on."""
+    return len(prefix) - (quote_columns(prefix) or [0])[-1]
+
+
 def quote_depth(prefix):
-    """The number of quotes in a line's container markers; `[>]` is a task state."""
-    return prefix.replace("[>]", "").count(">")
+    """The number of quotes in a line's container markers."""
+    return len(quote_columns(prefix))
 
 
 def is_heading(view, row, match):
@@ -252,9 +273,9 @@ def is_heading(view, row, match):
     # A fence with a Carve example embeds this syntax.
     if view.match_selector(view.text_point(row, match.start(2)), LITERAL_SCOPES):
         return False
-    marker = ITEM_MARKER_RE.search(match.group(1))
+    marker = FIRST_ITEM_MARKER_RE.search(match.group(1))
     if marker:
-        # Behind a list marker the syntax scopes only the list marker.
+        # Behind a list marker the syntax scopes only the first list marker.
         return view.match_selector(
             view.text_point(row, marker.start()), "punctuation.definition.list.begin.carve"
         )
@@ -266,11 +287,24 @@ def is_heading(view, row, match):
 def heading_text(view, lines, row, match):
     """A heading's text with its continuation lines, which the syntax scopes."""
     parts = [match.group(3).rstrip()]
+    prefix = match.group(1)
+    # The syntax does not scope the continuation of a quoted heading.
+    quotes = quote_columns(prefix) if prefix.strip(" \t>") == "" else []
     for below in range(row + 1, len(lines)):
         line = lines[below]
         if not line.strip():
             break
         if COMMENT_LINE_RE.match(line):
+            continue
+        if quotes:
+            text = line.lstrip(" \t>")
+            column = len(line) - len(text)
+            own = quote_columns(line[:column])
+            # A quote that stands further left may be outside of the item around this one.
+            if (not text or len(own) != len(quotes) or own[0] < quotes[0] > 1 or column - own[-1] <= len(prefix) - quotes[-1]
+                    or INTERRUPTER_RE.match(text)):
+                break
+            parts.append(text.strip())
             continue
         column = len(line) - len(line.lstrip())
         if not view.match_selector(
@@ -298,9 +332,9 @@ def heading_ids(view):
         if heading and is_heading(view, row, heading):
             own_id, pending_id = pending_id, None
             prefix = heading.group(1)
-            # Above a quote or list, the attributes belong to that container.
-            same_container = quote_depth(prefix) == quotes and len(prefix) >= indent
-            if own_id is not None and same_container and not ITEM_MARKER_RE.search(prefix):
+            # Above a quote or a new item, the attributes belong to that container.
+            same_container = quote_depth(prefix) == quotes and quoted_width(prefix) >= indent
+            if own_id is not None and same_container and not FIRST_ITEM_MARKER_RE.search(prefix):
                 ids.setdefault(own_id, row)
                 continue
             slug = unique = slugify(heading_text(view, lines, row, heading))
@@ -314,9 +348,9 @@ def heading_ids(view):
         if attrs:
             prefix = attrs.group(1)
             marker = ITEM_MARKER_RE.search(prefix)
-            if marker or pending_id is None or len(prefix) < indent or quote_depth(prefix) < quotes:
+            if marker or pending_id is None or quoted_width(prefix) < indent or quote_depth(prefix) < quotes:
                 # An item holds what is indented past its marker, a quote what is quoted.
-                pending_id, indent = None, marker.start() + 1 if marker else 0
+                pending_id, indent = None, quoted_width(prefix[:marker.start()]) + 1 if marker else 0
             pending_id = block_id(attrs.group(2)) or pending_id
             quotes = quote_depth(prefix)
         elif pending_id is not None and not COMMENT_LINE_RE.match(line):

@@ -48,6 +48,30 @@ A cell is inline content of its own (C2-B-169, C2-B-223).
 #                                     ^^^ markup.bold.carve
 | next | *x* |
 #        ^^^ markup.bold.carve
+| [a [b] | c](u) | [a [b]](u|v) | [a [b] c][d | e] | \[[ | ](u) |
+#        ^ punctuation.separator.table.carve
+#                ^ punctuation.separator.table.carve
+#                           ^ punctuation.separator.table.carve
+#                               ^ punctuation.separator.table.carve
+#                                             ^ punctuation.separator.table.carve
+#                                                  ^ punctuation.separator.table.carve
+#                                                        ^ punctuation.separator.table.carve
+#                                                               ^ punctuation.separator.table.carve
+| ![a [b](u) [c | d](v) | [x](a(b)|c) | [[x](u) | y](v) |
+#               ^ punctuation.separator.table.carve
+#                       ^ punctuation.separator.table.carve
+#                                 ^ punctuation.separator.table.carve
+#                                     ^ punctuation.separator.table.carve
+#                                               ^ punctuation.separator.table.carve
+#                                                       ^ punctuation.separator.table.carve
+#     ^^^^^^ meta.link.inline.carve
+| [a [b] c](u) | [a [`b|`] c](u) | :kbd[x](a(b) |
+# ^^^^^^^^^^^^ meta.link.inline.carve
+#                ^^^^^^^^^^^^^^^ meta.link.inline.carve
+#                                  ^^^^^^^ meta.extension.inline.carve
+| [x](foo "Use (") | [foo [bar]](u "`a|b`") | [x](u 'a)') |
+# ^^^^^^^^^^^^^^^^ meta.link.inline.carve
+#                    ^^^^^^^^^^^^^^^^^^^^^^ meta.link.inline.carve
 | [x](a\|b) | ![x](a\|b) | [a \] | b](u) |
 # ^^^^^^^^^ meta.link.inline.carve
 #             ^^^^^^^^^^ meta.image.inline.carve

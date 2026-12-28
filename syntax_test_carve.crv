@@ -103,3 +103,13 @@ A.{.c}  x
 
 a.{.c} x
 # <- punctuation.definition.list.begin.carve
+
+> = Quoted heading
+# ^ markup.heading.carve punctuation.definition.heading.carve
+#   ^^^^^^^^^^^^^^ entity.name.section.carve
+
+> == Quoted heading
+# ^^ markup.heading.carve punctuation.definition.heading.carve
+
+> =text and ==
+# ^^^^^^^^^^^ -markup.heading.carve
