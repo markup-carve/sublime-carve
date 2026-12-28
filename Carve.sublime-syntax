@@ -10351,7 +10351,7 @@ contexts:
         1: punctuation.definition.quote.carve
     - match: '(?={{leaf_line}})'
       set: [quote-line, leaf-extension]
-    - match: '(#{1,6})( +)(?![ \t]*$)'
+    - match: '(#{1,6}|={1,6})( +)(?![ \t]*$)'
       captures:
         1: punctuation.definition.heading.carve
       set: quote-heading

@@ -175,6 +175,19 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(ids, {"A": 0, "A-2": 2, "A-3": 4})
         self.assertEqual(heading_ids("text\n- # A", items=()), {})
 
+    def test_headings_behind_several_markers_take_part(self):
+        text = "- > # A\n\n> - > # A\n\n1. - [x] # A\n\n# A"
+        ids = heading_ids(text, headings={(6, 0)}, items={(0, 0), (2, 2), (4, 0)})
+        self.assertEqual(ids, {"A": 0, "A-2": 2, "A-3": 4, "A-4": 6})
+        self.assertEqual(heading_ids("text\n- > # A"), {})
+        self.assertEqual(heading_ids("> {#o}\n- > # A", items={(1, 0)}), {"A": 1})
+
+    def test_an_id_of_an_item_with_a_quote_is_reserved(self):
+        for text in ("- {#A}\n  > text", "- {#A}\n  > # B", "> - {#A}\n>   > text", "- {#A}\n  > {.x}\n  > text"):
+            self.assertEqual(heading_ids(text + "\n\n# A"), {"A-2": text.count("\n") + 2}, text)
+        for text in ("- {#A}\n> text", "> - {#A}\n> > text"):
+            self.assertEqual(heading_ids(text + "\n\n# A"), {"A": 3}, text)
+
     def test_the_attribute_block_is_read_item_by_item(self):
         for block, own in (('{#a title="Issue #7"}', "a"), ("{title='#x' .c #q}", "q"), ("{#a #b}", "b"),
                            ("{#a}{.b}", "a"), ('{title="a } b" #a}', "a"), ("{title=#x}", "H"), ("  { #a }  ", "a")):
@@ -599,6 +612,14 @@ class WithCli(unittest.TestCase):
             path = self.write("h.crv", "# %s\n\n[ref]: /u\n\n[^1]: n\n" % source)
             html = subprocess.run(shlex.split(CLI) + ["render", path], stdout=subprocess.PIPE, check=True)
             self.assertIn('id="%s"' % slug, html.stdout.decode("utf-8"))
+
+    def test_the_engine_gives_the_same_ids_in_nested_containers(self):
+        for text, ids in (("- > # A\n\n> - > # A\n\n1. - [x] # A\n\n# A", ["A", "A-2", "A-3", "A-4"]),
+                          ("> {#o}\n- > # A", ["A"]), ("- {#A}\n  > text\n\n# A", ["A-2"]),
+                          ("> - {#A}\n>   > text\n\n# A", ["A-2"]), ("- {#A}\n> text\n\n# A", ["A"])):
+            path = self.write("n.crv", text + "\n")
+            html = subprocess.run(shlex.split(CLI) + ["render", "--no-sections", path], stdout=subprocess.PIPE, check=True)
+            self.assertEqual(re.findall(r'<h1 id="([^"]*)"', html.stdout.decode("utf-8")), ids, text)
 
     def test_import_writes_the_converted_file(self):
         sublime = mock.Mock()

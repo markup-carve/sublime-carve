@@ -37,6 +37,7 @@ TASK_BOX = r"\[[ xX_>?-]\]\s"
 CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"(?:\s*" + TASK_BOX + r")?)*"
 HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
 ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s*(?:" + TASK_BOX + r"\s*)?$")
+FIRST_ITEM_MARKER_RE = re.compile(ITEM_MARKER)
 ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$")
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
@@ -45,6 +46,7 @@ OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{3,})")
 ATTR_ID_RE = re.compile(
     r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
+QUOTE_RE = re.compile(r"(?<!\[)>")
 COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
@@ -207,7 +209,7 @@ def explicit_ids(view, lines):
     # Whether a block stands below, past comments and more attributes, and
     # whether those attributes set an id, which then wins.
     block_below = id_below = False
-    indent = quotes = 0
+    indent, quotes = 0, []
     for row in range(len(lines) - 1, -1, -1):
         line = lines[row]
         below = block_below
@@ -215,15 +217,17 @@ def explicit_ids(view, lines):
         if whole_line:
             prefix = whole_line.group(1)
             marker, depth = ITEM_MARKER_RE.search(prefix), quote_depth(prefix)
-            if quotes < depth or marker and (quotes > depth or indent <= marker.start()):
+            # Where the block below starts, seen from this line's quotes.
+            start = quotes[depth] if len(quotes) > depth else indent
+            if len(quotes) < depth or marker and start <= marker.start():
                 # The block below stands outside this quote or item.
                 below = False
             indent = marker.start() if marker else min(indent, len(prefix))
-            quotes = min(quotes, depth)
+            quotes = quote_columns(prefix)[:len(quotes)]
         elif not COMMENT_LINE_RE.match(line):
             block_below, id_below = bool(line.strip(" \t>")), False
             indent = len(line) - len(line.lstrip(" \t>"))
-            quotes = line[:indent].count(">")
+            quotes = quote_columns(line[:indent]) if indent else []
         if "{" not in line or ("#" not in line and "id=" not in line):
             continue
         if whole_line and (id_below or not below):
@@ -245,9 +249,14 @@ def explicit_ids(view, lines):
     return ids
 
 
+def quote_columns(prefix):
+    """Where the quotes in a line's container markers stand; `[>]` is a task state."""
+    return [match.start() for match in QUOTE_RE.finditer(prefix)] if ">" in prefix else []
+
+
 def quote_depth(prefix):
-    """The number of quotes in a line's container markers; `[>]` is a task state."""
-    return prefix.replace("[>]", "").count(">")
+    """The number of quotes in a line's container markers."""
+    return len(quote_columns(prefix))
 
 
 def is_heading(view, row, match):
@@ -255,9 +264,9 @@ def is_heading(view, row, match):
     # A fence with a Carve example embeds this syntax.
     if view.match_selector(view.text_point(row, match.start(2)), LITERAL_SCOPES):
         return False
-    marker = ITEM_MARKER_RE.search(match.group(1))
+    marker = FIRST_ITEM_MARKER_RE.search(match.group(1))
     if marker:
-        # Behind a list marker the syntax scopes only the list marker.
+        # Behind a list marker the syntax scopes only the first list marker.
         return view.match_selector(
             view.text_point(row, marker.start()), "punctuation.definition.list.begin.carve"
         )
@@ -301,9 +310,9 @@ def heading_ids(view):
         if heading and is_heading(view, row, heading):
             own_id, pending_id = pending_id, None
             prefix = heading.group(1)
-            # Above a quote or list, the attributes belong to that container.
+            # Above a quote or a new item, the attributes belong to that container.
             same_container = quote_depth(prefix) == quotes and len(prefix) >= indent
-            if own_id is not None and same_container and not ITEM_MARKER_RE.search(prefix):
+            if own_id is not None and same_container and not FIRST_ITEM_MARKER_RE.search(prefix):
                 ids.setdefault(own_id, row)
                 continue
             slug = unique = slugify(heading_text(view, lines, row, heading))
