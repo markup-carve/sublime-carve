@@ -1,0 +1,67 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+Braced spans and math carry a scope the stock color schemes style.
+
+x {=a=} {~b~} {^c^} {,d,}
+#   ^ markup.highlight.carve string.other.highlight.carve
+#         ^ markup.strikethrough.carve string.other.strikethrough.carve
+#               ^ markup.superscript.carve string.other.superscript.carve
+#                     ^ markup.subscript.carve string.other.subscript.carve
+
+x $`y^2` and $$`z`
+#   ^^^ markup.other.math.content.carve string.other.math.carve
+#               ^ markup.other.math.content.carve string.other.math.carve
+
+Every bracket and quote of an image or a link has its own scope.
+
+x ![a](b "T") ![c][ref]
+#    ^ punctuation.definition.image.end.carve
+#     ^ punctuation.definition.metadata.begin.carve
+#        ^^^ string.quoted.double.image-title.carve
+#           ^ punctuation.definition.metadata.end.carve
+#             ^^ punctuation.definition.image.begin.carve
+#                ^ punctuation.definition.image.end.carve
+#                 ^ punctuation.definition.metadata.begin.carve
+#                  ^^^ constant.other.reference.image.carve
+#                     ^ punctuation.definition.metadata.end.carve
+
+x [a](b 'T') [c][ref] [](/u)
+#       ^^^ string.quoted.single.link-title.carve
+#            ^ punctuation.definition.link.begin.carve
+#              ^ punctuation.definition.link.end.carve
+#               ^ punctuation.definition.metadata.begin.carve
+#                ^^^ constant.other.reference.link.carve
+#                   ^ punctuation.definition.metadata.end.carve
+#                     ^ punctuation.definition.link.begin.carve
+#                      ^ punctuation.definition.link.end.carve
+#                       ^ punctuation.definition.metadata.begin.carve
+#                        ^^ markup.underline.link.carve
+
+An attribute block is colored in all its parts, and only a valid one is.
+
+x [a]{w=100 k="v" b}
+#     ^ entity.other.attribute-name.carve
+#      ^ keyword.operator.assignment.carve
+#       ^^^ string.unquoted.attribute.carve
+#            ^ keyword.operator.assignment.carve
+#             ^^^ string.quoted.double.attribute.carve
+#                 ^ entity.other.attribute-name.carve
+
+x :kbd[a]{.c} and [b]{}
+#        ^ punctuation.definition.attributes.begin.carve
+#         ^^ entity.other.attribute-name.class.carve
+#           ^ punctuation.definition.attributes.end.carve
+#                    ^ punctuation.definition.attributes.begin.carve
+#                     ^ punctuation.definition.attributes.end.carve
+
+x [a]{b=c%} [d]{1a}
+#     ^ entity.other.attribute-name.carve
+#              ^^^^ -meta.attributes.carve
+
+{# note #}
+# <- comment.block.critic.carve -meta.attributes.carve
+#  ^^^^ comment.block.content.carve -meta.attributes.carve
+
+{=a wrap
+# <- -meta.attributes.carve
+# ^^^^^^ -meta.attributes.carve

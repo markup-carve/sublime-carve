@@ -44,7 +44,7 @@ variables:
   # brackets linear.
   lbl: '(?:[^\[\]\n]|\[[^\[\]\n]*\])'
   # A line holding only an attribute block, which may lead a typed opener.
-  attribute_line: '\{(?=[ \t]*[#.A-Za-z])[^{}\n]*\}'
+  attribute_line: '{{opener_attr_run}}'
   # A link definition's title on a tail line, escapes included.
   def_title: '(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|\((?:\\.|[^)\\\n])*\))'
   # A mention or tag name, group 2 (C2-I-092).
@@ -85,7 +85,8 @@ variables:
   # A valid attribute block (C2-I-028 to C2-I-033) and a glued run of them,
   # the slot that may end a fence or div opener (C2-B-254).
   opener_attr_part: '(?:#[-0-9A-Za-z_]+|\.[-0-9A-Za-z_]+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z_][-0-9A-Za-z_]*=(?:"(?:\\.|[^"\\\n])*"|''(?:\\.|[^''\\\n])*''|[^ \t"''\\|}\n]+)|[A-Za-z][-0-9A-Za-z_]*)'
-  opener_attr_run: '(?:\{ *{{opener_attr_part}}(?: +{{opener_attr_part}})* *\})+'
+  opener_attr_rest: ' *{{opener_attr_part}}(?: +{{opener_attr_part}})* *\}'
+  opener_attr_run: '(?:\{{{opener_attr_rest}})+'
   opener_title: '"(?:\\.|[^"\\\n])*"'
   opener_label: '\[[^\]\n]*\]'
   # The opener's rest when it ends in the slot: title, label, then the run,
@@ -1105,13 +1106,27 @@ contexts:
     - meta_scope: meta.code-fence.header.carve
     - match: '$'
       pop: true
+    - match: '(?=[^`\n]*$)(?: +({{opener_title}}))?(?: +({{opener_label}}))?'
+      captures:
+        1: string.quoted.double.fence-title.carve
+        2: constant.other.reference.fence-label.carve
+      set: code-fence-header-words
+
+  code-fence-header-words:
+    - meta_include_prototype: false
+    - meta_scope: meta.code-fence.header.carve
+    - match: '$'
+      pop: true
 
   code-fence-header-slot:
     - meta_include_prototype: false
     - meta_scope: meta.code-fence.header.carve
     - match: '$'
       pop: true
-    - match: '{{opener_title}}|{{opener_label}}'
+    - match: '({{opener_title}})|({{opener_label}})'
+      captures:
+        1: string.quoted.double.fence-title.carve
+        2: constant.other.reference.fence-label.carve
     - match: '(?={{opener_attr_run}}[ \t]*$)'
       push: opener-attribute-run
 
@@ -1119,30 +1134,9 @@ contexts:
   opener-attribute-run:
     - match: '\{'
       scope: punctuation.definition.attributes.begin.carve
-      push: opener-attribute-block
+      push: attribute-block
     - match: '$'
       pop: true
-
-  opener-attribute-block:
-    - meta_scope: meta.attributes.carve
-    - match: '\}'
-      scope: punctuation.definition.attributes.end.carve
-      pop: true
-    - match: '$'
-      pop: true
-    - match: '#[-0-9A-Za-z_]+'
-      scope: entity.other.attribute-name.id.carve
-    - match: '\.[-0-9A-Za-z_]+'
-      scope: entity.other.attribute-name.class.carve
-    - match: ':(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?'
-      scope: entity.other.attribute-name.language.carve
-    - match: '([A-Za-z_][-0-9A-Za-z_]*)=(?:("(?:\\.|[^"\\\n])*")|(''(?:\\.|[^''\\\n])*'')|[^ \t"''\\|}\n]+)'
-      captures:
-        1: entity.other.attribute-name.carve
-        2: string.quoted.double.attribute.carve
-        3: string.quoted.single.attribute.carve
-    - match: '[A-Za-z][-0-9A-Za-z_]*'
-      scope: entity.other.attribute-name.carve
 
   # The rest of a div, admonition or figure-group opener after its name.
   opener-parts:
@@ -10966,7 +10960,7 @@ contexts:
 
   # ----- Links / references / spans -----
   links:
-    - match: '(\[)({{lbl}}+)(\])(\()({{link_dest}})(?: (?:"((?>\\"|[^"\n])*)"|''((?>\\''|[^''\n])*)''))?(\))'
+    - match: '(\[)({{lbl}}*)(\])(\()({{link_dest}})(?: (?:("(?>\\"|[^"\n])*")|(''(?>\\''|[^''\n])*'')))?(\))'
       scope: meta.link.inline.carve
       captures:
         1: punctuation.definition.link.begin.carve
@@ -10977,13 +10971,18 @@ contexts:
         7: string.quoted.double.link-title.carve
         8: string.quoted.single.link-title.carve
         9: punctuation.definition.metadata.end.carve
-    - match: '(\[)({{lbl}}+)(\])(\[)([^\[\]\n]*)(\])'
+    - match: '(\[)({{lbl}}*)(\])(\[)([^\[\]\n]*)(\])'
       scope: meta.link.reference.carve
       captures:
+        1: punctuation.definition.link.begin.carve
         2: string.other.link.title.carve
+        3: punctuation.definition.link.end.carve
+        4: punctuation.definition.metadata.begin.carve
         5: constant.other.reference.link.carve
-    - match: '(\[)((?!\^){{lbl}}{{lbl}}*)(\])(?=\{)'
+        6: punctuation.definition.metadata.end.carve
+    - match: '(\[)((?!\^){{lbl}}*)(\])(?=\{(?: *\}|{{opener_attr_rest}}))'
       scope: meta.span.inline.carve
+      push: glued-attributes
       captures:
         1: punctuation.definition.span.begin.carve
         2: string.other.span.carve
@@ -10991,14 +10990,17 @@ contexts:
 
   # ----- Images -----
   images:
-    - match: '(!\[)({{lbl}}*)(\]\()({{link_dest}})(?: (?:"((?>\\"|[^"\n])*)"|''((?>\\''|[^''\n])*)''))?(\))'
+    - match: '(!\[)({{lbl}}*)(\])(\()({{link_dest}})(?: (?:("(?>\\"|[^"\n])*")|(''(?>\\''|[^''\n])*'')))?(\))'
       scope: meta.image.inline.carve
       captures:
         1: punctuation.definition.image.begin.carve
         2: string.other.image.alt.carve
-        4: markup.underline.link.image.carve
-        6: string.quoted.double.image-title.carve
-        7: string.quoted.single.image-title.carve
+        3: punctuation.definition.image.end.carve
+        4: punctuation.definition.metadata.begin.carve
+        5: markup.underline.link.image.carve
+        7: string.quoted.double.image-title.carve
+        8: string.quoted.single.image-title.carve
+        9: punctuation.definition.metadata.end.carve
     # An image has the SAME THREE FORMS as a link, and only the leading `!` and
     # the rendered element differ. Only the inline form had a rule, so the `!`
     # was left as prose and the reference-link rule claimed the rest:
@@ -11016,7 +11018,9 @@ contexts:
         1: punctuation.definition.image.begin.carve
         2: string.other.image.alt.carve
         3: punctuation.definition.image.end.carve
+        4: punctuation.definition.metadata.begin.carve
         5: constant.other.reference.image.carve
+        6: punctuation.definition.metadata.end.carve
 
   # The collapsed form takes an EMPTY label and reuses the definition the alt
   # text names. It cannot collide with the rule above, whose label is `[^\]]+`.
@@ -11074,7 +11078,7 @@ contexts:
       scope: markup.highlight.carve
       captures:
         1: punctuation.definition.highlight.carve
-        2: markup.highlight.carve
+        2: markup.highlight.carve string.other.highlight.carve
         3: punctuation.definition.highlight.carve
     # A bare `=` pair is text in 0.2 (U-067).
 
@@ -11101,7 +11105,7 @@ contexts:
       scope: markup.strikethrough.carve
       captures:
         1: punctuation.definition.strike.carve
-        2: markup.strikethrough.carve
+        2: markup.strikethrough.carve string.other.strikethrough.carve
         3: punctuation.definition.strike.carve
 
   # ----- Block / inline attributes {...} -----
@@ -11114,62 +11118,46 @@ contexts:
     # scanner retries at the next character - a lookahead alone refuses the
     # first brace and then opens on the second.
     #
-    # A BRACE MID-LINE OPENS A BLOCK ONLY WITH ITS CLOSER ON THE LINE: `a { b`
-    # is text. At the start of a line the block may wrap, so it opens there.
-    - match: '^[ \t]*(\{)(?!\{)'
-      captures:
-        1: punctuation.definition.attributes.begin.carve
-      push: attribute-block
-    - match: '(?<!\{)\{(?!\{)(?=[^{}\n]*\})'
+    # Only a valid block opens (C2-I-028), so `{# note #}`, `{=a=}` and a brace
+    # whose closer is on a later line never read as attributes.
+    - match: '(?<!\{)\{(?={{opener_attr_rest}})'
       scope: punctuation.definition.attributes.begin.carve
       push: attribute-block
+
+  # Directly behind a span or an inline extension an empty block is one too
+  # (C2-I-040).
+  glued-attributes:
+    - match: '\{(?= *\}|{{opener_attr_rest}})'
+      scope: punctuation.definition.attributes.begin.carve
+      push: attribute-block
+    - match: ''
+      pop: true
 
   attribute-block:
     - meta_scope: meta.attributes.carve
     - match: '\}'
       scope: punctuation.definition.attributes.end.carve
       pop: true
-    # A BLANK LINE ENDS THE BLOCK [grammar.ebnf PART 4]: `opt_pad` and
-    # `attr_separator` admit at most ONE line break each, so a block may
-    # wrap onto its own line and never across a blank one. This is the
-    # house `$` pop of every block context here, widened by exactly one
-    # line so the wrap survives - an unbounded push is what let a stray
-    # `{` run to the end of the buffer.
-    - match: '^[ \t]*$'
+    - match: '$'
       pop: true
     - include: attribute-items
 
   attribute-items:
-    # THE LANGUAGE ATTRIBUTE (markup-carve/carve#1114) is the one item that
-    # opens with a colon, and it goes FIRST: the key rule below admits a
-    # leading colon but requires an `=` after it, so `:fr` would otherwise
-    # match no rule and keep only the enclosing `meta.attributes` scope.
-    #
-    # The lookbehind is what keeps it an ITEM rather than a colon anywhere.
-    # An unquoted value may itself begin with a colon (`{key=:fr}`), and
-    # that colon sits at the same offset the value would start at, so
-    # without the guard the first-listed rule claims it. Negative rather
-    # than positive so a block that wraps onto its own line still scopes
-    # its first item.
-    #
-    # The trailing guard matters HERE in a way it does not in the TextMate
-    # ports: those validate the whole block in one outer match, so
-    # `{:toolongtag}` is not an attribute block at all and no inner rule
-    # ever runs. This context opens on a bare `{`, so without the guard the
-    # rule takes the first eight characters of an over-long tag and scopes
-    # `:toolongt` as a language.
-    - match: '(?<![^\s{]):(?:[A-Za-z0-9]{1,8}(?:-[A-Za-z0-9]{1,8})*)?(?=[\s}])'
-      scope: entity.other.attribute-name.language.carve
-    - match: '#[A-Za-z_][A-Za-z0-9_-]*'
+    - match: '#[-0-9A-Za-z_]+'
       scope: entity.other.attribute-name.id.carve
-    - match: '\.[A-Za-z_][A-Za-z0-9_-]*'
+    - match: '\.[-0-9A-Za-z_]+'
       scope: entity.other.attribute-name.class.carve
-    - match: '[A-Za-z_:][A-Za-z0-9_:-]*(?==)'
+    - match: ':(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?'
+      scope: entity.other.attribute-name.language.carve
+    - match: '([A-Za-z_][-0-9A-Za-z_]*)(=)(?:("(?:\\.|[^"\\\n])*")|(''(?:\\.|[^''\\\n])*'')|([^ \t"''\\|}\n]+))'
+      captures:
+        1: entity.other.attribute-name.carve
+        2: keyword.operator.assignment.carve
+        3: string.quoted.double.attribute.carve
+        4: string.quoted.single.attribute.carve
+        5: string.unquoted.attribute.carve
+    - match: '[A-Za-z][-0-9A-Za-z_]*'
       scope: entity.other.attribute-name.carve
-    - match: '"[^"]*"'
-      scope: string.quoted.double.attribute.carve
-    - match: "'[^']*'"
-      scope: string.quoted.single.attribute.carve
 
   # ----- Raw inline passthrough ( `code`{=format} ) -----
   raw-inline:
@@ -11252,14 +11240,14 @@ contexts:
       captures:
         1: punctuation.definition.math.carve
         2: punctuation.definition.raw.carve
-        3: markup.other.math.content.carve
+        3: markup.other.math.content.carve string.other.math.carve
         4: punctuation.definition.raw.carve
     - match: '(\$)(`+)([^`]|[^`][\s\S]*?[^`])(\2)'
       scope: markup.other.math.inline.carve
       captures:
         1: punctuation.definition.math.carve
         2: punctuation.definition.raw.carve
-        3: markup.other.math.content.carve
+        3: markup.other.math.content.carve string.other.math.carve
         4: punctuation.definition.raw.carve
 
   # ----- Autolinks -----
@@ -11320,15 +11308,19 @@ contexts:
   # ----- Inline extensions ( :name[content]{attrs} ) -----
   # Never directly behind a colon unless it is escaped (C2-I-129).
   extension-inline:
-    - match: '(?:(?<![\p{L}\p{N}:])|(?<=\\:))(:)({{ext_name}})(\[)([^\]]*)(\])(\{[^}]*\})?'
+    - match: '(?:(?<![\p{L}\p{N}:])|(?<=\\:))(:)({{ext_name}})(\[)([^\]]*)(\])'
       scope: meta.extension.inline.carve
+      push: extension-attributes
       captures:
         1: punctuation.definition.extension.carve
         2: entity.name.function.extension.carve
         3: punctuation.definition.extension.carve
         4: string.unquoted.extension.carve
         5: punctuation.definition.extension.carve
-        6: meta.attributes.carve
+
+  extension-attributes:
+    - meta_content_scope: meta.extension.inline.carve
+    - include: glued-attributes
 
   # ----- Critic markup -----
   critic-markup:
@@ -11379,13 +11371,13 @@ contexts:
       scope: markup.superscript.carve
       captures:
         1: punctuation.definition.superscript.carve
-        2: markup.superscript.carve
+        2: markup.superscript.carve string.other.superscript.carve
         3: punctuation.definition.superscript.carve
     - match: '(\{,)(?=\S)([^,\n]+?)(,\})'
       scope: markup.subscript.carve
       captures:
         1: punctuation.definition.subscript.carve
-        2: markup.subscript.carve
+        2: markup.subscript.carve string.other.subscript.carve
         3: punctuation.definition.subscript.carve
 
   # ----- Citations: [@key, loc; -@key2] with no (url)/[ref]/{attr} tail -----
