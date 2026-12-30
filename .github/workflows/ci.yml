@@ -123,6 +123,9 @@ jobs:
               print(f"OK: {path}")
           PY
 
+      - name: Every visible scope is one the stock color schemes style
+        run: python3 -B tests/test_scope_styles.py
+
       - name: Validate sidecar JSON/settings files parse
         run: |
           python - <<'PY'
