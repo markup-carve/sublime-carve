@@ -49,7 +49,7 @@ DOC_ESCAPE = r"^[ \t]*(\1\2*)\s*$"
 MARKER_LINE = (
     r"^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
     r"""(\{(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^}"'\n])*\})?"""
-    r" +(\[[ xX\-_>?/!]\] +)?((`)\8{2,}) ?"
+    r" +((?:(?<=[^ \t] )|(?<=[A-Z]\.  ))\[[ xX\-_>?/!]\] +)?((`)\8{2,}) ?"
 )
 MARKER_CAPTURES = [
     "2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve",

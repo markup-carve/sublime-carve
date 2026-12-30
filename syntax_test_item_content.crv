@@ -33,6 +33,12 @@ Every task state, behind any marker and its attributes (C2-B-046).
 -   [x] a
 #   ^^^ -constant.language.task-list.carve
 
+A.  [x] a
+#   ^^^ constant.language.task-list.carve
+
+-   [x] ```js
+#   ^^^ -constant.language.task-list.carve
+
 - [y] a
 # ^^^ -constant.language.task-list.carve
 
@@ -95,7 +101,7 @@ A block that opens on the marker line is colored (C2-B-033).
 : = Head
 # ^ punctuation.definition.heading.carve
 
-A div that opens on a marker line closes on its own run.
+A div that opens on a marker line ends on its own run or with the item.
 
 - ::: note
   ---
@@ -109,3 +115,28 @@ d
 
 ---yaml
 #  ^^^^ entity.name.type.frontmatter.carve
+
+a: b
+---
+
+- ::: |
+  a
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+- ::: note
+  ```js
+  let a
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+Inside a figure group a stacked or boxed opener is a div (C2-B-127).
+
+::: figure
+1. [x] ::: figure
+#  ^^^ constant.language.task-list.carve
+#          ^^^^^^ entity.name.type.div.carve
+
+::: figure
+- - ::: figure
+#       ^^^^^^ entity.name.type.div.carve

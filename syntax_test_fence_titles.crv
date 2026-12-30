@@ -21,5 +21,11 @@ The title and the label of a code fence are colored in order (C2-B-117).
 
 ```
 
+```"Title" [Label]
+#  ^^^^^^^ string.quoted.double.fence-title.carve
+#          ^^^^^^^ constant.other.reference.fence-label.carve
+
+```
+
 - ```mermaid "Title"
 #            ^^^^^^^ string.quoted.double.fence-title.carve
