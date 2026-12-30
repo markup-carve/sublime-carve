@@ -56,7 +56,9 @@ variables:
   # A line that ends a paragraph in 0.2 (C2-B-012, U-001 to U-013): a fence, a
   # colon fence, a table row, a comment fence, a region marker or a break. A
   # heading, quote, term, attribute or definition line below prose is text.
-  block_interrupt: '(?:[ \t]*(?:`{3,}|:{3,}|\|.*\|[ \t]*$|%{3,}|%%[ \t]*#(?:region|endregion)\b|{{thematic_run}}[ \t]*$))'
+  block_interrupt: '(?:[ \t]*(?:`{3,}|:{3,}|\|.*{{row_end}}|%{3,}|%%[ \t]*#(?:region|endregion)\b|{{thematic_run}}[ \t]*$))'
+  # The end of a table row: its last pipe, then row attributes and a comment.
+  row_end: '\|(?:[ \t]*{{opener_attr_run}})?[ \t]*(?:$|(?<=[ \t])%%[^|\n]*$)'
   # Cell alignment: a horizontal symbol, optionally a vertical one, or `?` and
   # a vertical one (carve#5091 D3).
   cell_alignment: '(?:[<>~][\^~v]?|\?[\^~v])'
@@ -10106,8 +10108,9 @@ contexts:
 
   # ----- Tables -----
   tables:
-    # A ROW ENDS IN A PIPE: `| a | b` without one is a paragraph.
-    - match: '^(?=\s*\|.*\|[ \t]*$)'
+    # A ROW ENDS IN A PIPE: `| a | b` without one is a paragraph. Only row
+    # attributes and a comment may follow it.
+    - match: '^(?=\s*\|.*{{row_end}})'
       push: table-row
     # A CONTINUATION ROW ENDS IN A PIPE, and the pattern has to say so:
     # `continuation_row = '+', table_cell, {'|', table_cell}, '|', newline`.
@@ -10116,10 +10119,10 @@ contexts:
     # list's own rule below never got the line (markup-carve/sublime-carve#36).
     # The two forms need no context to tell apart: a lone `+` is the container
     # marker, a `+` line ending in a pipe is the table row.
-    - match: '^(\+)(.*\|)[ \t]*$'
-      scope: markup.table.continuation.carve
+    - match: '^(\+)(?=.*\|[ \t]*$)'
       captures:
         1: keyword.operator.table.continuation.carve
+      push: table-continuation-row
     - include: captions
 
   table-row:
@@ -10171,6 +10174,10 @@ contexts:
     - include: attributes
     - match: '$'
       pop: true
+
+  table-continuation-row:
+    - meta_scope: markup.table.continuation.carve
+    - include: table-row
 
   # An opener whose closer is not in its cell is text (C2-B-169, C2-B-223).
   # The bound keeps a long row of openers linear.
@@ -10360,7 +10367,7 @@ contexts:
       captures:
         1: punctuation.definition.list.begin.carve
       set: [quote-dl-next-line, quote-line]
-    - match: '(?=\|.*\|[ \t]*$)'
+    - match: '(?=\|.*{{row_end}})'
       set: quote-table-row
     - match: '(:::+)(?:((?>{{div_name}}))|(?: +([^\s{]+))?(?=[ \t]|$))'
       captures:
