@@ -1,0 +1,31 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+The title and the label of a code fence are colored in order (C2-B-117).
+
+```js "Title" [Label]
+#     ^^^^^^^ string.quoted.double.fence-title.carve
+#             ^^^^^^^ constant.other.reference.fence-label.carve
+
+```
+
+```js [Label] "T" {bad!}
+#     ^^^^^^^ constant.other.reference.fence-label.carve
+#             ^^^ -string
+
+```
+
+``` "Title" [Label]{.c}
+#   ^^^^^^^ string.quoted.double.fence-title.carve
+#           ^^^^^^^ constant.other.reference.fence-label.carve
+#                   ^^ entity.other.attribute-name.class.carve
+
+```
+
+```"Title" [Label]
+#  ^^^^^^^ string.quoted.double.fence-title.carve
+#          ^^^^^^^ constant.other.reference.fence-label.carve
+
+```
+
+- ```mermaid "Title"
+#            ^^^^^^^ string.quoted.double.fence-title.carve

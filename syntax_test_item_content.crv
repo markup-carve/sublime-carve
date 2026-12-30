@@ -1,0 +1,241 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+Every task state, behind any marker and its attributes (C2-B-046).
+
+- [/] a
+# ^^^ constant.language.task-list.carve
+
+- [!] a
+# ^^^ constant.language.task-list.carve
+
+1. [x] a
+#  ^^^ constant.language.task-list.carve
+
+-{.c} [x] a
+# ^^ entity.other.attribute-name.class.carve
+#     ^^^ constant.language.task-list.carve
+
+-{.c}{#d} [x] a
+#     ^^ entity.other.attribute-name.id.carve
+#         ^^^ constant.language.task-list.carve
+
+> - [x] a
+# ^ punctuation.definition.list.begin.carve
+#   ^^^ constant.language.task-list.carve
+
+- - [x] a
+#   ^^^ constant.language.task-list.carve
+
+- [x] [x] a
+# ^^^ constant.language.task-list.carve
+#     ^^^ -constant.language.task-list.carve
+
+-   [x] a
+#   ^^^ -constant.language.task-list.carve
+
+A.  [x] a
+#   ^^^ constant.language.task-list.carve
+
+-   [x] ```js
+#   ^^^ -constant.language.task-list.carve
+
+- [y] a
+# ^^^ -constant.language.task-list.carve
+
+A block that opens on the marker line is colored (C2-B-033).
+
+- = Head *b*
+# ^ punctuation.definition.heading.carve
+#   ^^^^ entity.name.section.carve
+#        ^^^ markup.bold.carve
+
+- 1. a
+# ^^ punctuation.definition.list.begin.carve
+
+- a.b
+# ^^^ -punctuation.definition.list.begin.carve
+
+- | a | b |
+# ^ punctuation.separator.table.carve
+#     ^ punctuation.separator.table.carve
+#         ^ punctuation.separator.table.carve
+
+- ::: note "T"
+# ^^^ punctuation.definition.div.carve
+#     ^^^^ entity.name.type.admonition.carve
+#          ^^^ string.quoted.double.div-title.carve
+
+- ::: figure
+#     ^^^^^^ entity.name.type.figure-group.carve
+
+- :: T
+# ^^ punctuation.definition.list.begin.carve
+
+- ***
+# ^^^ punctuation.definition.thematic-break.carve
+
+- > a
+# ^ punctuation.definition.quote.carve
+
+- %% c
+# ^^^^ comment.line.percent.carve
+
+> - = Head
+#   ^ punctuation.definition.heading.carve
+#     ^^^^ entity.name.section.carve
+
+> - | a |
+#   ^ punctuation.separator.table.carve
+#       ^ punctuation.separator.table.carve
+
+:: a
+: = Head
+# ^ punctuation.definition.heading.carve
+
+A div that opens on a marker line ends on its own run or with the item.
+
+- ::: note
+  ---
+
+  x
+  :::
+  *b*
+- c
+
+d
+
+---yaml
+#  ^^^^ entity.name.type.frontmatter.carve
+
+a: b
+---
+
+- ::: |
+  a
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+- ::: note
+  ```js
+  let a
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+Every fence and div behind a marker ends in time, and a `:` stacks no list (C2-B-046).
+
+- ```=html
+#    ^ punctuation.definition.raw.format.carve
+#     ^^^^ entity.name.type.format.carve -entity.name.type.language
+
+- ```=html
+  <b>
+  ```
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+  - ```=html
+    <b>
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+  - ::: note
+    ```js
+    let a
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+  - ::: |
+    a
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+- ::: |
+  a
+  :::
+
+---yaml
+#  ^^^^ entity.name.type.frontmatter.carve
+
+a: b
+---
+
+- [x] ::: |
+# ^^^ constant.language.task-list.carve
+#         ^ entity.name.type.line-block.carve
+
+  - [x] ```=html
+# ^ markup.list.unnumbered.carve
+#   ^^^ constant.language.task-list.carve -markup.raw
+#           ^^^^ entity.name.type.format.carve
+
+- [x] ```=html
+  <b>
+ # <- markup.raw.block.carve
+  # <- markup.raw.block.carve
+  ```
+  *b*
+# ^^^ markup.bold.carve -markup.raw
+
+-{.c} ```=html
+  <b>
+ # <- markup.raw.block.carve
+  # <- markup.raw.block.carve
+  ```
+  *b*
+# ^^^ markup.bold.carve -markup.raw
+
+  -{.c}{#d} ```js
+    let a
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+-{title="x}  [x] y"} ```js
+  let a
+# ^^^ source.js
+
+-{.c}{#d} ```js
+  let
+  ```
+  c
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+- ::: note
+    ```js
+  let a
+# ^^^ source.js
+
+    ```
+  :::
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+A.{.c}  [x] ```js
+#       ^^^ constant.language.task-list.carve
+#              ^^ entity.name.type.language.carve
+
+    ```
+
+- : ::: note
+#       ^^^^ -entity
+
+:: t
+: [x] ::: note
+# ^^^ -constant.language.task-list.carve
+#         ^^^^ -entity
+
+Inside a figure group a stacked or boxed opener is a div (C2-B-127).
+
+::: figure
+1. [x] ::: figure
+#  ^^^ constant.language.task-list.carve
+#          ^^^^^^ entity.name.type.div.carve
+
+::: figure
+- ```js
+  let a
+# ^^^ source.js
+
+::: figure
+- - ::: figure
+#       ^^^^^^ entity.name.type.div.carve

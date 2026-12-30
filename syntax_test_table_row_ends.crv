@@ -1,0 +1,57 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+Row attributes and a comment may follow the last pipe of a row.
+
+| a | b | %% c
+# <- punctuation.separator.table.carve
+#   ^ punctuation.separator.table.carve
+#         ^^^^ comment.line.percent.carve
+
+| a | b |{.r} %% c
+# <- punctuation.separator.table.carve
+#   ^ punctuation.separator.table.carve
+#         ^^ entity.other.attribute-name.class.carve
+#             ^^^^ comment.line.percent.carve
+
+> | a | {.r}
+# ^ punctuation.separator.table.carve
+#   ^ markup.table.row.carve
+#     ^ punctuation.separator.table.carve
+
+para
+| a | %% c
+# <- punctuation.separator.table.carve
+
+| a | b |{t="a|b"}
+# <- punctuation.separator.table.carve
+#   ^ punctuation.separator.table.carve
+#           ^^^^^ string.quoted.double.attribute.carve -punctuation.separator.table.carve
+
+>  | a | b |
+#  ^ punctuation.separator.table.carve
+#      ^ punctuation.separator.table.carve
+#          ^ punctuation.separator.table.carve
+
+| a | b | %% c | d
+# <- -punctuation.separator.table.carve
+
+| a |{.r} {.s}
+# <- -punctuation.separator.table.carve
+
+| a |{bad!}
+# <- -punctuation.separator.table.carve
+
+A continuation row colors its cells like any other row.
+
+| a | b |
++ *c* | d |
+# ^^^ markup.bold.carve
+#     ^ punctuation.separator.table.carve
+#         ^ punctuation.separator.table.carve
+
+| a | b |
++ x | ^ |= d |
+#   ^ punctuation.separator.table.carve
+#     ^ -keyword
+#       ^ punctuation.separator.table.carve
+#        ^ -keyword
