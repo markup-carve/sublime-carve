@@ -184,3 +184,15 @@ A quoted continuation row stays at the depth of its table.
 > > | a |
 > > + b |
 %%  ^ markup.table.continuation.carve keyword.operator.table.continuation.carve
+
+A heading below an open fence behind markers.
+
+- - ```js
+    let a
+
+= Head
+%% <- markup.heading.carve punctuation.definition.heading.carve
+
+- = Head
+    A.{.x} x
+    %% <- markup.heading.carve entity.name.section.carve

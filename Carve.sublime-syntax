@@ -2646,6 +2646,8 @@ contexts:
       escape: '^(?=\1(?: {16}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {16}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
+    - match: '^(?=[^ \t\n])(?!{{list_item_line}})'
+      pop: 2
     - match: ''
       pop: true
 
@@ -4907,7 +4909,7 @@ contexts:
     - include: quote-table-next-row
 
   wrapped-spans:
-    - match: '(?=\{[=*/_~^,+#-])(?!\{{{opener_attr_rest}})'
+    - match: '(?=\{([=*/_~^,+#-])(?![^\n]{1,200}\{\1))(?!\{.?{{opener_attr_rest}})'
       push: wrapped-kinds
 
   wrapped-kinds:
@@ -4956,9 +4958,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-highlight
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-highlight-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight
+
+  wrapped-highlight-body-2:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-highlight
+    - match: '\n'
+      set: wrapped-highlight-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight
+
+  wrapped-highlight-body-3:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-highlight
+    - match: '\n'
+      set: wrapped-highlight-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight
+
+  wrapped-highlight-body-4:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-highlight
+    - match: '\n'
+      set: wrapped-highlight-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight
+
+  wrapped-highlight-body-5:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-highlight
+    - match: '\n'
+      set: wrapped-highlight-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight
+
+  wrapped-highlight-body-6:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-highlight
+    - match: '\n'
+      fail: wrapped-highlight
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight
 
   wrapped-bold:
     - match: '\{\*'
@@ -4972,10 +5041,82 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-bold
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-bold-body-2
     - match: '\*(?=[^\*\n]+\*\})'
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold
+
+  wrapped-bold-body-2:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-bold
+    - match: '\n'
+      set: wrapped-bold-body-3
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold
+
+  wrapped-bold-body-3:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-bold
+    - match: '\n'
+      set: wrapped-bold-body-4
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold
+
+  wrapped-bold-body-4:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-bold
+    - match: '\n'
+      set: wrapped-bold-body-5
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold
+
+  wrapped-bold-body-5:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-bold
+    - match: '\n'
+      set: wrapped-bold-body-6
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold
+
+  wrapped-bold-body-6:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-bold
+    - match: '\n'
+      fail: wrapped-bold
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold
 
   wrapped-italic:
     - match: '\{/'
@@ -4989,10 +5130,82 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-italic
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-italic-body-2
     - match: '/(?=[^/\n]+/\})'
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic
+
+  wrapped-italic-body-2:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-italic
+    - match: '\n'
+      set: wrapped-italic-body-3
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic
+
+  wrapped-italic-body-3:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-italic
+    - match: '\n'
+      set: wrapped-italic-body-4
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic
+
+  wrapped-italic-body-4:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-italic
+    - match: '\n'
+      set: wrapped-italic-body-5
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic
+
+  wrapped-italic-body-5:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-italic
+    - match: '\n'
+      set: wrapped-italic-body-6
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic
+
+  wrapped-italic-body-6:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-italic
+    - match: '\n'
+      fail: wrapped-italic
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic
 
   wrapped-underline:
     - match: '\{_'
@@ -5006,9 +5219,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-underline
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-underline-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline
+
+  wrapped-underline-body-2:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-underline
+    - match: '\n'
+      set: wrapped-underline-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline
+
+  wrapped-underline-body-3:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-underline
+    - match: '\n'
+      set: wrapped-underline-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline
+
+  wrapped-underline-body-4:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-underline
+    - match: '\n'
+      set: wrapped-underline-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline
+
+  wrapped-underline-body-5:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-underline
+    - match: '\n'
+      set: wrapped-underline-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline
+
+  wrapped-underline-body-6:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-underline
+    - match: '\n'
+      fail: wrapped-underline
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline
 
   wrapped-strike:
     - match: '\{~'
@@ -5022,9 +5302,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-strike
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-strike-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike
+
+  wrapped-strike-body-2:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-strike
+    - match: '\n'
+      set: wrapped-strike-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike
+
+  wrapped-strike-body-3:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-strike
+    - match: '\n'
+      set: wrapped-strike-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike
+
+  wrapped-strike-body-4:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-strike
+    - match: '\n'
+      set: wrapped-strike-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike
+
+  wrapped-strike-body-5:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-strike
+    - match: '\n'
+      set: wrapped-strike-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike
+
+  wrapped-strike-body-6:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-strike
+    - match: '\n'
+      fail: wrapped-strike
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike
 
   wrapped-superscript:
     - match: '\{\^'
@@ -5038,9 +5385,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-superscript
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-superscript-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript
+
+  wrapped-superscript-body-2:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-superscript
+    - match: '\n'
+      set: wrapped-superscript-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript
+
+  wrapped-superscript-body-3:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-superscript
+    - match: '\n'
+      set: wrapped-superscript-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript
+
+  wrapped-superscript-body-4:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-superscript
+    - match: '\n'
+      set: wrapped-superscript-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript
+
+  wrapped-superscript-body-5:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-superscript
+    - match: '\n'
+      set: wrapped-superscript-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript
+
+  wrapped-superscript-body-6:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-superscript
+    - match: '\n'
+      fail: wrapped-superscript
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript
 
   wrapped-subscript:
     - match: '\{,'
@@ -5054,9 +5468,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-subscript
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-subscript-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript
+
+  wrapped-subscript-body-2:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-subscript
+    - match: '\n'
+      set: wrapped-subscript-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript
+
+  wrapped-subscript-body-3:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-subscript
+    - match: '\n'
+      set: wrapped-subscript-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript
+
+  wrapped-subscript-body-4:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-subscript
+    - match: '\n'
+      set: wrapped-subscript-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript
+
+  wrapped-subscript-body-5:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-subscript
+    - match: '\n'
+      set: wrapped-subscript-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript
+
+  wrapped-subscript-body-6:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-subscript
+    - match: '\n'
+      fail: wrapped-subscript
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript
 
   wrapped-inserted:
     - match: '\{\+'
@@ -5070,9 +5551,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-inserted
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-inserted-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted
+
+  wrapped-inserted-body-2:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-inserted
+    - match: '\n'
+      set: wrapped-inserted-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted
+
+  wrapped-inserted-body-3:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-inserted
+    - match: '\n'
+      set: wrapped-inserted-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted
+
+  wrapped-inserted-body-4:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-inserted
+    - match: '\n'
+      set: wrapped-inserted-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted
+
+  wrapped-inserted-body-5:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-inserted
+    - match: '\n'
+      set: wrapped-inserted-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted
+
+  wrapped-inserted-body-6:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-inserted
+    - match: '\n'
+      fail: wrapped-inserted
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted
 
   wrapped-deleted:
     - match: '\{-'
@@ -5086,9 +5634,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-deleted
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-deleted-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted
+
+  wrapped-deleted-body-2:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-deleted
+    - match: '\n'
+      set: wrapped-deleted-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted
+
+  wrapped-deleted-body-3:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-deleted
+    - match: '\n'
+      set: wrapped-deleted-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted
+
+  wrapped-deleted-body-4:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-deleted
+    - match: '\n'
+      set: wrapped-deleted-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted
+
+  wrapped-deleted-body-5:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-deleted
+    - match: '\n'
+      set: wrapped-deleted-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted
+
+  wrapped-deleted-body-6:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-deleted
+    - match: '\n'
+      fail: wrapped-deleted
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted
 
   wrapped-note:
     - match: '\{#'
@@ -5102,12 +5717,79 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
       fail: wrapped-note
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-note-body-2
     - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note
+
+  wrapped-note-body-2:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-note
+    - match: '\n'
+      set: wrapped-note-body-3
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note
+
+  wrapped-note-body-3:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-note
+    - match: '\n'
+      set: wrapped-note-body-4
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note
+
+  wrapped-note-body-4:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-note
+    - match: '\n'
+      set: wrapped-note-body-5
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note
+
+  wrapped-note-body-5:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-note
+    - match: '\n'
+      set: wrapped-note-body-6
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note
+
+  wrapped-note-body-6:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-note
+    - match: '\n'
+      fail: wrapped-note
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note
 
   wrapped-spans-in-prose:
-    - match: '(?=\{[=*/_~^,+#-])(?!\{{{opener_attr_rest}})'
+    - match: '(?=\{([=*/_~^,+#-])(?![^\n]{1,200}\{\1))(?!\{.?{{opener_attr_rest}})'
       push: wrapped-kinds-in-prose
 
   wrapped-kinds-in-prose:
@@ -5156,9 +5838,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-highlight-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-highlight-in-prose-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight-in-prose
+
+  wrapped-highlight-in-prose-body-2:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-highlight-in-prose
+    - match: '\n'
+      set: wrapped-highlight-in-prose-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight-in-prose
+
+  wrapped-highlight-in-prose-body-3:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-highlight-in-prose
+    - match: '\n'
+      set: wrapped-highlight-in-prose-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight-in-prose
+
+  wrapped-highlight-in-prose-body-4:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-highlight-in-prose
+    - match: '\n'
+      set: wrapped-highlight-in-prose-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight-in-prose
+
+  wrapped-highlight-in-prose-body-5:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-highlight-in-prose
+    - match: '\n'
+      set: wrapped-highlight-in-prose-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight-in-prose
+
+  wrapped-highlight-in-prose-body-6:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-highlight-in-prose
+    - match: '\n'
+      fail: wrapped-highlight-in-prose
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-highlight-in-prose
 
   wrapped-bold-in-prose:
     - match: '\{\*'
@@ -5172,10 +5921,82 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-bold-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-bold-in-prose-body-2
     - match: '\*(?=[^\*\n]+\*\})'
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold-in-prose
+
+  wrapped-bold-in-prose-body-2:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-bold-in-prose
+    - match: '\n'
+      set: wrapped-bold-in-prose-body-3
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold-in-prose
+
+  wrapped-bold-in-prose-body-3:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-bold-in-prose
+    - match: '\n'
+      set: wrapped-bold-in-prose-body-4
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold-in-prose
+
+  wrapped-bold-in-prose-body-4:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-bold-in-prose
+    - match: '\n'
+      set: wrapped-bold-in-prose-body-5
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold-in-prose
+
+  wrapped-bold-in-prose-body-5:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-bold-in-prose
+    - match: '\n'
+      set: wrapped-bold-in-prose-body-6
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold-in-prose
+
+  wrapped-bold-in-prose-body-6:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-bold-in-prose
+    - match: '\n'
+      fail: wrapped-bold-in-prose
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-bold-in-prose
 
   wrapped-italic-in-prose:
     - match: '\{/'
@@ -5189,10 +6010,82 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-italic-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-italic-in-prose-body-2
     - match: '/(?=[^/\n]+/\})'
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic-in-prose
+
+  wrapped-italic-in-prose-body-2:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-italic-in-prose
+    - match: '\n'
+      set: wrapped-italic-in-prose-body-3
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic-in-prose
+
+  wrapped-italic-in-prose-body-3:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-italic-in-prose
+    - match: '\n'
+      set: wrapped-italic-in-prose-body-4
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic-in-prose
+
+  wrapped-italic-in-prose-body-4:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-italic-in-prose
+    - match: '\n'
+      set: wrapped-italic-in-prose-body-5
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic-in-prose
+
+  wrapped-italic-in-prose-body-5:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-italic-in-prose
+    - match: '\n'
+      set: wrapped-italic-in-prose-body-6
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic-in-prose
+
+  wrapped-italic-in-prose-body-6:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-italic-in-prose
+    - match: '\n'
+      fail: wrapped-italic-in-prose
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-italic-in-prose
 
   wrapped-underline-in-prose:
     - match: '\{_'
@@ -5206,9 +6099,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-underline-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-underline-in-prose-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline-in-prose
+
+  wrapped-underline-in-prose-body-2:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-underline-in-prose
+    - match: '\n'
+      set: wrapped-underline-in-prose-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline-in-prose
+
+  wrapped-underline-in-prose-body-3:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-underline-in-prose
+    - match: '\n'
+      set: wrapped-underline-in-prose-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline-in-prose
+
+  wrapped-underline-in-prose-body-4:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-underline-in-prose
+    - match: '\n'
+      set: wrapped-underline-in-prose-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline-in-prose
+
+  wrapped-underline-in-prose-body-5:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-underline-in-prose
+    - match: '\n'
+      set: wrapped-underline-in-prose-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline-in-prose
+
+  wrapped-underline-in-prose-body-6:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-underline-in-prose
+    - match: '\n'
+      fail: wrapped-underline-in-prose
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-underline-in-prose
 
   wrapped-strike-in-prose:
     - match: '\{~'
@@ -5222,9 +6182,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-strike-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-strike-in-prose-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike-in-prose
+
+  wrapped-strike-in-prose-body-2:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-strike-in-prose
+    - match: '\n'
+      set: wrapped-strike-in-prose-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike-in-prose
+
+  wrapped-strike-in-prose-body-3:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-strike-in-prose
+    - match: '\n'
+      set: wrapped-strike-in-prose-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike-in-prose
+
+  wrapped-strike-in-prose-body-4:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-strike-in-prose
+    - match: '\n'
+      set: wrapped-strike-in-prose-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike-in-prose
+
+  wrapped-strike-in-prose-body-5:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-strike-in-prose
+    - match: '\n'
+      set: wrapped-strike-in-prose-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike-in-prose
+
+  wrapped-strike-in-prose-body-6:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-strike-in-prose
+    - match: '\n'
+      fail: wrapped-strike-in-prose
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-strike-in-prose
 
   wrapped-superscript-in-prose:
     - match: '\{\^'
@@ -5238,9 +6265,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-superscript-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-superscript-in-prose-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript-in-prose
+
+  wrapped-superscript-in-prose-body-2:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-superscript-in-prose
+    - match: '\n'
+      set: wrapped-superscript-in-prose-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript-in-prose
+
+  wrapped-superscript-in-prose-body-3:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-superscript-in-prose
+    - match: '\n'
+      set: wrapped-superscript-in-prose-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript-in-prose
+
+  wrapped-superscript-in-prose-body-4:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-superscript-in-prose
+    - match: '\n'
+      set: wrapped-superscript-in-prose-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript-in-prose
+
+  wrapped-superscript-in-prose-body-5:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-superscript-in-prose
+    - match: '\n'
+      set: wrapped-superscript-in-prose-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript-in-prose
+
+  wrapped-superscript-in-prose-body-6:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-superscript-in-prose
+    - match: '\n'
+      fail: wrapped-superscript-in-prose
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-superscript-in-prose
 
   wrapped-subscript-in-prose:
     - match: '\{,'
@@ -5254,9 +6348,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-subscript-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-subscript-in-prose-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript-in-prose
+
+  wrapped-subscript-in-prose-body-2:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-subscript-in-prose
+    - match: '\n'
+      set: wrapped-subscript-in-prose-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript-in-prose
+
+  wrapped-subscript-in-prose-body-3:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-subscript-in-prose
+    - match: '\n'
+      set: wrapped-subscript-in-prose-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript-in-prose
+
+  wrapped-subscript-in-prose-body-4:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-subscript-in-prose
+    - match: '\n'
+      set: wrapped-subscript-in-prose-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript-in-prose
+
+  wrapped-subscript-in-prose-body-5:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-subscript-in-prose
+    - match: '\n'
+      set: wrapped-subscript-in-prose-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript-in-prose
+
+  wrapped-subscript-in-prose-body-6:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-subscript-in-prose
+    - match: '\n'
+      fail: wrapped-subscript-in-prose
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-subscript-in-prose
 
   wrapped-inserted-in-prose:
     - match: '\{\+'
@@ -5270,9 +6431,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-inserted-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-inserted-in-prose-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted-in-prose
+
+  wrapped-inserted-in-prose-body-2:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-inserted-in-prose
+    - match: '\n'
+      set: wrapped-inserted-in-prose-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted-in-prose
+
+  wrapped-inserted-in-prose-body-3:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-inserted-in-prose
+    - match: '\n'
+      set: wrapped-inserted-in-prose-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted-in-prose
+
+  wrapped-inserted-in-prose-body-4:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-inserted-in-prose
+    - match: '\n'
+      set: wrapped-inserted-in-prose-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted-in-prose
+
+  wrapped-inserted-in-prose-body-5:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-inserted-in-prose
+    - match: '\n'
+      set: wrapped-inserted-in-prose-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted-in-prose
+
+  wrapped-inserted-in-prose-body-6:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-inserted-in-prose
+    - match: '\n'
+      fail: wrapped-inserted-in-prose
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-inserted-in-prose
 
   wrapped-deleted-in-prose:
     - match: '\{-'
@@ -5286,9 +6514,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-deleted-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-deleted-in-prose-body-2
     - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted-in-prose
+
+  wrapped-deleted-in-prose-body-2:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-deleted-in-prose
+    - match: '\n'
+      set: wrapped-deleted-in-prose-body-3
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted-in-prose
+
+  wrapped-deleted-in-prose-body-3:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-deleted-in-prose
+    - match: '\n'
+      set: wrapped-deleted-in-prose-body-4
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted-in-prose
+
+  wrapped-deleted-in-prose-body-4:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-deleted-in-prose
+    - match: '\n'
+      set: wrapped-deleted-in-prose-body-5
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted-in-prose
+
+  wrapped-deleted-in-prose-body-5:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-deleted-in-prose
+    - match: '\n'
+      set: wrapped-deleted-in-prose-body-6
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted-in-prose
+
+  wrapped-deleted-in-prose-body-6:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-deleted-in-prose
+    - match: '\n'
+      fail: wrapped-deleted-in-prose
+    - include: wrapped-span-inline
+    - match: '`'
+      fail: wrapped-deleted-in-prose
 
   wrapped-note-in-prose:
     - match: '\{#'
@@ -5302,9 +6597,76 @@ contexts:
       pop: true
     - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
       fail: wrapped-note-in-prose
-    - match: '^(?=[ \t]*$|{{block_interrupt}})'
-      pop: true
+    - match: '\n'
+      set: wrapped-note-in-prose-body-2
     - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note-in-prose
+
+  wrapped-note-in-prose-body-2:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-note-in-prose
+    - match: '\n'
+      set: wrapped-note-in-prose-body-3
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note-in-prose
+
+  wrapped-note-in-prose-body-3:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-note-in-prose
+    - match: '\n'
+      set: wrapped-note-in-prose-body-4
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note-in-prose
+
+  wrapped-note-in-prose-body-4:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-note-in-prose
+    - match: '\n'
+      set: wrapped-note-in-prose-body-5
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note-in-prose
+
+  wrapped-note-in-prose-body-5:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-note-in-prose
+    - match: '\n'
+      set: wrapped-note-in-prose-body-6
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note-in-prose
+
+  wrapped-note-in-prose-body-6:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-note-in-prose
+    - match: '\n'
+      fail: wrapped-note-in-prose
+    - include: wrapped-span-verbatim
+    - match: '`'
+      fail: wrapped-note-in-prose
 
   wrapped-span-text:
     - match: '\{.'
@@ -13708,7 +15070,7 @@ contexts:
   item-heading-lines:
     - match: '^[ \t]*%%(?!%)(?![ \t]*#(?:region|endregion)\b).*$'
       scope: comment.line.percent.carve
-    - match: '^(?={{block_interrupt}}|[ \t]*(?:[-*]|[0-9]+[.)]|\.|[aiAI]\)|[ai]\.|[AI]\.(?=  |\{))(?: |\{))'
+    - match: '^(?={{block_interrupt}}|[ \t]*(?:[-*]|[0-9]+[.)]|\.|(?=[aiAI][.)]){{alpha_marker}})(?: |\{))'
       pop: true
     - match: '^[ \t]+'
       push: item-heading
@@ -14412,7 +15774,7 @@ contexts:
   # In running text a block attaches to the element it is glued to; behind a
   # space, a word or an escaped mark it is text.
   attached-attributes:
-    - match: '(?<=[\])>`*/]|[=*/_~^,+#}-]\})(?<!\\[^`])\{(?={{opener_attr_rest}})'
+    - match: '(?<=[\])>`*/]|[=*/_~^,+#}-]\})(?<!\\.)\{(?={{opener_attr_rest}})'
       scope: punctuation.definition.attributes.begin.carve
       push: [glued-attributes, attribute-block]
 
@@ -14476,6 +15838,15 @@ contexts:
         1: punctuation.definition.raw.carve
         2: markup.raw.inline.content.carve
         3: punctuation.definition.raw.carve
+      push: code-attributes
+
+  # Code may end in a backslash, which looks like an escape from behind.
+  code-attributes:
+    - match: '\{(?={{opener_attr_rest}})'
+      scope: punctuation.definition.attributes.begin.carve
+      push: attribute-block
+    - match: ''
+      pop: true
 
   # A span may close on a later line of its paragraph. A run with no partner
   # there is literal text (C2-I-017), so the branch rewinds at the paragraph's

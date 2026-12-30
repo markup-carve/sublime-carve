@@ -57,3 +57,6 @@ Code that ends in a backslash takes a block, a run behind a word takes none.
 %%   ^^^^ meta.attributes.carve
 %%            ^^^^^^^^ -meta.attributes.carve
 %%                          ^^^^^^^^ meta.attributes.carve
+
+\`{.c} t
+%%^^^^ -meta.attributes.carve

@@ -115,6 +115,7 @@ WRAPPED_BOUNDARIES = {
     "": r"[ \t]*$|{{block_interrupt}}|{{list_item_line}}",
     "-in-prose": r"[ \t]*$|{{block_interrupt}}",
 }
+WRAPPED_LINES = 6
 WRAPPED_INLINE = (
     "raw-inline", "inline-literal", "inline-code", "math", "citations", "crossrefs", "links", "images",
     "footnotes", "critic-markup", "sup-sub", "highlight", "forced-emphasis", "snippet-use",
@@ -233,6 +234,8 @@ def emit_columns(lines):
             "escape: " + quote(rf"^(?=\1{past_column(column)})[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1{past_column(column)})"),
             *end,
         )
+    # The text below a fence is not lazy: at column 0 the list is over too.
+    rule(lines, r"^(?=[^ \t\n])(?!{{list_item_line}})", "pop: 2")
     rule(lines, "", "pop: true")
 
     lines += ["", "  item-fence-line:", "    - include: item-openers"]
@@ -346,13 +349,14 @@ def emit_quote_tables(lines):
 def emit_wrapped_spans(lines):
     """Braced spans that close on a later line of their paragraph.
 
-    No body nests another wrapped span: every unclosed one would double the
-    lines read again.
+    An unclosed opener makes its lines be read again, so no body nests another
+    wrapped span, a body ends after WRAPPED_LINES lines, and of several openers
+    of a kind on a line only the last one starts a span.
     """
     for suffix, boundary in WRAPPED_BOUNDARIES.items():
         # One pattern in the paragraph, the ten kinds behind it.
         lines += ["", f"  wrapped-spans{suffix}:"]
-        rule(lines, r"(?=\{[=*/_~^,+#-])(?!\{{{opener_attr_rest}})", f"push: wrapped-kinds{suffix}")
+        rule(lines, r"(?=\{([=*/_~^,+#-])(?![^\n]{1,200}\{\1))(?!\{.?{{opener_attr_rest}})", f"push: wrapped-kinds{suffix}")
         lines += ["", f"  wrapped-kinds{suffix}:"]
         for name, mark, *_ in WRAPPED:
             context = f"wrapped-{name}{suffix}"
@@ -366,15 +370,21 @@ def emit_wrapped_spans(lines):
             marker = f"scope: {scope} {punctuation}"
             lines += ["", f"  {context}:"]
             rule(lines, rf"\{{{mark}", marker, f"set: {context}-body")
-            lines += ["", f"  {context}-body:", f"    - meta_content_scope: {scope}{content}"]
-            rule(lines, rf"{mark}\}}", marker, "pop: true")
-            rule(lines, rf"^(?={boundary})|(?<!\n)\z", f"fail: {context}")
-            # Past the 128 lines a branch can rewind.
-            rule(lines, rf"^(?={boundary})", "pop: true")
-            if name in ("bold", "italic"):
-                # The closing brace takes its mark before a bare pair does.
-                rule(lines, rf"{mark}(?=[^{mark}\n]+{mark}\}})")
-            lines.append(f"    - include: wrapped-span-{'verbatim' if name == 'note' else 'inline'}")
+            for number in range(1, WRAPPED_LINES + 1):
+                body = f"{context}-body" + (f"-{number}" if number > 1 else "")
+                lines += ["", f"  {body}:", f"    - meta_content_scope: {scope}{content}"]
+                rule(lines, rf"{mark}\}}", marker, "pop: true")
+                rule(lines, rf"^(?={boundary})|(?<!\n)\z", f"fail: {context}")
+                if number < WRAPPED_LINES:
+                    rule(lines, r"\n", f"set: {context}-body-{number + 1}")
+                else:
+                    rule(lines, r"\n", f"fail: {context}")
+                if name in ("bold", "italic"):
+                    # The closing brace takes its mark before a bare pair does.
+                    rule(lines, rf"{mark}(?=[^{mark}\n]+{mark}\}})")
+                lines.append(f"    - include: wrapped-span-{'verbatim' if name == 'note' else 'inline'}")
+                # Code that wraps itself comes first, so the opener stays text.
+                rule(lines, "`", f"fail: {context}")
     lines += ["", "  wrapped-span-text:"]
     rule(lines, r"\{.", "pop: true")
     lines += ["", "  wrapped-span-verbatim:"]
