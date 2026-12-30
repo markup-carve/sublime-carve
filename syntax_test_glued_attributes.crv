@@ -50,3 +50,10 @@ The title of a link definition.
 [ref]: page.html
   "Title"
   %% <- string.quoted.double.link-title.carve
+
+Code that ends in a backslash takes a block, a run behind a word takes none.
+
+`C:\`{.c} text{.a}{.b} {=m=}{.c}{.d}
+%%   ^^^^ meta.attributes.carve
+%%            ^^^^^^^^ -meta.attributes.carve
+%%                          ^^^^^^^^ meta.attributes.carve

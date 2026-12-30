@@ -55,6 +55,8 @@ variables:
   # A fence opener that is no raw block; a backtick behind it makes it none.
   plain_fence: '`{3,}+(?!=)[^`\n]*$'
   any_fence: '`{3,}+(?:(?!=)[^`\n]*|=[^\s`~]+\s*)$'
+  # Openers up to a fence, the last of them within the generated columns.
+  marker_fence: '(?=[^\n]{0,16}(?:{{first_open}}|{{footnote_open}})`{3})(?:[ \t]*{{first_open}}{{item_open}}+|{{footnote_open}}{{item_open}}*){{any_fence}}'
   # A link label character: anything but a bracket or a newline, or one
   # nested bracket pair. Stopping at a bare `[` keeps a line of unclosed
   # brackets linear.
@@ -236,14 +238,16 @@ contexts:
   paragraph:
     - match: '\n'
       set: paragraph-rest
-    - include: paragraph-inline
+    - include: paragraph-inline-base
+    - include: wrapped-spans-in-prose
 
   paragraph-rest:
     - match: '^(?=[ \t]*$)'
       set: after-paragraph
     - match: '^(?={{block_interrupt}})'
       pop: true
-    - include: paragraph-inline
+    - include: paragraph-inline-base
+    - include: wrapped-spans-in-prose
 
   # A `^ ` line after a paragraph and a blank line has no host to caption.
   after-paragraph:
@@ -281,6 +285,10 @@ contexts:
     - include: inline
 
   paragraph-inline:
+    - include: paragraph-inline-base
+    - include: wrapped-spans
+
+  paragraph-inline-base:
     - include: citations
     - include: crossrefs
     - include: links
@@ -294,7 +302,6 @@ contexts:
     - include: snippet-use
     - include: include-directive
     - include: attached-attributes
-    - include: wrapped-spans
     - include: raw-inline
     - include: inline-literal
     - include: inline-code
@@ -2431,11 +2438,11 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   code-blocks-behind-markers:
-    - match: '^(?=[ \t]*{{first_open}}{{item_open}}+{{any_fence}})'
+    - match: '^(?=[ \t]*{{first_open}})(?={{marker_fence}})'
       push: item-fence-column
 
   item-fence-column:
-    - match: '^([ \t]*)(?=[^\n]{0}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{0}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2447,7 +2454,7 @@ contexts:
       escape: '^(?=\1(?: {0}[ \t]| {0,3}\t))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {0}[ \t]| {0,3}\t))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{1}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{1}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2459,7 +2466,7 @@ contexts:
       escape: '^(?=\1(?: {1}[ \t]| {0,3}\t))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {1}[ \t]| {0,3}\t))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{2}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{2}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2471,7 +2478,7 @@ contexts:
       escape: '^(?=\1(?: {2}[ \t]| {0,3}\t))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {2}[ \t]| {0,3}\t))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{3}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{3}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2483,7 +2490,7 @@ contexts:
       escape: '^(?=\1(?: {3}[ \t]| {0,3}\t))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {3}[ \t]| {0,3}\t))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{4}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{4}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2495,7 +2502,7 @@ contexts:
       escape: '^(?=\1(?: {4}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {4}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{5}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{5}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2507,7 +2514,7 @@ contexts:
       escape: '^(?=\1(?: {5}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {5}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{6}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{6}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2519,7 +2526,7 @@ contexts:
       escape: '^(?=\1(?: {6}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {6}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{7}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{7}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2531,7 +2538,7 @@ contexts:
       escape: '^(?=\1(?: {7}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {7}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{8}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{8}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2543,7 +2550,7 @@ contexts:
       escape: '^(?=\1(?: {8}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {8}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{9}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{9}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2555,7 +2562,7 @@ contexts:
       escape: '^(?=\1(?: {9}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {9}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{10}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{10}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2567,7 +2574,7 @@ contexts:
       escape: '^(?=\1(?: {10}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {10}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{11}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{11}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2579,7 +2586,7 @@ contexts:
       escape: '^(?=\1(?: {11}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {11}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{12}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{12}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2591,7 +2598,7 @@ contexts:
       escape: '^(?=\1(?: {12}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {12}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{13}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{13}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2603,7 +2610,7 @@ contexts:
       escape: '^(?=\1(?: {13}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {13}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{14}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{14}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2615,7 +2622,7 @@ contexts:
       escape: '^(?=\1(?: {14}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {14}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{15}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{15}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -2627,7 +2634,7 @@ contexts:
       escape: '^(?=\1(?: {15}[ \t]))[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1(?: {15}[ \t]))'
       escape_captures:
         1: punctuation.definition.raw.end.carve
-    - match: '^([ \t]*)(?=[^\n]{16}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
+    - match: '^(?={{marker_fence}})([ \t]*)(?=[^\n]{16}(?:{{first_open}}|{{footnote_open}})((`)\3{2,}))(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)|(\[\^)([^\]\n]+)(\]:))'
       captures:
         4: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         5: markup.list.numbered.carve punctuation.definition.list.begin.carve
@@ -3152,6 +3159,46 @@ contexts:
       push: item-fence-line
 
   item-div-fence-8:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-9:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-10:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-11:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-12:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-13:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-14:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-15:
+    - meta_include_prototype: false
+    - match: ''
+      push: item-fence-line
+
+  item-div-fence-16:
     - meta_include_prototype: false
     - match: ''
       push: item-fence-line
@@ -4144,170 +4191,326 @@ contexts:
     - include: item-heading-lines
 
   item-div-columns:
-    - match: '^( {0})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+    - match: '^(?=[^\n]{0,16}{{first_open}}:::)(?=[ \t]*(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*:::+(?:{{group_tail}}|(?! +\|){{container_tail}})))'
+      push: item-div-column
+
+  item-div-column:
+    - match: '^(?=[^\n]{0}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-0, figure-item-line]
-    - match: '^( {1})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-0, figure-item-line]
+    - match: '^(?=[^\n]{1}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-1, figure-item-line]
-    - match: '^( {2})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-1, figure-item-line]
+    - match: '^(?=[^\n]{2}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-2, figure-item-line]
-    - match: '^( {3})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-2, figure-item-line]
+    - match: '^(?=[^\n]{3}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-3, figure-item-line]
-    - match: '^( {4})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-3, figure-item-line]
+    - match: '^(?=[^\n]{4}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-4, figure-item-line]
-    - match: '^( {5})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-4, figure-item-line]
+    - match: '^(?=[^\n]{5}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-5, figure-item-line]
-    - match: '^( {6})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-5, figure-item-line]
+    - match: '^(?=[^\n]{6}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-6, figure-item-line]
-    - match: '^( {7})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-6, figure-item-line]
+    - match: '^(?=[^\n]{7}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-7, figure-item-line]
-    - match: '^( {8})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
+      set: [figure-item-body-7, figure-item-line]
+    - match: '^(?=[^\n]{8}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-8, figure-item-line]
-    - match: '^( {0})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-8, figure-item-line]
+    - match: '^(?=[^\n]{9}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-0, item-line]
-    - match: '^( {1})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-9, figure-item-line]
+    - match: '^(?=[^\n]{10}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-1, item-line]
-    - match: '^( {2})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-10, figure-item-line]
+    - match: '^(?=[^\n]{11}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-2, item-line]
-    - match: '^( {3})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-11, figure-item-line]
+    - match: '^(?=[^\n]{12}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-3, item-line]
-    - match: '^( {4})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-12, figure-item-line]
+    - match: '^(?=[^\n]{13}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-4, item-line]
-    - match: '^( {5})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-13, figure-item-line]
+    - match: '^(?=[^\n]{14}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-5, item-line]
-    - match: '^( {6})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-14, figure-item-line]
+    - match: '^(?=[^\n]{15}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-6, item-line]
-    - match: '^( {7})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-15, figure-item-line]
+    - match: '^(?=[^\n]{16}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-7, item-line]
-    - match: '^( {8})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-16, figure-item-line]
+    - match: '^(?=[^\n]{0}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [item-body-8, item-line]
+      set: [item-body-0, item-line]
+    - match: '^(?=[^\n]{1}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-1, item-line]
+    - match: '^(?=[^\n]{2}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-2, item-line]
+    - match: '^(?=[^\n]{3}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-3, item-line]
+    - match: '^(?=[^\n]{4}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-4, item-line]
+    - match: '^(?=[^\n]{5}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-5, item-line]
+    - match: '^(?=[^\n]{6}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-6, item-line]
+    - match: '^(?=[^\n]{7}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-7, item-line]
+    - match: '^(?=[^\n]{8}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-8, item-line]
+    - match: '^(?=[^\n]{9}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-9, item-line]
+    - match: '^(?=[^\n]{10}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-10, item-line]
+    - match: '^(?=[^\n]{11}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-11, item-line]
+    - match: '^(?=[^\n]{12}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-12, item-line]
+    - match: '^(?=[^\n]{13}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-13, item-line]
+    - match: '^(?=[^\n]{14}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-14, item-line]
+    - match: '^(?=[^\n]{15}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-15, item-line]
+    - match: '^(?=[^\n]{16}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [item-body-16, item-line]
+    - match: ''
+      pop: true
 
   figure-item-div-columns:
-    - match: '^( {0})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+    - match: '^(?=[^\n]{0,16}{{first_open}}:::)(?=[ \t]*(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*:::+(?:(?! +\|){{container_tail}})))'
+      push: figure-item-div-column
+
+  figure-item-div-column:
+    - match: '^(?=[^\n]{0}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-0, item-line]
-    - match: '^( {1})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-0, item-line]
+    - match: '^(?=[^\n]{1}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-1, item-line]
-    - match: '^( {2})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-1, item-line]
+    - match: '^(?=[^\n]{2}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-2, item-line]
-    - match: '^( {3})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-2, item-line]
+    - match: '^(?=[^\n]{3}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-3, item-line]
-    - match: '^( {4})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-3, item-line]
+    - match: '^(?=[^\n]{4}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-4, item-line]
-    - match: '^( {5})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-4, item-line]
+    - match: '^(?=[^\n]{5}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-5, item-line]
-    - match: '^( {6})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-5, item-line]
+    - match: '^(?=[^\n]{6}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-6, item-line]
-    - match: '^( {7})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-6, item-line]
+    - match: '^(?=[^\n]{7}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-7, item-line]
-    - match: '^( {8})(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      set: [figure-item-body-7, item-line]
+    - match: '^(?=[^\n]{8}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-      push: [figure-item-body-8, item-line]
+      set: [figure-item-body-8, item-line]
+    - match: '^(?=[^\n]{9}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-9, item-line]
+    - match: '^(?=[^\n]{10}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-10, item-line]
+    - match: '^(?=[^\n]{11}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-11, item-line]
+    - match: '^(?=[^\n]{12}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-12, item-line]
+    - match: '^(?=[^\n]{13}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-13, item-line]
+    - match: '^(?=[^\n]{14}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-14, item-line]
+    - match: '^(?=[^\n]{15}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-15, item-line]
+    - match: '^(?=[^\n]{16}{{first_open}}:::)([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
+      captures:
+        2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
+        3: markup.list.numbered.carve punctuation.definition.list.begin.carve
+        4: markup.list.definition.carve punctuation.definition.list.begin.carve
+      set: [figure-item-body-16, item-line]
+    - match: ''
+      pop: true
 
   code-blocks-in-an-item-div-0:
     - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
@@ -4317,11 +4520,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-0:
+    - match: '^(?= {0,0}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-0
     - include: div-body
 
   figure-item-body-0:
+    - match: '^(?= {0,0}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-0
     - include: figure-item-children
@@ -4334,11 +4541,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-1:
+    - match: '^(?= {0,1}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-1
     - include: div-body
 
   figure-item-body-1:
+    - match: '^(?= {0,1}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-1
     - include: figure-item-children
@@ -4351,11 +4562,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-2:
+    - match: '^(?= {0,2}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-2
     - include: div-body
 
   figure-item-body-2:
+    - match: '^(?= {0,2}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-2
     - include: figure-item-children
@@ -4368,11 +4583,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-3:
+    - match: '^(?= {0,3}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-3
     - include: div-body
 
   figure-item-body-3:
+    - match: '^(?= {0,3}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-3
     - include: figure-item-children
@@ -4385,11 +4604,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-4:
+    - match: '^(?= {0,4}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-4
     - include: div-body
 
   figure-item-body-4:
+    - match: '^(?= {0,4}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-4
     - include: figure-item-children
@@ -4402,11 +4625,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-5:
+    - match: '^(?= {0,5}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-5
     - include: div-body
 
   figure-item-body-5:
+    - match: '^(?= {0,5}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-5
     - include: figure-item-children
@@ -4419,11 +4646,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-6:
+    - match: '^(?= {0,6}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-6
     - include: div-body
 
   figure-item-body-6:
+    - match: '^(?= {0,6}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-6
     - include: figure-item-children
@@ -4436,11 +4667,15 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-7:
+    - match: '^(?= {0,7}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-7
     - include: div-body
 
   figure-item-body-7:
+    - match: '^(?= {0,7}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-7
     - include: figure-item-children
@@ -4453,14 +4688,654 @@ contexts:
         1: punctuation.definition.raw.end.carve
 
   item-body-8:
+    - match: '^(?= {0,8}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-8
     - include: div-body
 
   figure-item-body-8:
+    - match: '^(?= {0,8}[^ \t\n])'
+      pop: true
     - include: item-div-close
     - include: code-blocks-in-an-item-div-8
     - include: figure-item-children
+
+  code-blocks-in-an-item-div-9:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-9
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,9}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-9:
+    - match: '^(?= {0,9}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-9
+    - include: div-body
+
+  figure-item-body-9:
+    - match: '^(?= {0,9}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-9
+    - include: figure-item-children
+
+  code-blocks-in-an-item-div-10:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-10
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,10}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-10:
+    - match: '^(?= {0,10}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-10
+    - include: div-body
+
+  figure-item-body-10:
+    - match: '^(?= {0,10}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-10
+    - include: figure-item-children
+
+  code-blocks-in-an-item-div-11:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-11
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,11}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-11:
+    - match: '^(?= {0,11}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-11
+    - include: div-body
+
+  figure-item-body-11:
+    - match: '^(?= {0,11}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-11
+    - include: figure-item-children
+
+  code-blocks-in-an-item-div-12:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-12
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,12}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-12:
+    - match: '^(?= {0,12}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-12
+    - include: div-body
+
+  figure-item-body-12:
+    - match: '^(?= {0,12}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-12
+    - include: figure-item-children
+
+  code-blocks-in-an-item-div-13:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-13
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,13}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-13:
+    - match: '^(?= {0,13}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-13
+    - include: div-body
+
+  figure-item-body-13:
+    - match: '^(?= {0,13}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-13
+    - include: figure-item-children
+
+  code-blocks-in-an-item-div-14:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-14
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,14}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-14:
+    - match: '^(?= {0,14}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-14
+    - include: div-body
+
+  figure-item-body-14:
+    - match: '^(?= {0,14}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-14
+    - include: figure-item-children
+
+  code-blocks-in-an-item-div-15:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-15
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,15}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-15:
+    - match: '^(?= {0,15}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-15
+    - include: div-body
+
+  figure-item-body-15:
+    - match: '^(?= {0,15}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-15
+    - include: figure-item-children
+
+  code-blocks-in-an-item-div-16:
+    - match: '^[ \t]+(?=((`)\2{2,}))(?={{plain_fence}})'
+      embed: item-div-fence-16
+      escape: '^[ \t]+(\1\2*)\s*$|^(?= {0,16}[^ \t\n])'
+      escape_captures:
+        1: punctuation.definition.raw.end.carve
+
+  item-body-16:
+    - match: '^(?= {0,16}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-16
+    - include: div-body
+
+  figure-item-body-16:
+    - match: '^(?= {0,16}[^ \t\n])'
+      pop: true
+    - include: item-div-close
+    - include: code-blocks-in-an-item-div-16
+    - include: figure-item-children
+
+  quote-tables:
+    - match: '^(?=(?:[ \t]*>){1}[ \t]+\|.*{{row_end}})'
+      push: [quote-table-next-row-1, quote-table-start]
+    - match: '^(?=(?:[ \t]*>){2}[ \t]+\|.*{{row_end}})'
+      push: [quote-table-next-row-2, quote-table-start]
+    - match: '^(?=(?:[ \t]*>){3}[ \t]+\|.*{{row_end}})'
+      push: [quote-table-next-row-3, quote-table-start]
+    - match: '^(?=(?:[ \t]*>){4}[ \t]+\|.*{{row_end}})'
+      push: [quote-table-next-row-4, quote-table-start]
+
+  quote-table-start:
+    - meta_scope: markup.quote.carve
+    - match: '>'
+      scope: punctuation.definition.quote.carve
+    - match: '(?=\|)'
+      set: quote-table-row
+
+  quote-table-next-row-1:
+    - match: '^(?!(?:[ \t]*>){1}[ \t]+\+)'
+      pop: true
+    - include: quote-table-next-row
+
+  quote-table-next-row-2:
+    - match: '^(?!(?:[ \t]*>){2}[ \t]+\+)'
+      pop: true
+    - include: quote-table-next-row
+
+  quote-table-next-row-3:
+    - match: '^(?!(?:[ \t]*>){3}[ \t]+\+)'
+      pop: true
+    - include: quote-table-next-row
+
+  quote-table-next-row-4:
+    - match: '^(?!(?:[ \t]*>){4}[ \t]+\+)'
+      pop: true
+    - include: quote-table-next-row
+
+  wrapped-spans:
+    - match: '(?=\{[=*/_~^,+#-])(?!\{{{opener_attr_rest}})'
+      push: wrapped-kinds
+
+  wrapped-kinds:
+    - match: '(?=\{=(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-highlight
+      branch: [wrapped-highlight, wrapped-span-text]
+    - match: '(?=\{\*(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-bold
+      branch: [wrapped-bold, wrapped-span-text]
+    - match: '(?=\{/(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-italic
+      branch: [wrapped-italic, wrapped-span-text]
+    - match: '(?=\{_(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-underline
+      branch: [wrapped-underline, wrapped-span-text]
+    - match: '(?=\{~(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-strike
+      branch: [wrapped-strike, wrapped-span-text]
+    - match: '(?=\{\^(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-superscript
+      branch: [wrapped-superscript, wrapped-span-text]
+    - match: '(?=\{,(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-subscript
+      branch: [wrapped-subscript, wrapped-span-text]
+    - match: '(?=\{\+(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-inserted
+      branch: [wrapped-inserted, wrapped-span-text]
+    - match: '(?=\{-(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-deleted
+      branch: [wrapped-deleted, wrapped-span-text]
+    - match: '(?=\{#(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-note
+      branch: [wrapped-note, wrapped-span-text]
+    - match: ''
+      pop: true
+
+  wrapped-highlight:
+    - match: '\{='
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      set: wrapped-highlight-body
+
+  wrapped-highlight-body:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-highlight
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-bold:
+    - match: '\{\*'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      set: wrapped-bold-body
+
+  wrapped-bold-body:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-bold
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+
+  wrapped-italic:
+    - match: '\{/'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      set: wrapped-italic-body
+
+  wrapped-italic-body:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-italic
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+
+  wrapped-underline:
+    - match: '\{_'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      set: wrapped-underline-body
+
+  wrapped-underline-body:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-underline
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-strike:
+    - match: '\{~'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      set: wrapped-strike-body
+
+  wrapped-strike-body:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-strike
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-superscript:
+    - match: '\{\^'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      set: wrapped-superscript-body
+
+  wrapped-superscript-body:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-superscript
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-subscript:
+    - match: '\{,'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      set: wrapped-subscript-body
+
+  wrapped-subscript-body:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-subscript
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-inserted:
+    - match: '\{\+'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      set: wrapped-inserted-body
+
+  wrapped-inserted-body:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-inserted
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-deleted:
+    - match: '\{-'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      set: wrapped-deleted-body
+
+  wrapped-deleted-body:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-deleted
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-note:
+    - match: '\{#'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      set: wrapped-note-body
+
+  wrapped-note-body:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
+      fail: wrapped-note
+    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: wrapped-span-verbatim
+
+  wrapped-spans-in-prose:
+    - match: '(?=\{[=*/_~^,+#-])(?!\{{{opener_attr_rest}})'
+      push: wrapped-kinds-in-prose
+
+  wrapped-kinds-in-prose:
+    - match: '(?=\{=(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-highlight-in-prose
+      branch: [wrapped-highlight-in-prose, wrapped-span-text]
+    - match: '(?=\{\*(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-bold-in-prose
+      branch: [wrapped-bold-in-prose, wrapped-span-text]
+    - match: '(?=\{/(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-italic-in-prose
+      branch: [wrapped-italic-in-prose, wrapped-span-text]
+    - match: '(?=\{_(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-underline-in-prose
+      branch: [wrapped-underline-in-prose, wrapped-span-text]
+    - match: '(?=\{~(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-strike-in-prose
+      branch: [wrapped-strike-in-prose, wrapped-span-text]
+    - match: '(?=\{\^(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-superscript-in-prose
+      branch: [wrapped-superscript-in-prose, wrapped-span-text]
+    - match: '(?=\{,(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-subscript-in-prose
+      branch: [wrapped-subscript-in-prose, wrapped-span-text]
+    - match: '(?=\{\+(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-inserted-in-prose
+      branch: [wrapped-inserted-in-prose, wrapped-span-text]
+    - match: '(?=\{-(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-deleted-in-prose
+      branch: [wrapped-deleted-in-prose, wrapped-span-text]
+    - match: '(?=\{#(?!{{opener_attr_rest}}))'
+      branch_point: wrapped-note-in-prose
+      branch: [wrapped-note-in-prose, wrapped-span-text]
+    - match: ''
+      pop: true
+
+  wrapped-highlight-in-prose:
+    - match: '\{='
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      set: wrapped-highlight-in-prose-body
+
+  wrapped-highlight-in-prose-body:
+    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
+    - match: '=\}'
+      scope: markup.highlight.carve punctuation.definition.highlight.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-highlight-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-bold-in-prose:
+    - match: '\{\*'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      set: wrapped-bold-in-prose-body
+
+  wrapped-bold-in-prose-body:
+    - meta_content_scope: markup.bold.carve
+    - match: '\*\}'
+      scope: markup.bold.carve punctuation.definition.bold.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-bold-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - match: '\*(?=[^\*\n]+\*\})'
+    - include: wrapped-span-inline
+
+  wrapped-italic-in-prose:
+    - match: '\{/'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      set: wrapped-italic-in-prose-body
+
+  wrapped-italic-in-prose-body:
+    - meta_content_scope: markup.italic.carve
+    - match: '/\}'
+      scope: markup.italic.carve punctuation.definition.italic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-italic-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - match: '/(?=[^/\n]+/\})'
+    - include: wrapped-span-inline
+
+  wrapped-underline-in-prose:
+    - match: '\{_'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      set: wrapped-underline-in-prose-body
+
+  wrapped-underline-in-prose-body:
+    - meta_content_scope: markup.underline.carve
+    - match: '_\}'
+      scope: markup.underline.carve punctuation.definition.underline.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-underline-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-strike-in-prose:
+    - match: '\{~'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      set: wrapped-strike-in-prose-body
+
+  wrapped-strike-in-prose-body:
+    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
+    - match: '~\}'
+      scope: markup.strikethrough.carve punctuation.definition.strike.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-strike-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-superscript-in-prose:
+    - match: '\{\^'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      set: wrapped-superscript-in-prose-body
+
+  wrapped-superscript-in-prose-body:
+    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
+    - match: '\^\}'
+      scope: markup.superscript.carve punctuation.definition.superscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-superscript-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-subscript-in-prose:
+    - match: '\{,'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      set: wrapped-subscript-in-prose-body
+
+  wrapped-subscript-in-prose-body:
+    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
+    - match: ',\}'
+      scope: markup.subscript.carve punctuation.definition.subscript.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-subscript-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-inserted-in-prose:
+    - match: '\{\+'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      set: wrapped-inserted-in-prose-body
+
+  wrapped-inserted-in-prose-body:
+    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
+    - match: '\+\}'
+      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-inserted-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-deleted-in-prose:
+    - match: '\{-'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      set: wrapped-deleted-in-prose-body
+
+  wrapped-deleted-in-prose-body:
+    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
+    - match: '-\}'
+      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-deleted-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-inline
+
+  wrapped-note-in-prose:
+    - match: '\{#'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      set: wrapped-note-in-prose-body
+
+  wrapped-note-in-prose-body:
+    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
+    - match: '#\}'
+      scope: comment.block.critic.carve punctuation.definition.critic.carve
+      pop: true
+    - match: '^(?=[ \t]*$|{{block_interrupt}})|(?<!\n)\z'
+      fail: wrapped-note-in-prose
+    - match: '^(?=[ \t]*$|{{block_interrupt}})'
+      pop: true
+    - include: wrapped-span-verbatim
+
+  wrapped-span-text:
+    - match: '\{.'
+      pop: true
+
+  wrapped-span-verbatim:
+    - match: '\\.'
+    - match: '(`+)(?!`).*?(?<!`)\1(?!`)'
+
+  wrapped-span-inline:
+    - include: raw-inline
+    - include: inline-literal
+    - include: inline-code
+    - include: math
+    - include: citations
+    - include: crossrefs
+    - include: links
+    - include: images
+    - include: footnotes
+    - include: critic-markup
+    - include: sup-sub
+    - include: highlight
+    - include: forced-emphasis
+    - include: snippet-use
+    - include: attached-attributes
+    - include: autolink
+    - include: extension-inline
+    - include: emphasis
+    - include: mentions-tags
+    - include: hard-breaks
+    - include: smart-typography
 
   fence-embed-document:
     - meta_include_prototype: false
@@ -12338,6 +13213,7 @@ contexts:
     - include: quote-lines
 
   quote-lines:
+    - include: quote-tables
     # A quoted item K deep keeps watching: blank quote lines K deep may sit
     # between it and a `+` behind the same K markers (`quote-item-below-K`).
     - match: '^(?=[ \t]*> (?:[-*]|[0-9]+[.)]|{{alpha_marker}}|\.) +\S)'
@@ -12672,7 +13548,7 @@ contexts:
   # the marker's indent, so whatever is left open ends at the item's boundary.
   item-containers:
     - include: item-div-columns
-    - match: '^(?=[ \t]*{{first_open}}{{item_open}}+:::+ +\|(?:[ \t]|$))'
+    - match: '^(?=[^\n]{0,16}{{first_open}}:::)(?=[ \t]*{{first_open}}{{item_open}}+:::+ +\|(?:[ \t]|$))'
       push: item-line-block-column
     - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+){{group_tail}})'
       captures:
@@ -12690,7 +13566,7 @@ contexts:
 
   figure-item-containers:
     - include: figure-item-div-columns
-    - match: '^(?=[ \t]*{{first_open}}{{item_open}}+:::+ +\|(?:[ \t]|$))'
+    - match: '^(?=[^\n]{0,16}{{first_open}}:::)(?=[ \t]*{{first_open}}{{item_open}}+:::+ +\|(?:[ \t]|$))'
       push: item-line-block-column
     - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       captures:
@@ -12832,7 +13708,7 @@ contexts:
   item-heading-lines:
     - match: '^[ \t]*%%(?!%)(?![ \t]*#(?:region|endregion)\b).*$'
       scope: comment.line.percent.carve
-    - match: '^(?={{block_interrupt}}|[ \t]*(?:[-*]|[0-9]+[.)]|\.)(?: |\{))'
+    - match: '^(?={{block_interrupt}}|[ \t]*(?:[-*]|[0-9]+[.)]|\.|[aiAI]\)|[ai]\.|[AI]\.(?=  |\{))(?: |\{))'
       pop: true
     - match: '^[ \t]+'
       push: item-heading
@@ -13276,7 +14152,7 @@ contexts:
   # A block that opens behind a footnote marker. The empty groups keep the
   # numbers that the item bodies read: 1 the indent, 5 the run that closes.
   footnote-blocks:
-    - match: '^(?={{footnote_open}}{{item_open}}*{{any_fence}})'
+    - match: '^(?={{footnote_open}})(?={{marker_fence}})'
       push: [footnote-body, item-fence-column]
     - match: '^(?={{footnote_open}}{{item_open}}*{{heading_run}})'
       push: [footnote-body, item-heading-column]
@@ -13284,7 +14160,7 @@ contexts:
       push: [footnote-body, figure-item-body-0, figure-item-line]
     - match: '^()()()()(?={{footnote_open}}{{item_open}}*(:::+)(?! +\|){{container_tail}})'
       push: [footnote-body, item-body-0, item-line]
-    - match: '^(?={{footnote_open}}{{item_open}}*:::+ +\|(?:[ \t]|$))'
+    - match: '^(?=[^\n]{0,16}(?:{{first_open}}|{{footnote_open}}):::)(?={{footnote_open}}{{item_open}}*:::+ +\|(?:[ \t]|$))'
       push: [footnote-body, item-line-block-column]
     - match: '^(?={{footnote_open}}{{item_open}}*\|.*{{row_end}})'
       push: [footnote-body, item-table-column]
@@ -13517,206 +14393,6 @@ contexts:
   # ----- Braced spans that close on a later line -----
   # The one-line rules run first. An opener with no closer in its paragraph is
   # text, so the branch rewinds there, as `inline-code-across-lines` does.
-  wrapped-spans:
-    - match: '(?=\{=(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-highlight
-      branch: [wrapped-highlight, wrapped-span-text]
-    - match: '(?=\{\*(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-bold
-      branch: [wrapped-bold, wrapped-span-text]
-    - match: '(?=\{/(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-italic
-      branch: [wrapped-italic, wrapped-span-text]
-    - match: '(?=\{_(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-underline
-      branch: [wrapped-underline, wrapped-span-text]
-    - match: '(?=\{~(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-strike
-      branch: [wrapped-strike, wrapped-span-text]
-    - match: '(?=\{\^(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-superscript
-      branch: [wrapped-superscript, wrapped-span-text]
-    - match: '(?=\{,(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-subscript
-      branch: [wrapped-subscript, wrapped-span-text]
-    - match: '(?=\{\+(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-inserted
-      branch: [wrapped-inserted, wrapped-span-text]
-    - match: '(?=\{-(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-deleted
-      branch: [wrapped-deleted, wrapped-span-text]
-    - match: '(?=\{#(?=\S)(?!{{opener_attr_rest}}))'
-      branch_point: wrapped-note
-      branch: [wrapped-note, wrapped-span-text]
-
-  wrapped-span-text:
-    - match: '\{.'
-      pop: true
-
-  wrapped-span-verbatim:
-    - match: '\\.'
-    - match: '(`+)(?!`).*?(?<!`)\1(?!`)'
-
-  wrapped-highlight:
-    - match: '\{='
-      scope: markup.highlight.carve punctuation.definition.highlight.carve
-      set: wrapped-highlight-body
-
-  wrapped-highlight-body:
-    - meta_content_scope: markup.highlight.carve string.other.highlight.carve
-    - match: '=\}'
-      scope: markup.highlight.carve punctuation.definition.highlight.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-highlight
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-bold:
-    - match: '\{\*'
-      scope: markup.bold.carve punctuation.definition.bold.carve
-      set: wrapped-bold-body
-
-  wrapped-bold-body:
-    - meta_content_scope: markup.bold.carve
-    - match: '\*\}'
-      scope: markup.bold.carve punctuation.definition.bold.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-bold
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-italic:
-    - match: '\{/'
-      scope: markup.italic.carve punctuation.definition.italic.carve
-      set: wrapped-italic-body
-
-  wrapped-italic-body:
-    - meta_content_scope: markup.italic.carve
-    - match: '/\}'
-      scope: markup.italic.carve punctuation.definition.italic.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-italic
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-underline:
-    - match: '\{_'
-      scope: markup.underline.carve punctuation.definition.underline.carve
-      set: wrapped-underline-body
-
-  wrapped-underline-body:
-    - meta_content_scope: markup.underline.carve
-    - match: '_\}'
-      scope: markup.underline.carve punctuation.definition.underline.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-underline
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-strike:
-    - match: '\{~'
-      scope: markup.strikethrough.carve punctuation.definition.strike.carve
-      set: wrapped-strike-body
-
-  wrapped-strike-body:
-    - meta_content_scope: markup.strikethrough.carve string.other.strikethrough.carve
-    - match: '~\}'
-      scope: markup.strikethrough.carve punctuation.definition.strike.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-strike
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-superscript:
-    - match: '\{\^'
-      scope: markup.superscript.carve punctuation.definition.superscript.carve
-      set: wrapped-superscript-body
-
-  wrapped-superscript-body:
-    - meta_content_scope: markup.superscript.carve string.other.superscript.carve
-    - match: '\^\}'
-      scope: markup.superscript.carve punctuation.definition.superscript.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-superscript
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-subscript:
-    - match: '\{,'
-      scope: markup.subscript.carve punctuation.definition.subscript.carve
-      set: wrapped-subscript-body
-
-  wrapped-subscript-body:
-    - meta_content_scope: markup.subscript.carve string.other.subscript.carve
-    - match: ',\}'
-      scope: markup.subscript.carve punctuation.definition.subscript.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-subscript
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-inserted:
-    - match: '\{\+'
-      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
-      set: wrapped-inserted-body
-
-  wrapped-inserted-body:
-    - meta_content_scope: markup.inserted.critic.carve markup.inserted.carve
-    - match: '\+\}'
-      scope: markup.inserted.critic.carve punctuation.definition.critic.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-inserted
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-deleted:
-    - match: '\{-'
-      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
-      set: wrapped-deleted-body
-
-  wrapped-deleted-body:
-    - meta_content_scope: markup.deleted.critic.carve markup.deleted.carve
-    - match: '-\}'
-      scope: markup.deleted.critic.carve punctuation.definition.critic.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-deleted
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
-  wrapped-note:
-    - match: '\{#'
-      scope: comment.block.critic.carve punctuation.definition.critic.carve
-      set: wrapped-note-body
-
-  wrapped-note-body:
-    - meta_content_scope: comment.block.critic.carve comment.block.content.carve
-    - match: '#\}'
-      scope: comment.block.critic.carve punctuation.definition.critic.carve
-      pop: true
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})|(?<!\n)\z'
-      fail: wrapped-note
-    - match: '^(?=[ \t]*$|{{block_interrupt}}|{{list_item_line}})'
-      pop: true
-    - include: wrapped-span-verbatim
-
   # ----- Block / inline attributes {...} -----
   attributes:
     # `{{` IS THE DIRECTIVE OPENER (PART 9 S19), never an attribute one, and the
@@ -13736,9 +14412,9 @@ contexts:
   # In running text a block attaches to the element it is glued to; behind a
   # space, a word or an escaped mark it is text.
   attached-attributes:
-    - match: '(?<=[\])>`*/}])(?<!\\.)\{(?={{opener_attr_rest}})'
+    - match: '(?<=[\])>`*/]|[=*/_~^,+#}-]\})(?<!\\[^`])\{(?={{opener_attr_rest}})'
       scope: punctuation.definition.attributes.begin.carve
-      push: attribute-block
+      push: [glued-attributes, attribute-block]
 
   # Attribute blocks alone on the first line of a quote or an item.
   attribute-run-line:

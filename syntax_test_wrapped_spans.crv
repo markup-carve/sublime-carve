@@ -38,3 +38,33 @@ c=} d
 - a {=b
 %%  ^^^ -markup.highlight.carve
 - c=} d
+
+Inline markup inside keeps its colors, and the closing brace comes first.
+
+a {=b
+[go](here) and *more* `=}`
+%% <- markup.highlight.carve meta.link.inline.carve
+%%             ^^^^^^ markup.highlight.carve markup.bold.carve
+%%                    ^^^^ markup.highlight.carve markup.raw.inline.carve
+c=} d
+%% <- markup.highlight.carve
+%%  ^ -markup.highlight.carve
+
+a {*b
+c *x*} d
+%%  ^^ markup.bold.carve
+%%     ^ -markup.bold.carve
+
+A list-shaped line is text in a paragraph, and an opener may stand alone.
+
+a {=b
+- c=} d
+%% <- markup.highlight.carve
+%%    ^ -markup.highlight.carve
+
+a {+
+inserted
+%% <- markup.inserted.critic.carve
++} b
+%% <- markup.inserted.critic.carve
+%% ^ -markup.inserted.critic.carve
