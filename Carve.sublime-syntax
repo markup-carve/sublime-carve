@@ -11133,7 +11133,7 @@ contexts:
       captures:
         1: punctuation.definition.raw.end.carve
       pop: true
-    - match: '\S.*'
+    - match: '^.*\n?'
       scope: markup.raw.block.carve
 
   item-heading:
