@@ -46,10 +46,11 @@ DOC_ESCAPE = r"^[ \t]*(\1\2*)\s*$"
 # Groups 1-6 (indent, bullet, ordered, definition, glued attribute block,
 # task) come first, so the fence is group 7 and its character group 8. The
 # attribute block is spelled as `lists` spells it: a quoted value may hold `}`.
+ATTRS = r"""\{(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^}"'\n])*\}"""
 # Only `A.` takes two spaces before a task, also behind its attributes.
 MARKER_LINE = (
-    r"^([ \t]*)(?!(?![A-Z]+\.)[^ \t\n{]+\{[^\n]*\}  \[[^\n]\] )(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
-    r"""(\{(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^}"'\n])*\})?"""
+    r"^([ \t]*)(?!(?![A-Z]+\.)[^ \t\n{]+(?:" + ATTRS + r")+  \[[^\n]\] )(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
+    r"((?:" + ATTRS + r")+)?"
     r" +((?:(?<=[^ \t] )|(?<=[A-Z]\.  )|(?<=\}  ))\[[ xX\-_>?/!]\] +)?((`)\8{2,}) ?"
 )
 MARKER_CAPTURES = [
@@ -69,8 +70,8 @@ BODY = r"^([ \t]+)((`)\3{2,}) ?"
 # not reach it.
 BODY_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)"
 
-# In a div on a marker line the body may stand left of the opener.
-ITEM_DIV_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?=\S)"
+# In a div on a marker line the body may stand left of the opener, an item not.
+ITEM_DIV_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?=\S)|^(?!\1)(?={{list_item_line}})"
 
 SPECIALS = set("\\.^$|?*+()[]{}")
 

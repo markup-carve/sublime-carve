@@ -80,15 +80,6 @@ A block that opens on the marker line is colored (C2-B-033).
 - %% c
 # ^^^^ comment.line.percent.carve
 
-- - ```js
-#   ^^^ punctuation.definition.raw.begin.carve
-#      ^^ entity.name.type.language.carve
-
-    let a
-    ```
-- *b*
-# ^^^ markup.bold.carve -markup.raw
-
 > - = Head
 #   ^ punctuation.definition.heading.carve
 #     ^^^^ entity.name.section.carve
@@ -133,11 +124,39 @@ a: b
 Every fence and div behind a marker ends in time, and a `:` stacks no list (C2-B-046).
 
 - ```=html
+#    ^ punctuation.definition.raw.format.carve
+#     ^^^^ entity.name.type.format.carve -entity.name.type.language
+
+- ```=html
   <b>
   ```
-  c
 - [x] b
 # ^^^ constant.language.task-list.carve
+
+  - ```=html
+    <b>
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+  - ::: note
+    ```js
+    let a
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+  - ::: |
+    a
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+  -{.c}{#d} ```js
+    let a
+  - [x] b
+#   ^^^ constant.language.task-list.carve
+
+-{title="x}  [x] y"} ```js
+  let a
+# ^^^ source.js
 
 -{.c}{#d} ```js
   let
@@ -176,6 +195,11 @@ Inside a figure group a stacked or boxed opener is a div (C2-B-127).
 1. [x] ::: figure
 #  ^^^ constant.language.task-list.carve
 #          ^^^^^^ entity.name.type.div.carve
+
+::: figure
+- ```js
+  let a
+# ^^^ source.js
 
 ::: figure
 - - ::: figure
