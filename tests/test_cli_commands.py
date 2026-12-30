@@ -456,6 +456,44 @@ class RenderToFile(unittest.TestCase):
         self.assertEqual(os.listdir(self.tmp), ["a.b.html"])
         self.assertEqual(self.read(), "old")
 
+    def test_cancel_removes_what_a_killed_shell_left(self):
+        def cancel(attempts):
+            queued = []
+            window = mock.Mock()
+            window.active_view.return_value.file_name.return_value = self.source
+            window.active_view.return_value.settings.return_value = {"carve_binary": "carve"}
+            command = carve.CarveBuildCommand(window)
+            command.run(args=["-t", "html"], to_file="html")
+            self.assertIn(os.path.basename(command.temp), command.calls[0]["shell_cmd"])
+            temp = command.temp
+            with mock.patch.object(
+                carve.sublime, "set_timeout_async", lambda fn, delay=0: queued.append(fn), create=True
+            ):
+                command.run(kill=True)
+                self.assertEqual(command.calls[-1], {"kill": True})
+                yield temp, queued
+                for _ in range(attempts):
+                    queued.pop(0)()
+                self.assertEqual(queued, [])
+                command.run(kill=True)
+                self.assertEqual(queued, [])
+
+        for temp, queued in cancel(1):
+            with open(temp, "w"):
+                pass
+        self.assertEqual(os.listdir(self.tmp), [])
+
+        # Windows refuses the removal while the process still holds the file.
+        busy = [PermissionError(), FileNotFoundError(), None]
+        with mock.patch.object(carve.os, "remove", side_effect=busy) as remove:
+            for temp, queued in cancel(3):
+                pass
+        self.assertEqual(remove.call_args_list, [mock.call(temp)] * 3)
+
+        # A finished render leaves nothing to remove, and the tries end.
+        for temp, queued in cancel(21):
+            pass
+
 
 class ImportWrites(unittest.TestCase):
     def setUp(self):

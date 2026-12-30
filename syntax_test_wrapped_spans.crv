@@ -1,0 +1,85 @@
+%% SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+a {=b
+%%^^ markup.highlight.carve punctuation.definition.highlight.carve
+c=} d
+%% <- markup.highlight.carve
+%%  ^ -markup.highlight.carve
+
+a {*b
+%%  ^ markup.bold.carve
+c*} {/b
+%%    ^ markup.italic.carve
+c/} {_b
+%%    ^ markup.underline.carve
+c_} {~b
+%%    ^ markup.strikethrough.carve
+c~} {^b
+%%    ^ markup.superscript.carve
+c^} {,b
+%%    ^ markup.subscript.carve
+c,} {+b
+%%    ^ markup.inserted.critic.carve
+c+} {-b
+%%    ^ markup.deleted.critic.carve
+c-} {#b
+%%    ^ comment.block.critic.carve
+c#} d
+%%  ^ -comment.block.critic.carve
+
+An opener with no closer in its paragraph is text.
+
+a {=b *x*
+%%^^^ -markup.highlight.carve
+%%    ^^^ markup.bold.carve
+
+c=} d
+
+- a {=b
+%%  ^^^ -markup.highlight.carve
+- c=} d
+
+Inline markup inside keeps its colors, and the closing brace comes first.
+
+a {=b
+[go](here) and *more* `=}`
+%% <- markup.highlight.carve meta.link.inline.carve
+%%             ^^^^^^ markup.highlight.carve markup.bold.carve
+%%                    ^^^^ markup.highlight.carve markup.raw.inline.carve
+c=} d
+%% <- markup.highlight.carve
+%%  ^ -markup.highlight.carve
+
+a {*b
+c *x*} d
+%%  ^^ markup.bold.carve
+%%     ^ -markup.bold.carve
+
+A list-shaped line is text in a paragraph, and an opener may stand alone.
+
+a {=b
+- c=} d
+%% <- markup.highlight.carve
+%%    ^ -markup.highlight.carve
+
+a {+
+inserted
+%% <- markup.inserted.critic.carve
++} b
+%% <- markup.inserted.critic.carve
+%% ^ -markup.inserted.critic.carve
+
+Of two openers with one closer the inner one counts, and code comes first.
+
+a {*b and {*c
+%%^^^^^^^^ -markup.bold.carve
+%%        ^^^ markup.bold.carve
+d*} e
+%% <- markup.bold.carve
+
+a {*b `c
+%%^^^ -markup.bold.carve
+%%    ^^ markup.raw.inline.carve
+d*} e` f
+%% <- markup.raw.inline.carve
+%%     ^ -markup.raw.inline.carve -markup.bold.carve
