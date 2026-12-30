@@ -149,6 +149,37 @@ Every fence and div behind a marker ends in time, and a `:` stacks no list (C2-B
   - [x] b
 #   ^^^ constant.language.task-list.carve
 
+- ::: |
+  a
+  :::
+
+---yaml
+#  ^^^^ entity.name.type.frontmatter.carve
+
+a: b
+---
+
+- [x] ::: |
+# ^^^ constant.language.task-list.carve
+#         ^ entity.name.type.line-block.carve
+
+  - [x] ```=html
+# ^ markup.list.unnumbered.carve
+#   ^^^ constant.language.task-list.carve -markup.raw
+#           ^^^^ entity.name.type.format.carve
+
+- [x] ```=html
+  <b>
+  ```
+- *b*
+# ^^^ markup.bold.carve
+
+-{.c} ```=html
+  <b>
+  ```
+- *b*
+# ^^^ markup.bold.carve
+
   -{.c}{#d} ```js
     let a
   - [x] b

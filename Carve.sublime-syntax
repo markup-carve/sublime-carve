@@ -11041,23 +11041,37 @@ contexts:
     - include: item-verbatim-blocks
 
   item-verbatim-blocks:
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] ))) +(:::+) +(\|)(?=[ \t]|$)'
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}(:::+) +\|(?:[ \t]|$))'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: markup.other.line-block.carve punctuation.definition.line-block.carve
-        6: markup.other.line-block.carve entity.name.type.line-block.carve
-      push: [item-line-block-body, sigil-further-words]
-    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] ))) +((`)\6{2,})(=)([^\s`~]+)\s*$'
+      push: [item-line-block-body, item-line-block-line]
+    - match: '^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:)(?= +(?!\[[^\n]\] )))(?={{item_rest}}((`)\6{2,})=[^\s`~]+\s*$)'
       captures:
         2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve
         3: markup.list.numbered.carve punctuation.definition.list.begin.carve
         4: markup.list.definition.carve punctuation.definition.list.begin.carve
-        5: markup.raw.block.carve punctuation.definition.raw.begin.carve
-        7: markup.raw.block.carve punctuation.definition.raw.format.carve
-        8: markup.raw.block.carve entity.name.type.format.carve
-      push: item-raw-body
+      push: [item-raw-body, item-raw-line]
+
+  item-line-block-line:
+    - include: item-openers
+    - match: '(:::+) +(\|)'
+      scope: markup.other.line-block.carve
+      captures:
+        1: punctuation.definition.line-block.carve
+        2: entity.name.type.line-block.carve
+      set: sigil-further-words
+
+  item-raw-line:
+    - include: item-openers
+    - match: '(`{3,})(=)([^\s`~]+)\s*$'
+      scope: markup.raw.block.carve
+      captures:
+        1: punctuation.definition.raw.begin.carve
+        2: punctuation.definition.raw.format.carve
+        3: entity.name.type.format.carve
+      pop: true
 
   item-line:
     - include: item-openers
@@ -11105,18 +11119,22 @@ contexts:
 
   item-line-block-body:
     - include: item-boundary
-    - match: '^(?=[ \t]*\5:*[ \t]*$)'
+    - match: '^[ \t]*(\5:*)[ \t]*$'
+      scope: markup.other.line-block.carve
+      captures:
+        1: punctuation.definition.line-block.carve
       pop: true
     - include: line-block-content
 
   item-raw-body:
-    - meta_content_scope: markup.raw.block.carve
     - include: item-boundary
     - match: '^[ \t]+(\5\6*)\s*$'
       scope: markup.raw.block.carve
       captures:
         1: punctuation.definition.raw.end.carve
       pop: true
+    - match: '\S.*'
+      scope: markup.raw.block.carve
 
   item-heading:
     - meta_scope: markup.heading.carve
