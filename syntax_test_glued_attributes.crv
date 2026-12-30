@@ -1,0 +1,52 @@
+%% SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+An attribute block attaches to the element it is glued to.
+
+text {.c}
+%%   ^^^^ -meta.attributes.carve
+
+text{.c} *a* {.c} \*{.c}
+%%  ^^^^ -meta.attributes.carve
+%%           ^^^^ -meta.attributes.carve
+%%                  ^^^^ -meta.attributes.carve
+
+*a*{.c} `a`{.c} :tada:{.c} [a](b){.c}{.d}
+%% ^^^^ meta.attributes.carve
+%%         ^^^^ meta.attributes.carve
+%%                    ^^^^ meta.attributes.carve
+%%                               ^^^^^^^^ meta.attributes.carve
+
+= Head {.c}
+%%     ^^^^ -meta.attributes.carve
+
+|{.c} a | b {.c} |={.d} c |
+%%^^ meta.attributes.carve
+%%          ^^^^ -meta.attributes.carve
+%%                 ^^^^ meta.attributes.carve
+
+A line of attributes leads the block below it.
+
+  {.c}
+%%^^^^ meta.attributes.carve
+  a
+
+> {.c}{.d}
+%%^^^^^^^^ meta.attributes.carve
+> a
+
+- {.c}
+%%^^^^ meta.attributes.carve
+  a
+
+The title of a link definition.
+
+[ref]: page.html "Title"
+%%               ^^^^^^^ meta.link.reference.definition.carve string.quoted.double.link-title.carve
+
+[ref]: page.html 'Ti*t*le' {.c}
+%%               ^^^^^^^^^ string.quoted.single.link-title.carve -markup.bold.carve
+%%                         ^^^^ meta.attributes.carve
+
+[ref]: page.html
+  "Title"
+  %% <- string.quoted.double.link-title.carve

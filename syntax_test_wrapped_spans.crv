@@ -1,0 +1,40 @@
+%% SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+a {=b
+%%^^ markup.highlight.carve punctuation.definition.highlight.carve
+c=} d
+%% <- markup.highlight.carve
+%%  ^ -markup.highlight.carve
+
+a {*b
+%%  ^ markup.bold.carve
+c*} {/b
+%%    ^ markup.italic.carve
+c/} {_b
+%%    ^ markup.underline.carve
+c_} {~b
+%%    ^ markup.strikethrough.carve
+c~} {^b
+%%    ^ markup.superscript.carve
+c^} {,b
+%%    ^ markup.subscript.carve
+c,} {+b
+%%    ^ markup.inserted.critic.carve
+c+} {-b
+%%    ^ markup.deleted.critic.carve
+c-} {#b
+%%    ^ comment.block.critic.carve
+c#} d
+%%  ^ -comment.block.critic.carve
+
+An opener with no closer in its paragraph is text.
+
+a {=b *x*
+%%^^^ -markup.highlight.carve
+%%    ^^^ markup.bold.carve
+
+c=} d
+
+- a {=b
+%%  ^^^ -markup.highlight.carve
+- c=} d

@@ -1,0 +1,49 @@
+%% SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+Blocks that open behind a footnote marker.
+
+[^1]: = Heading
+       more
+       %% <- markup.heading.carve entity.name.section.carve
+  text
+  %% <- -markup.heading.carve
+
+[^2]: - [x] item
+%%    ^ punctuation.definition.list.begin.carve
+%%      ^^^ constant.language.task-list.carve
+
+[^3]: > quote
+%%    ^ markup.quote.carve punctuation.definition.quote.carve
+
+[^4]: | a |
+  + b |
+  %% <- markup.table.continuation.carve
+
+[^5]: ```js
+  let a
+  %% <- markup.raw.block.fenced.code.carve source.js
+  ```
+  %% <- punctuation.definition.raw.end.carve
+  *b*
+  %% <- markup.bold.carve
+
+[^6]: ::: note
+  a
+  :::
+  %% <- punctuation.definition.div.carve
+
+[^7]: ::: |
+  a
+  :::
+  %% <- punctuation.definition.line-block.carve
+
+[^8]: ***
+%%    ^^^ punctuation.definition.thematic-break.carve
+
+[^9]: ```js
+*b*
+%% <- markup.bold.carve
+
+[^a]: text *b*
+%%    ^^^^ meta.footnote.definition.carve
+%%         ^^^ markup.bold.carve

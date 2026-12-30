@@ -860,13 +860,13 @@ class CarveLintCommand(ExecCommand):
             self.output_view.run_command("append", {"characters": notice, "force": True})
 
 
-def replace_output_command(command, output, windows=os.name == "nt"):
+def replace_output_command(command, output, windows=os.name == "nt", temp=None):
     """A shell command that writes the output of `command` to `output` once it succeeded.
 
     A plain redirect would empty an existing file before the command starts. A
     symlink, read-only or special file is written to, since a rename would replace it.
     """
-    temp = temp_sibling(output)
+    temp = temp or temp_sibling(output)
     exists = os.path.lexists(output)
     plain = os.path.isfile(output) and not os.path.islink(output)
     rename = not exists or (plain and os.access(output, os.W_OK))
@@ -886,15 +886,42 @@ def replace_output_command(command, output, windows=os.name == "nt"):
     return "trap %s EXIT; %s > %s%s && mv -f %s %s" % (cleanup, run, temp, chmod, temp, output)
 
 
+def remove_later(path, tries=20):
+    """Remove `path` once the killed process has let go of it, for up to two seconds."""
+
+    def attempt(left):
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            # The process may still be about to create it.
+            pass
+        except OSError:
+            if not left:
+                return
+        else:
+            return
+        if left:
+            sublime.set_timeout_async(lambda: attempt(left - 1), 100)
+
+    sublime.set_timeout_async(lambda: attempt(tries), 0)
+
+
 class CarveBuildCommand(ExecCommand):
     """The format and render builds: a carve subcommand over the current file.
 
     With `to_file`, the output goes to the sibling file with that extension.
     """
 
+    temp = None
+
     def run(self, kill=False, args=(), to_file=None, file_regex=LINT_FILE_REGEX, **kwargs):
         if kill:
-            return super().run(kill=True)
+            super().run(kill=True)
+            # cmd.exe has no trap, so a killed render leaves its file behind.
+            if self.temp:
+                remove_later(self.temp)
+                self.temp = None
+            return
 
         view = self.window.active_view()
         file_path = view.file_name() if view else None
@@ -911,7 +938,8 @@ class CarveBuildCommand(ExecCommand):
             if os.path.isdir(output):
                 sublime.error_message("Carve: cannot write %s, a folder has that name" % output)
                 return
-            shell_cmd = replace_output_command(command, output)
+            self.temp = temp_sibling(output)
+            shell_cmd = replace_output_command(command, output, temp=self.temp)
         else:
             shell_cmd = shell_join(command)
         options = {key: kwargs[key] for key in CarveLintCommand.FORWARDED if key in kwargs}

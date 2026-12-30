@@ -1,0 +1,138 @@
+%% SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+A code fence behind several markers ends at its closer.
+
+- - ```js
+    %% <- punctuation.definition.raw.begin.carve
+    %% ^^ entity.name.type.language.carve
+    let a
+    %% <- markup.raw.block.fenced.code.carve source.js
+    ```
+    %% <- punctuation.definition.raw.end.carve
+  - next
+  %% <- punctuation.definition.list.begin.carve
+
+An unclosed one ends at the last marker's column, and a second fence at
+another column keeps its own end.
+
+- - - ```js
+      let a
+      %% <- markup.raw.block.fenced.code.carve source.js
+    - *b*
+    %% <- punctuation.definition.list.begin.carve
+    %%^^^ markup.bold.carve
+
+- [x] - ```js
+        let a
+        %% <- markup.raw.block.fenced.code.carve source.js
+  - *b*
+  %% <- punctuation.definition.list.begin.carve
+  %%^^^ markup.bold.carve
+
+```js
+let a
+```
+%% <- punctuation.definition.raw.end.carve
+*b*
+%% <- markup.bold.carve
+
+- - ```=html
+    %% <- punctuation.definition.raw.begin.carve
+    %% ^ punctuation.definition.raw.format.carve
+    <b>
+    %% <- markup.raw.block.carve
+    ```
+  *b*
+  %% <- markup.bold.carve
+
+A line block behind several markers.
+
+- - ::: |
+    %% <- punctuation.definition.line-block.carve
+    %%  ^ entity.name.type.line-block.carve
+    a
+    :::
+    %% <- markup.other.line-block.carve punctuation.definition.line-block.carve
+
+A list-shaped line left of a fence in a div is code; a sibling item is not.
+
+- ::: note
+    ```yaml
+  - a: b
+  %% <- markup.raw.block.fenced.code.carve source.yaml
+    ```
+    %% <- punctuation.definition.raw.end.carve
+  :::
+  %% <- punctuation.definition.div.carve
+
+  - ::: note
+      ```yaml
+    - a: b
+    %% <- markup.raw.block.fenced.code.carve source.yaml
+  - *b*
+  %% <- punctuation.definition.list.begin.carve
+  %%^^^ markup.bold.carve
+
+The task box behind an uppercase marker with attributes takes two spaces.
+
+A.{.c}  [x] text
+%%      ^^^ constant.language.task-list.carve
+
+- A.{.c}  [x] text
+%%        ^^^ constant.language.task-list.carve
+
+> A.{.c}  [x] text
+%%        ^^^ markup.quote.carve constant.language.task-list.carve
+
+A.{.c}  [x] ::: note
+%%      ^^^ constant.language.task-list.carve
+%%          ^^^ punctuation.definition.div.carve
+    :::
+
+b.{.c}  [x] text
+%%      ^^^ -constant.language.task-list.carve
+
+A heading in an item goes on past the column of its mark.
+
+- = Hello
+   world
+   %% <- markup.heading.carve entity.name.section.carve
+  text
+  %%^^ -markup.heading.carve
+
+- [x] = Hello
+   text
+   %% <- -markup.heading.carve
+
+- [x] = Hello
+       world
+       %% <- markup.heading.carve entity.name.section.carve
+
+- = Hello
+    - item
+    %% <- punctuation.definition.list.begin.carve
+
+A continuation row needs a row above it.
+
+> | a |
+> + b |
+%%^ markup.quote.carve markup.table.continuation.carve keyword.operator.table.continuation.carve
+%%    ^ punctuation.separator.table.carve
+
+> text
+> + b |
+%%^^^^^ -markup.table.continuation.carve
+
+- | a |
+  + b |
+  %% <- markup.table.continuation.carve keyword.operator.table.continuation.carve
+
+- - | a |
+
+    | b |
+  + c |
+  %% <- -markup.table.continuation.carve
+
+- text
+  + b |
+  %% <- -markup.table.continuation.carve
