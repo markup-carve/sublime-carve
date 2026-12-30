@@ -170,14 +170,16 @@ a: b
 
 - [x] ```=html
   <b>
-# ^^^ markup.raw.block.carve
+ # <- markup.raw.block.carve
+  # <- markup.raw.block.carve
   ```
   *b*
 # ^^^ markup.bold.carve -markup.raw
 
 -{.c} ```=html
   <b>
-# ^^^ markup.raw.block.carve
+ # <- markup.raw.block.carve
+  # <- markup.raw.block.carve
   ```
   *b*
 # ^^^ markup.bold.carve -markup.raw
