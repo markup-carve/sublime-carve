@@ -130,6 +130,46 @@ a: b
 - [x] b
 # ^^^ constant.language.task-list.carve
 
+Every fence and div behind a marker ends in time, and a `:` stacks no list (C2-B-046).
+
+- ```=html
+  <b>
+  ```
+  c
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+-{.c}{#d} ```js
+  let
+  ```
+  c
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+- ::: note
+    ```js
+  let a
+# ^^^ source.js
+
+    ```
+  :::
+- [x] b
+# ^^^ constant.language.task-list.carve
+
+A.{.c}  [x] ```js
+#       ^^^ constant.language.task-list.carve
+#              ^^ entity.name.type.language.carve
+
+    ```
+
+- : ::: note
+#       ^^^^ -entity
+
+:: t
+: [x] ::: note
+# ^^^ -constant.language.task-list.carve
+#         ^^^^ -entity
+
 Inside a figure group a stacked or boxed opener is a div (C2-B-127).
 
 ::: figure

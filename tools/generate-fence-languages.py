@@ -46,10 +46,11 @@ DOC_ESCAPE = r"^[ \t]*(\1\2*)\s*$"
 # Groups 1-6 (indent, bullet, ordered, definition, glued attribute block,
 # task) come first, so the fence is group 7 and its character group 8. The
 # attribute block is spelled as `lists` spells it: a quoted value may hold `}`.
+# Only `A.` takes two spaces before a task, also behind its attributes.
 MARKER_LINE = (
-    r"^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
+    r"^([ \t]*)(?!(?![A-Z]+\.)[^ \t\n{]+\{[^\n]*\}  \[[^\n]\] )(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
     r"""(\{(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^}"'\n])*\})?"""
-    r" +((?:(?<=[^ \t] )|(?<=[A-Z]\.  ))\[[ xX\-_>?/!]\] +)?((`)\8{2,}) ?"
+    r" +((?:(?<=[^ \t] )|(?<=[A-Z]\.  )|(?<=\}  ))\[[ xX\-_>?/!]\] +)?((`)\8{2,}) ?"
 )
 MARKER_CAPTURES = [
     "2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve",
@@ -67,6 +68,9 @@ BODY = r"^([ \t]+)((`)\3{2,}) ?"
 # The body sits AT the opener's indent, so the boundary is a line that does
 # not reach it.
 BODY_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?![ \t]*$)(?!\1)"
+
+# In a div on a marker line the body may stand left of the opener.
+ITEM_DIV_ESCAPE = r"^[ \t]+(\2\3*)\s*$|^(?=\S)"
 
 SPECIALS = set("\\.^$|?*+()[]{}")
 
@@ -185,6 +189,8 @@ def render_containers():
     emit_container(lines, MARKER_LINE, MARKER_CAPTURES, 9, MARKER_ESCAPE)
     lines += ["", "  code-blocks-at-a-body-column:"]
     emit_container(lines, BODY, ["2: punctuation.definition.raw.begin.carve"], 4, BODY_ESCAPE)
+    lines += ["", "  code-blocks-in-an-item-div:"]
+    emit_container(lines, BODY, ["2: punctuation.definition.raw.begin.carve"], 4, ITEM_DIV_ESCAPE)
     emit_embeds(lines)
     lines.append(END)
     return "\n".join(lines) + "\n"
