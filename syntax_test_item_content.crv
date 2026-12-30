@@ -1,0 +1,111 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+Every task state, behind any marker and its attributes (C2-B-046).
+
+- [/] a
+# ^^^ constant.language.task-list.carve
+
+- [!] a
+# ^^^ constant.language.task-list.carve
+
+1. [x] a
+#  ^^^ constant.language.task-list.carve
+
+-{.c} [x] a
+# ^^ entity.other.attribute-name.class.carve
+#     ^^^ constant.language.task-list.carve
+
+-{.c}{#d} [x] a
+#     ^^ entity.other.attribute-name.id.carve
+#         ^^^ constant.language.task-list.carve
+
+> - [x] a
+# ^ punctuation.definition.list.begin.carve
+#   ^^^ constant.language.task-list.carve
+
+- - [x] a
+#   ^^^ constant.language.task-list.carve
+
+- [x] [x] a
+# ^^^ constant.language.task-list.carve
+#     ^^^ -constant.language.task-list.carve
+
+-   [x] a
+#   ^^^ -constant.language.task-list.carve
+
+- [y] a
+# ^^^ -constant.language.task-list.carve
+
+A block that opens on the marker line is colored (C2-B-033).
+
+- = Head *b*
+# ^ punctuation.definition.heading.carve
+#   ^^^^ entity.name.section.carve
+#        ^^^ markup.bold.carve
+
+- 1. a
+# ^^ punctuation.definition.list.begin.carve
+
+- a.b
+# ^^^ -punctuation.definition.list.begin.carve
+
+- | a | b |
+# ^ punctuation.separator.table.carve
+#     ^ punctuation.separator.table.carve
+#         ^ punctuation.separator.table.carve
+
+- ::: note "T"
+# ^^^ punctuation.definition.div.carve
+#     ^^^^ entity.name.type.admonition.carve
+#          ^^^ string.quoted.double.div-title.carve
+
+- ::: figure
+#     ^^^^^^ entity.name.type.figure-group.carve
+
+- :: T
+# ^^ punctuation.definition.list.begin.carve
+
+- ***
+# ^^^ punctuation.definition.thematic-break.carve
+
+- > a
+# ^ punctuation.definition.quote.carve
+
+- %% c
+# ^^^^ comment.line.percent.carve
+
+- - ```js
+#   ^^^ punctuation.definition.raw.begin.carve
+#      ^^ entity.name.type.language.carve
+
+    let a
+    ```
+- *b*
+# ^^^ markup.bold.carve -markup.raw
+
+> - = Head
+#   ^ punctuation.definition.heading.carve
+#     ^^^^ entity.name.section.carve
+
+> - | a |
+#   ^ punctuation.separator.table.carve
+#       ^ punctuation.separator.table.carve
+
+:: a
+: = Head
+# ^ punctuation.definition.heading.carve
+
+A div that opens on a marker line closes on its own run.
+
+- ::: note
+  ---
+
+  x
+  :::
+  *b*
+- c
+
+d
+
+---yaml
+#  ^^^^ entity.name.type.frontmatter.carve

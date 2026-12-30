@@ -49,13 +49,13 @@ DOC_ESCAPE = r"^[ \t]*(\1\2*)\s*$"
 MARKER_LINE = (
     r"^([ \t]*)(?:([-*])|([0-9]+[.)]|{{alpha_marker}}|\.)|(:))"
     r"""(\{(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[^}"'\n])*\})?"""
-    r" +(\[[ xX\-_>?]\] +)?((`)\8{2,}) ?"
+    r" +(\[[ xX\-_>?/!]\] +)?((`)\8{2,}) ?"
 )
 MARKER_CAPTURES = [
     "2: markup.list.unnumbered.carve punctuation.definition.list.begin.carve",
     "3: markup.list.numbered.carve punctuation.definition.list.begin.carve",
     "4: markup.list.definition.carve punctuation.definition.list.begin.carve",
-    "5: meta.attributes.carve",
+    "5: meta.attributes.carve entity.other.attribute-name.carve",
     "6: constant.language.task-list.carve",
     "7: punctuation.definition.raw.begin.carve",
 ]
