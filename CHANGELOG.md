@@ -9,6 +9,32 @@ Releases before 0.1.8 are described on the
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-30
+
+Many constructs that showed as plain text are colored, the format and render builds run the configured `carve`, and a failed render or import keeps the file it would replace.
+
+### Fixes
+
+- Blocks behind list markers, footnote markers and quotes get their colors: code fences, raw blocks, line blocks, divs, headings, tables, nested items and task boxes. Blocks behind several markers end at the last one (#156, #158).
+- Highlight, strikethrough, superscript, subscript, math, image and link brackets, attribute values and fence titles use scopes that the stock color schemes style. They showed in the default text color (#156).
+- Table rows with row attributes or a comment behind them are colored, and so are `+` continuation rows, also in quotes and list items (#156, #158).
+- Inline markup, links and images no longer run across the border of a table cell, and an escaped pipe is not colored as one (#150, #155).
+- A braced span such as `{=text=}` is colored when it closes up to five lines further down, and the title of a link definition is colored as a whole (#158).
+- An attribute block is colored only where it attaches to something. In `text {.c}` it is text (#158).
+- A backtick without a partner in its paragraph is text (#150).
+- A figure opener inside very wide divs keeps its place in the figure group, also beside wider and narrower siblings (#143, #144, #147, #148).
+- Formatting with an empty or invalid `carve_binary` is refused. Before, it could run another program over the buffer (#149).
+- Importing over an existing `.crv` file replaces it in one step, also behind a symlink, so a full disk keeps the old file. Messages from the import are shown (#149, #155).
+- "Render HTML to file" replaces the old file only after the render succeeded. Canceling it leaves no temporary file (#151, #158).
+- With `carve_lint_include_root` set to `false`, the Lint builds no longer follow includes. Lint Project opens the right file for a finding in an included file (#152).
+- **Carve: Go to Cross-Reference Target** finds the heading that Carve links, also with punctuation, accents, repeated ids, and in quotes and list items (#153, #155).
+
+### Improvements
+
+- Every build uses `carve_binary`, and a value in the project settings takes effect (#151).
+- The `tabs` completion inserts the quoted title that the extension needs, and `caution` and `important` are labeled as divs (#150).
+- The package no longer ships its test files and generators, which cuts the download (#159).
+
 ## [0.2.2] - 2026-12-19
 
 The syntax reads the Carve 0.2.3 opener attributes and keeps colon closers inside their containers, and the Lint builds can turn lint rules on or off.

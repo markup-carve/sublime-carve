@@ -1,0 +1,18 @@
+Carve 0.2.3
+===========
+
+Fixes
+  - Many constructs that showed as plain text are colored: blocks behind
+    list and footnote markers, table rows with attributes, continuation
+    rows, and spans that wrap over a line.
+  - Highlight, strikethrough, sub- and superscript, math and link brackets
+    use scopes that the stock color schemes style.
+  - A failed render or import keeps the file it would replace, and messages
+    from an import are shown.
+  - With "carve_lint_include_root": false the Lint builds no longer follow
+    includes.
+  - Go to Cross-Reference Target finds the heading that Carve links.
+
+Improvements
+  - Every build runs the executable in carve_binary, and a value in the
+    project settings takes effect.
