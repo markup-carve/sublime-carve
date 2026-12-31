@@ -34,6 +34,7 @@ Many constructs that showed as plain text are colored, the format and render bui
 - Every build uses `carve_binary`, and a value in the project settings takes effect (#151).
 - The `tabs` completion inserts the quoted title that the extension needs, and `caution` and `important` are labeled as divs (#150).
 - The package no longer ships its test files and generators, which cuts the download (#159).
+- The Lint, render and import commands are tested with Carve 0.2.4 (#159).
 
 ## [0.2.2] - 2026-12-19
 
