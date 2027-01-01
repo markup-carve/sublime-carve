@@ -162,6 +162,7 @@ NESTED = (
     ("> ```\n> # A\n> ```\n\n# A", {"A": 4}), ("> %%%\n> # A\n> %%%\n> # A", {"A": 3}), ("> - ```js\n>   # A\n>   ```\n>   # A", {"A": 3}),
     ("> ```\n# A", {"A": 1}), ("> %%%\n> x\n%%%\n> # A", {"A": 3}), ("- a\n\n      %%%\n  # A\n  %%%\n  # A", {"A": 5}),
     ("---\n# A\n---\n# A", {"A": 3}), ("x\n\n---yaml\n# A\n---\n# A", {"A": 5}), ("x\n---yaml\n# A", {}),
+    ("---\ndescription: |\n  ---\n  # sample\n---\n# Real", {"Real": 5}), ("x\n\n---yaml\n# A\n\t---\n# B\n---\n# C", {"C": 7}),
     # A list marker, a fence, a row or a break ends the text.
     ("- a\n  - # A\n- # B", {"A": 1, "B": 2}), ("> - a\n- # A", {}), ("a\n- # A\n\n- b\n  5. # B\n  1. # C", {"C": 5}),
     ("- ::: note\n  a\n  - # A\n\n  # B", {"B": 4}), ("- a\n  | b |\n  # A", {"A": 2}), ("a\n***\n# A", {"A": 2}),

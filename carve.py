@@ -331,7 +331,7 @@ class BlockReader:
         owned, at, base = self.owners(line)
         rest, inside = line[at:], owned == len(self.stack)
         if self.open == "fence":
-            closes = rest == "---" if self.fence == "---" else rest.startswith(self.fence) and not rest.strip(self.fence[0])
+            closes = line == "---" if self.fence == "---" else rest.startswith(self.fence) and not rest.strip(self.fence[0])
             # Only a comment block closes on a line of another container (C2-B-109).
             if closes and (inside or self.fence[0] == "%"):
                 if self.fence[0] == "`":
