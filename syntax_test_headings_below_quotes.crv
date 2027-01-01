@@ -1,0 +1,37 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+An open paragraph in a quote takes a heading, a quote mark and an attribute
+line as text, behind the quote mark or not (C2-B-024).
+
+> a
+> ## b
+# <- markup.quote punctuation.definition.quote
+# ^^ -markup.heading
+
+> a
+> {.b}
+# ^^^^ -meta.attributes
+
+- > a
+  ## b
+# ^^ -markup.heading
+
+> - a
+>   ## b
+#   ^^ -markup.heading
+
+> a
+>
+> ## b
+# ^^ markup.heading punctuation.definition.heading
+
+> # a
+> ## b
+# ^^ markup.heading punctuation.definition.heading
+
+> a
+> ```
+> b
+> ```
+> ## c
+# ^^ markup.heading punctuation.definition.heading
