@@ -49,7 +49,7 @@ ITEM_RE = re.compile(
 )
 TERM_RE = re.compile(r"::? +(?=\S)")
 NOTE_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]: +(?=\S)")
-NOTE_MARK_RE = re.compile(r"(?<!\\)\[\^((?:\\.|[^\[\]\\])+)\]")
+NOTE_MARK_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?!\{\s*\})(?:" + ATTR_BLOCK + r")+$")
 # A line at column 0 that starts with a word and with no list marker.
@@ -64,6 +64,8 @@ BREAK_RE = re.compile(r"\*{3,}$")
 FRONTMATTER_RE = re.compile(r"---(?P<format> ?[0-9A-Za-z]+)?$")
 # The engine reads deeper markers as text (C2-B-190), at half of this for items: a list counts as well.
 MAX_DEPTH = 200
+# What holds no id or mark, and takes no attributes unless it is a code span.
+OPAQUE_RE = re.compile(r"(?P<run>`+)(?!`)[\s\S]*?(?<!`)(?P=run)(?!`)|\\[ -/:-@\[-`{-~]|(?<!\S)%%.*|\{%(?:(?!\{%)[\s\S])*?%\}|</#[^>\s]+>")
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
 LITERAL_SCOPES = "markup.raw, markup.other.math, comment, meta.frontmatter"
@@ -251,11 +253,11 @@ class BlockReader:
     def __init__(self, lines):
         self.headings = []
         self.ids = set()
-        # The rows whose text may hold an id or a footnote mark, with the footnote around them.
-        self.text_rows = []
+        # The lines of each text with the key of the footnote around it.
+        self.texts = []
         self.notes = set()
         self.stack = [Container("")]
-        # What the next line may continue: "text", a Heading, or "fence", a body that is not read.
+        # What the next line may continue: "text", a Heading, "term", or "fence", a body that is not read.
         self.open = None
         self.column = self.fence = None
         # The id of the attribute lines directly above, "" if they set none.
@@ -271,9 +273,11 @@ class BlockReader:
                 if PLAIN_RE.match(line):
                     if self.pending:
                         self.ids.add(self.pending)
+                    if self.open == "text":
+                        self.texts[-1][1].append(line)
+                    else:
+                        self.texts.append((None, [line]))
                     self.open, self.pending, self.blank = "text", None, False
-                    if "{" in line or "[^" in line:
-                        self.text_rows.append((row, None))
                     continue
             self.read(row, line.rstrip(" \t\r"))
 
@@ -291,7 +295,7 @@ class BlockReader:
                 return
             if inside:
                 if self.fence[0] == ":":
-                    self.text_rows.append((row, self.note()))
+                    self.texts.append((self.note(), [rest]))
                 return
             self.open = None
         comment = rest[:1] == "%" and COMMENT_RE.match(rest)
@@ -311,9 +315,7 @@ class BlockReader:
             return
         if self.open and (self.open == "text" or inside and at - base > self.column):
             if not self.interrupts(rest, at - base, owned):
-                self.text_rows.append((row, self.note()))
-                if self.open != "text":
-                    self.open.parts.append(rest)
+                self.texts[-1][1].append(rest)
                 return
         self.open = None
         if not inside:
@@ -395,8 +397,8 @@ class BlockReader:
                 self.stack[-1].terms = column
                 if rest[1] == ":":
                     # A term runs on like a heading (C2-B-234).
-                    self.open, self.column = Heading(row, rest, None, None), column
-                    self.text_rows.append((row, self.note()))
+                    self.open, self.column = "term", column
+                    self.texts.append((self.note(), [rest[TERM_RE.match(rest).end():]]))
                     return
                 self.stack.append(Container("=", column))
                 at += TERM_RE.match(rest).end()
@@ -419,7 +421,7 @@ class BlockReader:
         if heading:
             self.open, self.column = Heading(row, rest[heading.end():], own_id, self.note()), column
             self.headings.append(self.open)
-            self.text_rows.append((row, self.note()))
+            self.texts.append((self.note(), self.open.parts))
         elif rest.startswith("%%%"):
             self.open, self.fence = "fence", rest[:len(rest) - len(rest.lstrip("%"))]
         elif fence:
@@ -433,7 +435,7 @@ class BlockReader:
                 if attrs.end() == len(rest):
                     self.reserve(attrs.group(0))
         else:
-            self.text_rows.append((row, self.note()))
+            self.texts.append((self.note(), [rest]))
             if not (rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "*" and BREAK_RE.match(rest)):
                 self.open = "text"
 
@@ -461,37 +463,39 @@ def note_key(label):
     return " ".join(label.split())
 
 
-def note_order(view, lines, rows):
+def visible_texts(blocks):
+    """Each text that may hold an id or a footnote mark, without its code and comments."""
+    for note, parts in blocks.texts:
+        text = "\n".join(parts)
+        if "{" in text or "[^" in text:
+            yield note, OPAQUE_RE.sub(lambda match: "`" if match.group("run") else ".", text)
+
+
+def note_order(texts):
     """The keys of the footnotes that are referenced, in the order of their numbers (C2-H-087)."""
     marks = {}
-    for row, note in rows:
-        if "[^" not in lines[row]:
-            continue
-        definition = NOTE_RE.match(lines[row])
-        for mark in NOTE_MARK_RE.finditer(lines[row], definition.end() if definition else 0):
-            if not view.match_selector(view.text_point(row, mark.start()), LITERAL_SCOPES):
-                marks.setdefault(note, []).append(note_key(mark.group(1)))
-    order = list(dict.fromkeys(marks.get(None, ())))
+    for note, text in texts:
+        marks.setdefault(note, []).extend(note_key(mark) for mark in NOTE_MARK_RE.findall(text))
+    # The marks inside a footnote count after those of the text and of the footnotes before it.
+    order = [None]
+    numbered = set(order)
     for note in order:
-        order.extend(key for key in dict.fromkeys(marks.get(note, ())) if key not in order)
-    return order
+        for key in marks.get(note, ()):
+            if key not in numbered:
+                numbered.add(key)
+                order.append(key)
+    return order[1:]
 
 
-def inline_ids(view, lines, rows):
-    """The ids written behind inline elements in these rows."""
+def inline_ids(texts):
+    """The ids written behind inline elements."""
     ids = set()
-    for row, _ in rows:
-        line = lines[row]
-        if "{" not in line or ("#" not in line and "id=" not in line):
-            continue
-        link = line.find("](")
-        for run in ATTR_RUN_RE.finditer(line):
-            before = line[run.start() - 1:run.start()]
-            if not before or before not in ELEMENT_END or before == ")" and not 0 <= link < run.start():
-                continue
-            found = block_id(run.group(0))
-            if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
-                ids.add(found)
+    for _, text in texts:
+        link = text.find("](")
+        for run in ATTR_RUN_RE.finditer(text):
+            before = text[run.start() - 1:run.start()]
+            if before and before in ELEMENT_END and (before != ")" or 0 <= link < run.start()):
+                ids.add(block_id(run.group(0)))
     return ids
 
 
@@ -501,9 +505,9 @@ def heading_ids(view):
     An explicit `{#id}` attribute line binds to the heading below it. Any other
     heading takes its slug, or the first free `slug-2`, `slug-3` and so on.
     """
-    lines = view.substr(sublime.Region(0, view.size())).split("\n")
-    blocks = BlockReader(lines)
-    taken = blocks.ids | inline_ids(view, lines, blocks.text_rows)
+    blocks = BlockReader(view.substr(sublime.Region(0, view.size())).split("\n"))
+    texts = list(visible_texts(blocks))
+    taken = blocks.ids | inline_ids(texts)
     ids = {}
     suffixes = {}
     generated = {}
@@ -515,7 +519,7 @@ def heading_ids(view):
     headings = generated.pop(None, [])
     if generated:
         # The headings of a footnote are numbered last, those of an unused one not at all (C2-H-025).
-        for note in note_order(view, lines, blocks.text_rows):
+        for note in note_order(texts):
             headings += generated.get(note, [])
     for heading in headings:
         slug = unique = slugify(plain_text("\n".join(heading.parts)))

@@ -181,6 +181,9 @@ NESTED = (
     ("[^1]: # A\n\n# A\n\nx[^1]", {"A": 2, "A-2": 0}), ("[^1]: a\n\n  # A\n\n# A", {"A": 4}), ("[^1]: a\n  # A\n\nx[^1]", {}),
     ("x[^y] [^x]\n\n[^x]: # A\n\n[^y]: # A\n\n  [^z]\n\n[^z]: # A\n\n# A", {"A": 10, "A-2": 4, "A-3": 2, "A-4": 8}),
     ("[^1]: {#A}\n  # B\n\n# A\n\nx[^1]", {"A": 1, "A-2": 3}), ("x[^1]\n\n- [^1]: # A", {}), ("[^1]: # A\n[^1]: # B\n\nx[^1]", {"A": 0}),
+    # No id or footnote mark stands in code, in a comment or behind an escape.
+    ("`[x]{#A}` b\n\n# A", {"A": 2}), ("a `b\nc [x]{#A}` d\n\n# A", {"A": 3}), ("a %% [x]{#A}\n\n# A", {"A": 2}), ("\\*{#A} b\n\n# A", {"A": 2}),
+    ("``a`b``{#A} c\n\n# A", {"A-2": 2}), ("[a\nb]{#A} c\n\n# A", {"A-2": 3}), ("`[^1]` b\n\n[^1]: # A", {}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 
@@ -296,6 +299,10 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(heading_ids("> {#o}\n> # A", headings={(1, 2)}), {"o": 1})
         self.assertEqual(heading_ids("{#o}\n- # A", items={(1, 0)}), {"A": 1})
         self.assertEqual(heading_ids("- {#o}\n  # A", headings={(1, 2)}), {"o": 1})
+
+    def test_an_id_counts_where_the_syntax_still_sees_a_comment(self):
+        text = "- %%%\n  x\n  %%%\n\n[x]{#A} b\n\n# A"
+        self.assertEqual(heading_ids(text, literal={(4, 3)}), {"A-2": 6})
 
     def test_an_id_outside_its_item_is_not_reserved(self):
         for text in ("- {#A}", "- {#A}\ntext\n", "- {#A}\n%% c", "- {#A}\n  {.x}",
