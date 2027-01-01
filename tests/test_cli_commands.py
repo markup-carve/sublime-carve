@@ -155,6 +155,13 @@ SLUGS = (
 
 # Documents and the ids of their headings with the row of each.
 NESTED = (
+    ("{$v}: r[^a]\n\nUse {{ $v }}\n\n[^a]: {#x}\n  # A", {"x": 5}),
+    ("{$v}: r[^a]\n\n[^a]: {#x}\n  # A", {}),
+    ("{$v}: {{ $w }}\n\n{$w}: r[^a]\n\nUse {{ $v }}\n\n[^a]: # A", {"A": 6}),
+    ("{$v}: {{ $v }}\n\nUse {{ $v }}\n\n# A", {"A": 4}),
+    ("> {#x}\n%% #region a\n# A", {"A": 2}),
+    ("![photo][^n]\n\n[^n]: # Note", {"Note": 2}),
+    ("<https://[::1]/{user}>{#A}\n\n# A", {"A": 2}),
     # Text takes the heading line below it as a lazy line.
     ("> text\n> # A\n\n# B", {"B": 3}), ("- text\n  # A\n\n  # B", {"B": 3}), ("- text\n# A\n\n# B", {"B": 3}),
     ("> - a\n>   b\n> # A\n>\n> # B", {"B": 4}), ("- ::: note\n  a\n # A\n\n# B", {"B": 4}),

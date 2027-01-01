@@ -14772,7 +14772,7 @@ contexts:
       set: quote-line
     - match: '(?=!\[|\$\$`|\[\^?[^\]\n]+\]: |\{|%%|`{3}|\^ |\+[ \t]*$|$)'
       set: quote-line
-    - match: '(?<!  |  > |^ > |> > )(?=\S)'
+    - match: '(?<!  |  > |^ > )(?=\S)'
       set: [quote-prose, quote-line]
     # Indented text may belong to a term or an item above it.
     - match: '(?=\S)'
@@ -14789,11 +14789,10 @@ contexts:
       pop: true
 
   quote-prose-line:
-    - match: '^[ \t]*(>)(?= )'
+    - match: '[ \t]*(>)(?= )'
       scope: markup.quote.carve
       captures:
         1: punctuation.definition.quote.carve
-      set: quote-line
     - match: ''
       set: quote-line
 

@@ -72,3 +72,11 @@ Every mark of a nested quote keeps its color.
 > > b
 # <- punctuation.definition.quote
 # ^ punctuation.definition.quote
+
+A heading line below the prose of a nested quote is its text.
+
+> > a
+> > ## b
+# <- punctuation.definition.quote
+# ^ punctuation.definition.quote
+#   ^^^^ - markup.heading

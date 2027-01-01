@@ -61,11 +61,11 @@ LINK_DEFINITION_RE = re.compile(
 LINK_TAIL_RE = re.compile(r"(?:(?:%s)(?: (?=\{)|$))?(?P<attrs>%s)?$" % (QUOTED, ATTR_BLOCK))
 ABBREVIATION_RE = re.compile(r"\*\[[0-9A-Za-z]+\]: +\S")
 SNIPPET_RE = re.compile(
-    r"\{\$[0-9A-Za-z_][-0-9A-Za-z_]*(?: +(?!#|[Ii][Dd]=)%s)* *\}(?:%s)*: +(?P<value>\S.*)" % (ATTR_PART, ATTR_BLOCK)
+    r"\{\$(?P<name>[0-9A-Za-z_][-0-9A-Za-z_]*)(?: +(?!#|[Ii][Dd]=)%s)* *\}(?:%s)*: +(?P<value>\S.*)" % (ATTR_PART, ATTR_BLOCK)
 )
 NAME = "(?:[A-Za-z](?:[-0-9A-Za-z_]*[0-9A-Za-z])?|_[-0-9A-Za-z_]*[0-9A-Za-z])"
 DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::" + NAME + r"\[.*\](?P<attrs>(?:" + ATTR_BLOCK + r")*)$")
-NOTE_MARK_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]")
+MARK_OR_USE_RE = re.compile(r"\{\{ +[$]([0-9A-Za-z_][-0-9A-Za-z_]*) +\}\}|\[\^((?:\\.|[^\[\]\\])+)\]")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) [ \t]*(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+$")
 # A line at column 0 that starts with a word and with no list marker.
@@ -102,6 +102,7 @@ LABEL = r"(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*"
 PARENTHESES = r"\([^\s()]*\)"
 for _ in range(6):
     PARENTHESES = r"\((?:[^\s()\\]|\\[()\\]?|%s)*\)" % PARENTHESES
+URL_CHARACTER = r"[-0-9A-Za-z._~:/?#\[\]@!$&'()*+,;=%]|[^\x00-\x9f\s]"
 LINK_TAIL = r"\((?:[^\s()\\]|\\[()\\]?|%s)*(?: (?:%s) *)?\)" % (PARENTHESES, QUOTED)
 # What holds no id and no footnote mark of its own, each with the attributes behind it (C2-I-043).
 # No element takes those behind an escape, a comment or a cross-reference.
@@ -111,11 +112,11 @@ HIDDEN_RE = re.compile(
         r"(?:\\[ -/:-@\[-`{-~]|\{%%(?:(?!\{%%)[\s\S])*?%%\}|</#[^>\s]+>)(?:%(run)s)?|(?<!\S)%%%%.*",
         r"(?P<block>%(run)s)",
         r"(?:(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])|(?P<code>`+)(?!`)(?:(?!\n%%%%)[\s\S])*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?"
-        r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<(?:[A-Za-z][-+.0-9A-Za-z]*:[^\s<>]*|[^\s<>\[\]]*@[^\s<>\[\]]*)>"
-        r"|!\[%(label)s\](?:%(tail)s|\[[^\[\]]*\])|(?P<tail>(?<=\])%(tail)s))"
+        r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<(?:[A-Za-z][-+.0-9A-Za-z]*:(?:%(url)s)+|[^\s<>\[\]]*@[^\s<>\[\]]*)>"
+        r"|!\[%(label)s\](?:%(tail)s|\[(?!\^)[^\[\]]*\])|(?P<tail>(?<=\])%(tail)s))"
         r"(?P<attrs>%(run)s)?",
         r"(?P<plain>[\[\]]|`+)",
-    )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL} + ")"
+    )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL, "url": URL_CHARACTER} + ")"
 )
 # Inline forms whose heading text differs from their source; the rest differs
 # only in punctuation, which a slug drops.
@@ -290,6 +291,13 @@ class Note(Container):
         self.key = key
 
 
+class Snippet:
+    """Stands for the footnote key of a snippet value, whose marks count where the snippet is used."""
+
+    def __init__(self, name):
+        self.name = name
+
+
 class Heading:
     def __init__(self, row, text, own_id, note):
         self.row, self.parts, self.own_id, self.note = row, [text], own_id, note
@@ -376,7 +384,7 @@ class BlockReader:
         above, self.blank = self.blank, not rest
         if self.blank or comment:
             self.open = None
-            if self.blank:
+            if self.blank or owned < len(self.stack):
                 self.pending = None
             del self.stack[owned:]
             return
@@ -604,7 +612,8 @@ class BlockReader:
                 own_id = block_id(link.group("attrs") or "") or own_id
             elif rest[0] == "{":
                 # Its ids count here, its footnotes where it is used.
-                note, value = False, [SNIPPET_RE.match(rest).group("value")]
+                snippet = SNIPPET_RE.match(rest)
+                note, value = Snippet(snippet.group("name")), [snippet.group("value")]
             self.column = 0
             self.texts.append((note, value))
         elif rest[0] in "{:" and DIRECTIVE_RE.match(rest):
@@ -704,9 +713,24 @@ def inline_text(text, ids):
 
 def note_order(texts):
     """The keys of the footnotes that are referenced, in the order of their numbers (C2-H-087)."""
-    marks = {}
+    marks, snippets, used = {}, {}, {}
     for note, text in texts:
-        marks.setdefault(note, []).extend(note_key(mark) for mark in NOTE_MARK_RE.findall(text))
+        if isinstance(note, Snippet):
+            snippets.setdefault(note.name, text)
+
+    def keys(text, depth=0):
+        for use, mark in MARK_OR_USE_RE.findall(text):
+            if mark:
+                yield note_key(mark)
+            elif use in snippets and depth < 16:
+                if use not in used:
+                    used[use] = ()  # For a snippet that uses itself.
+                    used[use] = list(dict.fromkeys(keys(snippets[use], depth + 1)))
+                yield from used[use]
+
+    for note, text in texts:
+        if not isinstance(note, Snippet):
+            marks.setdefault(note, []).extend(keys(text))
     # The marks inside a footnote count after those of the text and of the footnotes before it.
     order = [None]
     numbered = set(order)
@@ -727,7 +751,8 @@ def heading_ids(view):
     blocks = BlockReader(view.substr(sublime.Region(0, view.size())).split("\n"))
     taken = blocks.ids
     texts = [(note, "\n".join(parts)) for note, parts in blocks.texts]
-    texts = [(note, inline_text(text, taken)) for note, text in texts if "{" in text or "[^" in text]
+    texts = [(note, inline_text(text, taken)) for note, text in texts
+             if "{" in text or "[^" in text or isinstance(note, Snippet)]
     ids = {}
     suffixes = {}
     generated = {}
