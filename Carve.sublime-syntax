@@ -14627,16 +14627,17 @@ contexts:
       push: quote-item-below-2
     - match: '^(?=[ \t]*(?:> ){3}(?:[-*]|[0-9]+[.)]|{{alpha_marker}}|\.) +\S)'
       push: quote-item-below-3
-    - match: '^([ \t]*>(?: [ \t]*>)*) [ \t]*(%{3,})[^\n]*$'
+    # Deeper in a container, only its column would tell where the comment ends.
+    - match: '^(>) (%{3,})[^\n]*$'
       scope: markup.quote.carve comment.block.carve
       push:
         - meta_content_scope: markup.quote.carve comment.block.carve
-        - match: '^\1 [ \t]*\2%*[ \t]*$'
+        - match: '^> [ \t]*\2%*[ \t]*$'
           scope: markup.quote.carve comment.block.carve
           pop: true
-        - match: '^(?!\1(?: |$))'
+        - match: '^(?!>(?: |$))'
           pop: true
-        - match: '^[ \t]*>(?: [ \t]*>)*(?= |$)'
+        - match: '^>'
           scope: punctuation.definition.quote.carve
     - match: '^([ \t]*>(?: [ \t]*>)*) [ \t]*((`)\3{2,})[^\n]*$'
       scope: markup.quote.carve markup.raw.block.carve
@@ -14807,11 +14808,6 @@ contexts:
 
   quote-item-blocks:
     - meta_scope: markup.quote.carve
-    - match: '(%{3,})[^\n]*$'
-      scope: comment.block.carve
-      captures:
-        1: punctuation.definition.comment.carve
-      set: quote-item-comment
     - match: '[ \t]+'
     - match: '(?={{upper_box_item}})'
       set: quote-item-upper-box
@@ -14980,11 +14976,6 @@ contexts:
       pop: true
     - match: '(?=> +\S)'
       set: quote-blocks
-    - match: '(%{3,})[^\n]*$'
-      scope: comment.block.carve
-      captures:
-        1: punctuation.definition.comment.carve
-      set: item-comment
     - match: '%%(?!%).*$'
       scope: comment.line.percent.carve
       pop: true
@@ -14992,32 +14983,6 @@ contexts:
       pop: true
     - match: '(?=\S)'
       set: item-prose
-
-  # A comment block that opens on a marker line ends at its closing fence or
-  # with its container.
-  item-comment:
-    - meta_content_scope: comment.block.carve
-    - match: '^[ \t]*\1%*[ \t]*$'
-      scope: comment.block.carve punctuation.definition.comment.carve
-      pop: true
-    - match: '^(?=[^ \t\n])'
-      pop: true
-
-  footnote-comment:
-    - meta_content_scope: comment.block.carve
-    - match: '^[ \t]*\5%*[ \t]*$'
-      scope: comment.block.carve punctuation.definition.comment.carve
-      pop: true
-    - match: '^(?=[^ \t\n])'
-      pop: true
-
-  quote-item-comment:
-    - meta_content_scope: markup.quote.carve comment.block.carve
-    - match: '^[ \t]*(?:> ?)+[ \t]*\1%*[ \t]*$'
-      scope: markup.quote.carve comment.block.carve
-      pop: true
-    - match: '^(?![ \t]*>)'
-      pop: true
 
   # An open paragraph takes every line that does not interrupt it, so a
   # heading, a quote or an attribute line in it is text (C2-B-024).
@@ -15662,14 +15627,6 @@ contexts:
       push: [footnote-body, item-body-0, item-line]
     - match: '^(?=[^\n]{0,16}(?:{{first_open}}|{{footnote_open}}):::)(?={{footnote_open}}{{item_open}}*:::+ +\|(?:[ \t]|$))'
       push: [footnote-body, item-line-block-column]
-    - match: '^(\[\^)([^\]\n]+)(\]:)[ \t]+((%{3,})[^\n]*)$'
-      captures:
-        1: punctuation.definition.footnote.carve
-        2: constant.other.footnote.carve
-        3: punctuation.definition.footnote.carve
-        4: comment.block.carve
-        5: punctuation.definition.comment.carve
-      push: [footnote-body, footnote-comment]
     - match: '^(?={{footnote_open}}{{item_open}}*\|.*{{row_end}})'
       push: [footnote-body, item-table-column]
     - match: '^(?={{footnote_open}}(?:{{item_marker}}|{{upper_box_item}}|:: +\S|> +\S|{{thematic_run}}[ \t]*$|{{leaf_line}}))'
