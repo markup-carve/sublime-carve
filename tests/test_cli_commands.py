@@ -198,6 +198,8 @@ NESTED = (
     ("x]{#A} b\n\n# A", {"A": 2}), ("x](u){#A} b\n\n# A", {"A": 2}), ("[[x]{#A} b\n\n# A", {"A-2": 2}), ("[^a](u \"[^b]\")\n\n[^b]: # A\n\n[^a]: # A", {"A-2": 2, "A": 4}),
     ("```a `b` [x]{#A}`\n\n# A", {"A-2": 2}), ("```a `[x]{#A}`\n\n# A", {"A": 2}), ("| a %% b | [x]{#A} |\n\n# A", {"A-2": 2}), ("| a %% b |{#A}\n\n# A", {"A-2": 2}),
     ("| a %% [x]{#A} | b |\n\n# A", {"A": 2}), ("<http://a.b>{#A} c\n\n# A", {"A-2": 2}), ("a >{#A} c\n\n# A", {"A": 2}), ("_x_{#A} c\n\n# A", {"A": 2}),
+    ("b` [x]{#A}\n%% c\nx `c\n\n# A", {"A-2": 4}), ("b` [x]{#A}\nx `c\n\n# A", {"A": 3}), ("[x\n%% [y]{#B}\nz]{#A}\n\n# A\n\n# B", {"A-2": 4, "B": 6}),
+    ("# a\n  %% c\n  b\n\n# A", {"a-b": 0, "A": 4}),
     # The id of an opener replaces the one of the line above; some openers take none.
     ("{#B}\n::: note {#A}\na\n:::\n\n# A\n\n# B", {"A-2": 5, "B": 7}), ("{#B}\n``` js {#A}\na\n```\n\n# A\n\n# B", {"A-2": 5, "B": 7}),
     ("::: | {#A}\na\n:::\n\n# A", {"A": 4}), ("```=html {#A}\na\n```\n\n# A", {"A": 4}),

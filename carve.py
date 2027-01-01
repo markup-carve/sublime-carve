@@ -102,7 +102,7 @@ HIDDEN_RE = re.compile(
     "|".join((
         r"(?:\\[ -/:-@\[-`{-~]|\{%%(?:(?!\{%%)[\s\S])*?%%\}|</#[^>\s]+>)(?:%(run)s)?|(?<!\S)%%%%.*",
         r"(?P<block>%(run)s)",
-        r"(?:(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])|(?P<code>`+)(?!`)[\s\S]*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?"
+        r"(?:(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])|(?P<code>`+)(?!`)(?:(?!\n%%%%)[\s\S])*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?"
         r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<[^\s<>\[\]]*[:@][^\s<>\[\]]*>|!\[%(label)s\]%(tail)s|(?P<tail>(?<=\])%(tail)s))"
         r"(?P<attrs>%(run)s)?",
         r"(?P<plain>[\[\]]|`+)",
@@ -355,6 +355,9 @@ class BlockReader:
             self.open = None
         comment = rest[:1] == "%" and COMMENT_RE.match(rest)
         if comment and not REGION_RE.match(rest):
+            if self.open and self.open != "link":
+                # No code span runs across a comment line (C2-I-017).
+                self.texts[-1][1].append(rest)
             return
         self.host, self.closed = self.closed, None
         above, self.blank = self.blank, not rest
