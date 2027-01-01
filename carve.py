@@ -38,7 +38,6 @@ ATTR_PART = (
 ATTR_BLOCK = r"\{[ \n]*%s(?:[ \n]+%s)*[ \n]*\}" % (ATTR_PART, ATTR_PART)
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
-ELEMENT_END = "])>`*/_~}"
 ATTR_ID_RE = re.compile(
     r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|[Ii][Dd]=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
@@ -84,13 +83,25 @@ BREAK_RE = re.compile(r"\*{3,}$")
 FRONTMATTER_RE = re.compile(r"---(?P<format> ?[0-9A-Za-z]+)?$")
 # The engine reads deeper markers as text (C2-B-190), at half of this for items: a list counts as well.
 MAX_DEPTH = 200
-# What holds no id or mark, and takes no attributes unless it is a code span.
-OPAQUE_RE = re.compile(r"(?P<run>`+)(?!`)[\s\S]*?(?<!`)(?P=run)(?!`)|\\[ -/:-@\[-`{-~]|(?<!\S)%%.*|\{%(?:(?!\{%)[\s\S])*?%\}|</#[^>\s]+>")
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
 LITERAL_SCOPES = "markup.raw, markup.other.math, comment, meta.frontmatter"
 
 LABEL = r"(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*"
+LINK_TAIL = r"\((?:%s)*(?: (?:%s) *)?\)" % (
+    r"[^\s()\\]|\\[()\\]?|\((?:[^\s()\\]|\\[()\\]?|\([^\s()]*\))*\)", QUOTED
+)
+# What holds no id and no footnote mark of its own, each with the attributes behind it (C2-I-043).
+# No element takes those behind an escape, a comment or a cross-reference.
+HIDDEN_RE = re.compile(
+    "|".join((
+        r"(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])",
+        r"(?:\\[ -/:-@\[-`{-~]|\{%%(?:(?!\{%%)[\s\S])*?%%\}|</#[^>\s]+>)(?:%(run)s)?|(?<!\S)%%%%.*",
+        r"(?P<block>%(run)s)",
+        r"(?:(?P<code>`+)(?!`)[\s\S]*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}"
+        r"|(?:!\[%(label)s\]|(?<=\]))%(tail)s)(?P<attrs>%(run)s)?",
+    )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL}
+)
 # Inline forms whose heading text differs from their source; the rest differs
 # only in punctuation, which a slug drops.
 INLINE_RE = re.compile(
@@ -578,7 +589,7 @@ class BlockReader:
     def reserve_cells(self, rest):
         """Reserve the ids at the start of a cell and behind the last pipe of a row."""
         if "{" in rest:
-            rest = without_code(rest)
+            rest = inline_text(rest, self.ids)
             for attrs in ATTR_RUN_RE.finditer(rest):
                 before = rest[:attrs.start()]
                 if before.endswith(("|", "|=")) or before.endswith("| ") and not rest[attrs.end():].strip(" ."):
@@ -614,16 +625,23 @@ def note_key(label):
     return " ".join(label.split())
 
 
-def without_code(text):
-    return OPAQUE_RE.sub(lambda match: "`" if match.group("run") else ".", text)
+def inline_text(text, ids):
+    """The text of a block without code, comments, destinations and attributes. Adds the ids that its elements set.
 
+    An attribute block that stands behind no element keeps its id, for the cells of a table.
+    """
 
-def visible_texts(blocks):
-    """Each text that may hold an id or a footnote mark, without its code and comments."""
-    for note, parts in blocks.texts:
-        text = "\n".join(parts)
-        if "{" in text or "[^" in text:
-            yield note, without_code(text)
+    def replace(match):
+        block = match.group("block")
+        attrs = not match.group("raw") and match.group("attrs") or block
+        own_id = attrs and block_id(attrs)
+        if own_id and block and (match.start() == 0 or text[match.start() - 1] not in "]>*/_~}"):
+            return "{#%s}" % own_id
+        if own_id:
+            ids.add(own_id)
+        return match.group("mark") or "."
+
+    return HIDDEN_RE.sub(replace, text)
 
 
 def note_order(texts):
@@ -642,18 +660,6 @@ def note_order(texts):
     return order[1:]
 
 
-def inline_ids(texts):
-    """The ids written behind inline elements."""
-    ids = set()
-    for _, text in texts:
-        link = text.find("](")
-        for run in ATTR_RUN_RE.finditer(text):
-            before = text[run.start() - 1:run.start()]
-            if before and before in ELEMENT_END and (before != ")" or 0 <= link < run.start()):
-                ids.add(block_id(run.group(0)))
-    return ids
-
-
 def heading_ids(view):
     """Map every heading id in the view to its row.
 
@@ -661,8 +667,9 @@ def heading_ids(view):
     heading takes its slug, or the first free `slug-2`, `slug-3` and so on.
     """
     blocks = BlockReader(view.substr(sublime.Region(0, view.size())).split("\n"))
-    texts = list(visible_texts(blocks))
-    taken = blocks.ids | inline_ids(texts)
+    taken = blocks.ids
+    texts = [(note, "\n".join(parts)) for note, parts in blocks.texts]
+    texts = [(note, inline_text(text, taken)) for note, text in texts if "{" in text or "[^" in text]
     ids = {}
     suffixes = {}
     generated = {}
