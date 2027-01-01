@@ -70,6 +70,10 @@ CODE_RE = re.compile(r"(`{3,})[^`]*$")
 RAW_OR_VERSE_RE = re.compile(r"`{3,} ?=|:{3,} +[|\\>]")
 DIV_RE = re.compile(r"(:{3,})(?:$| |[-0-9A-Za-z_])")
 ROW_RE = re.compile(r"\|.*\| ?(?:" + ATTR_BLOCK + r")?(?:\s+%%.*)?$")
+CAPTION_RE = re.compile(r"\^ +\S")
+FIGURE_RE = re.compile(r":{3,} *figure *(?:\{.*)?$")
+# An image or display math alone on its line.
+FIGURE_LINE_RE = re.compile(r"(?:!\[.*\](?:\(.*\)|\[.*\])|\$\$(`+)[^`].*\1)(?:" + ATTR_BLOCK + r")*$")
 BREAK_RE = re.compile(r"\*{3,}$")
 FRONTMATTER_RE = re.compile(r"---(?P<format> ?[0-9A-Za-z]+)?$")
 # The engine reads deeper markers as text (C2-B-190), at half of this for items: a list counts as well.
@@ -247,6 +251,7 @@ class Container:
         self.kind, self.column, self.size = kind, column, size
         # The column of the description list that is open directly inside.
         self.terms = None
+        self.figure = False
 
 
 class Note(Container):
@@ -283,11 +288,13 @@ class BlockReader:
         self.pending = None
         # Whether nothing or a blank line stands directly above.
         self.blank = True
+        # The depth of the block directly above if it takes a caption, and whether it is a table row.
+        self.host = self.closed = None
         for row, line in enumerate(lines):
             if self.open != "fence" and len(self.stack) == 1:
                 # Most lines of prose need none of the tests in `read`.
                 if not line:
-                    self.open, self.pending, self.blank = None, None, True
+                    self.open, self.pending, self.blank, self.closed = None, None, True, None
                     continue
                 if PLAIN_RE.match(line):
                     self.reserve(self.pending)
@@ -295,7 +302,7 @@ class BlockReader:
                         self.texts[-1][1].append(line)
                     else:
                         self.texts.append((None, [line]))
-                    self.open, self.pending, self.blank = "text", None, False
+                    self.open, self.pending, self.blank, self.closed = "text", None, False, None
                     continue
             self.read(row, line.rstrip(" \t\r"))
 
@@ -309,6 +316,8 @@ class BlockReader:
             closes = rest == "---" if self.fence == "---" else rest.startswith(self.fence) and not rest.strip(self.fence[0])
             # Only a comment block closes on a line of another container (C2-B-109).
             if closes and (inside or self.fence[0] == "%"):
+                if self.fence[0] == "`":
+                    self.closed = (owned, False)
                 self.open = None
                 return
             if inside:
@@ -319,6 +328,7 @@ class BlockReader:
         comment = rest[:1] == "%" and COMMENT_RE.match(rest)
         if comment and not REGION_RE.match(rest):
             return
+        self.host, self.closed = self.closed, None
         above, self.blank = self.blank, not rest
         if self.blank or comment:
             self.open = self.pending = None
@@ -340,6 +350,8 @@ class BlockReader:
             return
         self.open = None
         if not inside:
+            if self.stack[owned].kind == ">" and not above:
+                self.host = (owned, False)
             self.pending = None
             del self.stack[owned:]
         self.open_blocks(row, line, at, base)
@@ -365,6 +377,9 @@ class BlockReader:
             CODE_RE.match(rest) or rest.startswith("%%%") or DIV_RE.match(rest) or ROW_RE.match(rest) or BREAK_RE.match(rest)
         ):
             return True
+        if rest[0] == "^" and CAPTION_RE.match(rest):
+            # Below an image alone on its line, or a quote of the same container.
+            return self.host == (owned, False) or owned < len(self.stack) and self.stack[owned].kind == ">"
         marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
         term = rest[0] == ":" and TERM_RE.match(rest)
         if column == 0 and owned == 1 and self.note() is not None and (NOTE_RE.match(rest) or self.definition(rest)):
@@ -453,6 +468,7 @@ class BlockReader:
                 self.open, self.fence = "fence", run
             elif len(run) < len(rest) or not self.close_div(len(run)):
                 self.stack.append(Container(":", size=len(run)))
+                self.stack[-1].figure = bool(FIGURE_RE.match(rest))
             if not RAW_OR_VERSE_RE.match(rest):
                 own_id = trailing_id(rest) or own_id
         elif at == 0 and len(self.stack) == 1 and self.definition(rest):
@@ -463,10 +479,18 @@ class BlockReader:
             self.texts.append((self.note(), []))
         elif rest[0] in "{:" and DIRECTIVE_RE.match(rest):
             self.texts.append((self.note(), [rest]))
+        elif rest[0] == "^" and self.host and self.host[0] == len(self.stack) and CAPTION_RE.match(rest):
+            self.open, self.column = "term", column
+            self.texts.append((self.note(), [rest]))
         else:
             self.texts.append((self.note(), [rest]))
-            if not (rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "*" and BREAK_RE.match(rest)):
+            depth = len(self.stack)
+            if rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "+" and self.host == (depth, True) and rest[-1] == "|":
+                self.closed = (depth, True)
+            elif not (rest[0] == "*" and BREAK_RE.match(rest)):
                 self.open = "text"
+                if rest[0] in "!$" and FIGURE_LINE_RE.match(rest):
+                    self.closed = (depth, False)
         self.reserve(own_id)
 
     def definition(self, rest):
@@ -484,6 +508,8 @@ class BlockReader:
             if self.stack[depth].kind != ":":
                 break
             if self.stack[depth].size <= size:
+                if self.stack[depth].figure:
+                    self.closed = (depth, False)
                 del self.stack[depth:]
                 return True
         return False
