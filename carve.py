@@ -48,6 +48,8 @@ ITEM_RE = re.compile(
     r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?: ?\[[ xX_/!>?-]\] )? *(?=\S)"
 )
 TERM_RE = re.compile(r"::? +(?=\S)")
+NOTE_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]: +(?=\S)")
+NOTE_MARK_RE = re.compile(r"(?<!\\)\[\^((?:\\.|[^\[\]\\])+)\]")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?!\{\s*\})(?:" + ATTR_BLOCK + r")+$")
 # A line at column 0 that starts with a word and with no list marker.
@@ -218,7 +220,7 @@ def block_id(blocks):
 
 
 class Container:
-    """An open quote (">"), div (":"), or body of an item ("-") or description ("=") with its marker column."""
+    """An open quote (">"), div (":"), or body of an item ("-") or of a description or footnote ("=") with its marker column."""
 
     def __init__(self, kind, column=-1, size=0):
         self.kind, self.column, self.size = kind, column, size
@@ -226,9 +228,17 @@ class Container:
         self.terms = None
 
 
+class Note(Container):
+    """The body of a footnote definition at column 0, with its key."""
+
+    def __init__(self, key):
+        super().__init__("=", 0)
+        self.key = key
+
+
 class Heading:
-    def __init__(self, row, text, own_id):
-        self.row, self.parts, self.own_id = row, [text], own_id
+    def __init__(self, row, text, own_id, note):
+        self.row, self.parts, self.own_id, self.note = row, [text], own_id, note
 
 
 class BlockReader:
@@ -241,8 +251,9 @@ class BlockReader:
     def __init__(self, lines):
         self.headings = []
         self.ids = set()
-        # The rows whose text may hold an id behind an inline element.
+        # The rows whose text may hold an id or a footnote mark, with the footnote around them.
         self.text_rows = []
+        self.notes = set()
         self.stack = [Container("")]
         # What the next line may continue: "text", a Heading, or "fence", a body that is not read.
         self.open = None
@@ -261,8 +272,8 @@ class BlockReader:
                     if self.pending:
                         self.ids.add(self.pending)
                     self.open, self.pending, self.blank = "text", None, False
-                    if "{" in line:
-                        self.text_rows.append(row)
+                    if "{" in line or "[^" in line:
+                        self.text_rows.append((row, None))
                     continue
             self.read(row, line.rstrip(" \t\r"))
 
@@ -280,7 +291,7 @@ class BlockReader:
                 return
             if inside:
                 if self.fence[0] == ":":
-                    self.text_rows.append(row)
+                    self.text_rows.append((row, self.note()))
                 return
             self.open = None
         comment = rest[:1] == "%" and COMMENT_RE.match(rest)
@@ -300,7 +311,7 @@ class BlockReader:
             return
         if self.open and (self.open == "text" or inside and at - base > self.column):
             if not self.interrupts(rest, at - base, owned):
-                self.text_rows.append(row)
+                self.text_rows.append((row, self.note()))
                 if self.open != "text":
                     self.open.parts.append(rest)
                 return
@@ -333,6 +344,8 @@ class BlockReader:
             return True
         marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
         term = rest[0] == ":" and TERM_RE.match(rest)
+        if rest[0] == "[" and column == 0 and owned == 1 and self.note() is not None:
+            return bool(NOTE_RE.match(rest))
         if not marker and not term:
             return False
         # Only the items that share the quotes of this line count.
@@ -382,11 +395,18 @@ class BlockReader:
                 self.stack[-1].terms = column
                 if rest[1] == ":":
                     # A term runs on like a heading (C2-B-234).
-                    self.open, self.column = Heading(row, rest, None), column
-                    self.text_rows.append(row)
+                    self.open, self.column = Heading(row, rest, None, None), column
+                    self.text_rows.append((row, self.note()))
                     return
                 self.stack.append(Container("=", column))
                 at += TERM_RE.match(rest).end()
+            elif rest[0] == "[" and at == 0 and len(self.stack) == 1 and NOTE_RE.match(rest):
+                note = NOTE_RE.match(rest)
+                key = note_key(note.group(1))
+                # Only the first definition of a key is a footnote (C2-B-085).
+                self.stack.append(Note("" if key in self.notes else key))
+                self.notes.add(key)
+                at = note.end()
             else:
                 break
             if at >= len(line) or line[at] == "%" and COMMENT_RE.match(line, at):
@@ -397,9 +417,9 @@ class BlockReader:
         heading = rest[0] in "#=" and HEADING_RE.match(rest)
         fence = rest[0] in "`:" and (CODE_RE.match(rest) or DIV_RE.match(rest))
         if heading:
-            self.open, self.column = Heading(row, rest[heading.end():], own_id), column
+            self.open, self.column = Heading(row, rest[heading.end():], own_id, self.note()), column
             self.headings.append(self.open)
-            self.text_rows.append(row)
+            self.text_rows.append((row, self.note()))
         elif rest.startswith("%%%"):
             self.open, self.fence = "fence", rest[:len(rest) - len(rest.lstrip("%"))]
         elif fence:
@@ -413,9 +433,13 @@ class BlockReader:
                 if attrs.end() == len(rest):
                     self.reserve(attrs.group(0))
         else:
-            self.text_rows.append(row)
+            self.text_rows.append((row, self.note()))
             if not (rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "*" and BREAK_RE.match(rest)):
                 self.open = "text"
+
+    def note(self):
+        """The key of the footnote whose body is open, or None."""
+        return self.stack[1].key if len(self.stack) > 1 and isinstance(self.stack[1], Note) else None
 
     def close_div(self, size):
         """Close the innermost div that a bare colon run of this length can close (C2-B-125)."""
@@ -433,10 +457,30 @@ class BlockReader:
             self.ids.add(found)
 
 
+def note_key(label):
+    return " ".join(label.split())
+
+
+def note_order(view, lines, rows):
+    """The keys of the footnotes that are referenced, in the order of their numbers (C2-H-087)."""
+    marks = {}
+    for row, note in rows:
+        if "[^" not in lines[row]:
+            continue
+        definition = NOTE_RE.match(lines[row])
+        for mark in NOTE_MARK_RE.finditer(lines[row], definition.end() if definition else 0):
+            if not view.match_selector(view.text_point(row, mark.start()), LITERAL_SCOPES):
+                marks.setdefault(note, []).append(note_key(mark.group(1)))
+    order = list(dict.fromkeys(marks.get(None, ())))
+    for note in order:
+        order.extend(key for key in dict.fromkeys(marks.get(note, ())) if key not in order)
+    return order
+
+
 def inline_ids(view, lines, rows):
     """The ids written behind inline elements in these rows."""
     ids = set()
-    for row in rows:
+    for row, _ in rows:
         line = lines[row]
         if "{" not in line or ("#" not in line and "id=" not in line):
             continue
@@ -462,10 +506,18 @@ def heading_ids(view):
     taken = blocks.ids | inline_ids(view, lines, blocks.text_rows)
     ids = {}
     suffixes = {}
+    generated = {}
     for heading in blocks.headings:
         if heading.own_id:
             ids.setdefault(heading.own_id, heading.row)
-            continue
+        else:
+            generated.setdefault(heading.note, []).append(heading)
+    headings = generated.pop(None, [])
+    if generated:
+        # The headings of a footnote are numbered last, those of an unused one not at all (C2-H-025).
+        for note in note_order(view, lines, blocks.text_rows):
+            headings += generated.get(note, [])
+    for heading in headings:
         slug = unique = slugify(plain_text("\n".join(heading.parts)))
         while unique in taken:
             suffixes[slug] = suffixes.get(slug, 1) + 1

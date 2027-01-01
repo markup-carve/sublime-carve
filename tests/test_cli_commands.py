@@ -177,6 +177,10 @@ NESTED = (
     (":: T\n: # A\n\n# A", {"A": 1, "A-2": 3}), (":: T\n: a\n: # A\n  # B", {"A": 2, "B": 3}), (":: T\n: a\n  # A\n\n  # B", {"B": 4}),
     (":: T\n: {#A}\n  # x\n\n# A", {"A": 2, "A-2": 4}), ("> :: T\n> : # A\n>     b", {"A-b": 1}), (":: T\n  # A\n: # B", {"B": 2}),
     (":: T\n: a\n- # A", {}), (":: T\n: a\n  - # A", {"A": 2}), (": # A\n\n# B", {"B": 2}),
+    # The headings of a footnote come after all others, by the number of the footnote.
+    ("[^1]: # A\n\n# A\n\nx[^1]", {"A": 2, "A-2": 0}), ("[^1]: a\n\n  # A\n\n# A", {"A": 4}), ("[^1]: a\n  # A\n\nx[^1]", {}),
+    ("x[^y] [^x]\n\n[^x]: # A\n\n[^y]: # A\n\n  [^z]\n\n[^z]: # A\n\n# A", {"A": 10, "A-2": 4, "A-3": 2, "A-4": 8}),
+    ("[^1]: {#A}\n  # B\n\n# A\n\nx[^1]", {"A": 1, "A-2": 3}), ("x[^1]\n\n- [^1]: # A", {}), ("[^1]: # A\n[^1]: # B\n\nx[^1]", {"A": 0}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 
