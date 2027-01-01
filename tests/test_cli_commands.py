@@ -206,6 +206,8 @@ NESTED = (
     ("[a]: /u \"t\" {.c}\n# A", {"A": 1}), ("[a]: /u\n  \"t\"\n# A", {"A": 2}), ("[a]: /u x\n# A", {}), ("- [a]: /u\n  # A", {}),
     ("*[AB]: x\n  # A\n# B", {"B": 2}), ("{$v}: 1\n# A", {"A": 1}), ("{$v}\n# A", {}), ("::youtube[x]{#A}\n# A", {"A-2": 1}),
     ("[^1]: a\n[b]: /u\n# A", {"A": 2}), ("[a]: /u {#A}\n\n# A", {"A-2": 2}),
+    ("[a]: /u{#A}\n# A", {"A": 1}), ("[a]: /u{#B} {#A}\n# A\n\n# B", {"A-2": 1, "B": 3}), ("[a]: /u\n  \"t\" {#A}\n# A", {"A-2": 2}),
+    ("[a]: /u\n  {#A}\n# A", {"A-2": 2}), ("{#B}\n[a]: /u \"{#A}\"\n\n# A\n\n# B", {"A": 3, "B-2": 5}),
     # A caption takes no lazy line, where its block stands right above.
     ("| a |\n^ Cap\n# A", {"A": 2}), ("> # A\n^ Cap\n  more\n# B", {"A": 0, "B": 3}), ("- > a\n  ^ Cap\n  # A", {"A": 2}),
     ("![a](b.png)\n^ Cap\n# A", {"A": 2}), ("::: figure\n![a](b.png)\n:::\n^ Cap\n# A", {"A": 4}), ("```\na\n```\n^ Cap\n# A", {"A": 4}),

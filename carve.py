@@ -58,10 +58,10 @@ NOTE_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]: +(?=\S)")
 LINK_DEFINITION_RE = re.compile(
     r"\[(?!\^)(?:\\.|[^\[\]\\])+\]: +\S+(?P<tail> (?:%s))?(?P<attrs> %s)?$" % (QUOTED, ATTR_BLOCK)
 )
-LINK_TAIL_RE = re.compile(r"(?:(?:%s)(?: %s)?|%s)$" % (QUOTED, ATTR_BLOCK, ATTR_BLOCK))
+LINK_TAIL_RE = re.compile(r"(?:(?:%s)(?: (?=\{)|$))?(?P<attrs>%s)?$" % (QUOTED, ATTR_BLOCK))
 ABBREVIATION_RE = re.compile(r"\*\[[0-9A-Za-z]+\]: +\S")
 SNIPPET_RE = re.compile(r"\{\$[0-9A-Za-z_][^{}]*\}(?:" + ATTR_BLOCK + r")*: +\S")
-DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::[A-Za-z][\w-]*\[.*\](?:" + ATTR_BLOCK + r")*$")
+DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::[A-Za-z][\w-]*\[.*\](?P<attrs>(?:" + ATTR_BLOCK + r")*)$")
 NOTE_MARK_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+$")
@@ -257,15 +257,6 @@ def block_id(blocks):
     return ids[-1] if ids else None
 
 
-def trailing_id(line):
-    """The id set by the attributes at the end of an opener or a definition."""
-    if line[-1] == "}":
-        for attrs in ATTR_RUN_RE.finditer(line):
-            if attrs.end() == len(line):
-                return block_id(attrs.group(0))
-    return None
-
-
 class Container:
     """An open quote (">"), div (":"), or body of an item ("-") or of a description or footnote ("=") with its marker column."""
 
@@ -378,9 +369,10 @@ class BlockReader:
             if not self.interrupts(rest, at - base, owned):
                 self.texts[-1][1].append(rest)
                 return
-        if self.open == "link" and at > 0 and LINK_TAIL_RE.match(rest):
+        tail = self.open == "link" and at > 0 and LINK_TAIL_RE.match(rest)
+        if tail:
             self.open = None
-            self.reserve(trailing_id(rest))
+            self.reserve(block_id(tail.group("attrs") or ""))
             return
         self.open = None
         if not inside:
@@ -570,7 +562,9 @@ class BlockReader:
                 if run[0] == ":" and opener.group("title"):
                     self.texts.append((self.note(), [opener.group("title")]))
         elif at == 0 and len(self.stack) == 1 and self.definition(rest):
-            own_id = rest[0] == "[" and trailing_id(rest) or own_id
+            if rest[0] == "[":
+                # Braces glued to the destination are a part of it (C2-B-089).
+                own_id = block_id(LINK_DEFINITION_RE.match(rest).group("attrs") or "") or own_id
             # An abbreviation runs on like a heading, a link definition takes its tail from the next line.
             self.open = {"*": "term", "[": "link"}.get(rest[0])
             self.column = 0
@@ -578,7 +572,7 @@ class BlockReader:
         elif rest[0] in "{:" and DIRECTIVE_RE.match(rest):
             self.texts.append((self.note(), [rest]))
             # Nothing carries the id above an include.
-            own_id = rest[0] == ":" and (trailing_id(rest) or own_id)
+            own_id = rest[0] == ":" and (block_id(DIRECTIVE_RE.match(rest).group("attrs")) or own_id)
         elif rest[0] == "^" and self.host and self.host[0] == len(self.stack) and CAPTION_RE.match(rest):
             self.open, self.column = "term", column
             self.texts.append((self.note(), [rest]))
