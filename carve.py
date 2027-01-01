@@ -513,7 +513,7 @@ class BlockReader:
                 if marker.group("attrs"):
                     self.reserve(block_id(marker.group("attrs")))
                 at += marker.end()
-                if line[at] == "+" and at + 1 == len(line) and self.starts_at_zero(row + 1):
+                if self.prefix is None and line[at] == "+" and at + 1 == len(line) and self.starts_at_zero(row + 1):
                     below = self.lines[row + 1]
                     # The next item of the same list is none of the blocks that the plus attaches (C2-B-244).
                     sibling = (ITEM_RE.match(below) and self.stack[-1].sign == (below[0] if below[0] in "-*" else "1")
