@@ -290,6 +290,9 @@ class BlockReader:
         self.blank = True
         # The depth of the block directly above if it takes a caption, and whether it is a table row.
         self.host = self.closed = None
+        # What a plus puts before the lines it attaches, and whether the attached block has started.
+        self.prefix, self.attached = None, False
+        self.lines = lines
         for row, line in enumerate(lines):
             if self.open != "fence" and len(self.stack) == 1:
                 # Most lines of prose need none of the tests in `read`.
@@ -307,6 +310,12 @@ class BlockReader:
             self.read(row, line.rstrip(" \t\r"))
 
     def read(self, row, line):
+        if self.prefix is not None:
+            line = self.attach(line)
+        if line == "+" and self.open != "fence" and self.stack[-1].kind in (">", "-") and self.takes_plus(row):
+            self.open = self.pending = None
+            self.start_attachment()
+            return
         if "\t" in line:
             lead = LEADING_RE.match(line).group(0)
             line = lead.expandtabs(4) + line[len(lead):]
@@ -355,6 +364,48 @@ class BlockReader:
             self.pending = None
             del self.stack[owned:]
         self.open_blocks(row, line, at, base)
+
+    def takes_plus(self, row):
+        """Whether a plus attaches the block below it, past comments, to the item or quote above (C2-B-242)."""
+        below = row + 1
+        while below < len(self.lines) and COMMENT_RE.match(self.lines[below].lstrip()):
+            below += 1
+        return bool(self.lines[row - 1].strip(" \t\r>")) and self.starts_at_zero(below)
+
+    def starts_at_zero(self, row):
+        return row < len(self.lines) and self.lines[row][:1] not in ("", " ", "\t", "\r")
+
+    def start_attachment(self):
+        """Read the next lines as if they stood in the innermost container (C2-B-251)."""
+        prefix, column = "", 0
+        for container in self.stack:
+            if container.kind == ">":
+                prefix, column = prefix + "> ", 0
+            elif container.column >= column:
+                prefix += " " * (container.column + 1 - column)
+                column = container.column + 1
+        self.prefix, self.attached, self.host_depth = prefix, False, len(self.stack)
+
+    def attach(self, line):
+        """The line with the prefix of its attachment, or as it stands where that has ended (C2-B-250)."""
+        depth, moved = self.host_depth, (self.prefix + line).rstrip()
+        if self.open == "fence" or any(container.kind == ":" for container in self.stack[depth:]):
+            return moved
+        if not line or len(self.stack) < depth:
+            self.prefix = None
+            return line
+        if COMMENT_RE.match(line.lstrip()):
+            return moved
+        if self.attached:
+            owned, at, base = self.owners(moved)
+            rest = moved[at:]
+            goes_on = self.open == "text" or self.open and at - base > self.column
+            caption = self.closed and self.closed[0] == owned and CAPTION_RE.match(rest)
+            if owned <= depth and not caption and not (goes_on and not self.interrupts(rest, at - base, owned)):
+                self.prefix = None
+                return line
+        self.attached = self.attached or not ATTR_LINE_RE.match(line)
+        return moved
 
     def owners(self, line):
         """How many open containers own the line, and where its content and its columns start."""
@@ -429,6 +480,10 @@ class BlockReader:
                 self.reserve(own_id)
                 self.reserve(block_id(marker.group("attrs")))
                 at += marker.end()
+                below = self.lines[row + 1] if self.starts_at_zero(row + 1) else "%%"
+                if line[at:] == "+" and not below.startswith(("%%", "{", rest[0])):
+                    self.start_attachment()
+                    return
             elif rest[0] == ":" and TERM_RE.match(rest) and (rest[1] == ":" or terms == column):
                 self.reserve(own_id)
                 self.stack[-1].terms = column

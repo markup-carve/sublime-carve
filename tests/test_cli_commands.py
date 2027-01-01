@@ -198,6 +198,10 @@ NESTED = (
     # Attributes of a table row and of its cells.
     ("| a |{#A}\n\n# A", {"A-2": 2}), ("| a | {#A} %% c\n\n# A", {"A-2": 2}), ("|={#A} a | b |\n\n# A", {"A-2": 2}), ("| a | {#A} |\n\n# A", {"A": 2}),
     ("| `|{#A}` |\n\n# A", {"A": 2}),
+    # A plus attaches the block below it to the item or quote above.
+    ("- a\n+\n# A\n\n# A", {"A": 2, "A-2": 4}), ("- a\n+\n# A\n  b\n- # C", {"A-b": 2, "C": 4}), ("> a\n+\n# A\n> # B", {"A": 2, "B": 3}),
+    ("- +\n# A\n- b", {"A": 1}), ("- a\n+\n```\n# A\n\n# A\n```\n# B", {"B": 7}), ("- a\n+\n%% c\n# A", {"A": 3}), ("- a\n+\n  # A", {}),
+    ("- a\n+\n\n# A", {"A": 3}), ("a\n+\n# A", {}), ("- # a\n+\n{#A}\n# B\n\n# A", {"a": 0, "A": 3, "A-2": 5}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 
