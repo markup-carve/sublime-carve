@@ -35,3 +35,21 @@ line as text, behind the quote mark or not (C2-B-024).
 > ```
 > ## c
 # ^^ markup.heading punctuation.definition.heading
+
+A term, a caption and a block behind a marker leave no paragraph open.
+
+> :: a
+>    b
+> ## c
+# ^^ markup.heading punctuation.definition.heading
+
+> ![a](b.png)
+> ^ c
+> ## d
+# ^^ markup.heading punctuation.definition.heading
+
+- a
+
+  - %%% b
+  ## c
+# ^^ markup.heading punctuation.definition.heading

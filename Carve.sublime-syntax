@@ -14770,10 +14770,13 @@ contexts:
         2: entity.name.type.div.carve
         3: entity.name.type.div.carve
       set: quote-line
-    - match: '(?=!\[|\$\$`|\[\^?[^\]\n]+\]: |\{|%%|`{3}|\+[ \t]*$|$)'
+    - match: '(?=!\[|\$\$`|\[\^?[^\]\n]+\]: |\{|%%|`{3}|\^ |\+[ \t]*$|$)'
       set: quote-line
-    - match: '(?=\S)'
+    - match: '(?<!  )(?=\S)'
       set: [quote-prose, quote-line]
+    # Indented text may belong to a term or an item above it.
+    - match: '(?=\S)'
+      set: quote-line
 
   # A heading, a quote or an attribute line below prose is its lazy text,
   # with the quote marks or without (C2-B-024).
@@ -14985,7 +14988,7 @@ contexts:
     - match: '%%(?!%).*$'
       scope: comment.line.percent.carve
       pop: true
-    - match: '(?=!\[|\$\$`|\[\^[^\]\n]+\]: |\{|`{3}|:::|\+[ \t]*$|$)'
+    - match: '(?=!\[|\$\$`|\[\^[^\]\n]+\]: |\{|%|`{3}|:::|\+[ \t]*$|$)'
       pop: true
     - match: '(?=\S)'
       set: item-prose
