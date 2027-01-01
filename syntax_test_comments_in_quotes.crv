@@ -29,3 +29,11 @@ The next item ends the comment behind a marker.
 > - ## Next </#a>
 #   ^^ markup.heading punctuation.definition.heading
 #           ^^ -comment
+
+An indented quote mark continues the comment.
+
+> %%%
+  > a
+> %%%
+> ## c
+# ^^ markup.heading punctuation.definition.heading

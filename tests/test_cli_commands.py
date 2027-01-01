@@ -239,6 +239,15 @@ NESTED = (
     ("- \t# A\n\n  # B", {"A": 0, "B": 2}), ("- \t# A\n\tb", {"A": 0}), ("> - \t# A\n>     b\n>      # B", {"A": 0}), ("# \tA", {"A": 0}),
     ("# [x][k\n  %% b]", {"x-k": 0}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
+    ("{#x}\n%% #region a\n# A", {"x": 2}), ("::: >\na\n:::\n^ Cap\n# A", {"A": 4}),
+    # What a link definition has already is not taken from the next line.
+    ("[p]: /u {#x}\n  {#y}\n# A", {"y": 2}), ("[p]: /u \"t\"\n  {#x}\n# A", {"A": 2}),
+    ("{$v #x}: a\n# A", {}), ("{.x}\n{$v}: a\n# A", {"A": 2}), ("{#x}\n{$v}: a\n# A", {}), ("{$v .x}: a\n# A", {"A": 1}), ("::_x[a]\n# A", {"A": 1}), ("::x-[a]\n# A", {}),
+    ("[x](a(b(c(d)))){#A}\n\n# A", {"A-2": 2}), ("<https://[::1]/>{#A}\n\n# A", {"A-2": 2}),
+    ("| a \\|{#A} b |\n\n# A", {"A": 2}), ("| a |{#A} b |\n\n# A", {"A-2": 2}),
+    # A mark in the text of an image or in an unused snippet references no footnote, and an unused one has no target.
+    ("![a [^a]][p] b[^b]\n\n[p]: /u\n\n[^a]: # A\n\n[^b]: # A", {"A": 6}), ("{$v}: a[^a]\n\n[^a]: # A", {}),
+    ("[^a]: {#x}\n  # A\n\n# x", {"x-2": 3}),
 )
 
 

@@ -14638,12 +14638,12 @@ contexts:
       scope: markup.quote.carve comment.block.carve
       push:
         - meta_content_scope: markup.quote.carve comment.block.carve
-        - match: '^> [ \t]*\2%*[ \t]*$'
+        - match: '^[ \t]*> [ \t]*\2%*[ \t]*$'
           scope: markup.quote.carve comment.block.carve
           pop: true
-        - match: '^(?!>(?: |$))'
+        - match: '^(?![ \t]*>(?: |$))'
           pop: true
-        - match: '^>'
+        - match: '^[ \t]*>'
           scope: punctuation.definition.quote.carve
     - match: '^([ \t]*>(?: [ \t]*>)*) [ \t]*((`)\3{2,})[^\n]*$'
       scope: markup.quote.carve markup.raw.block.carve
@@ -14772,7 +14772,7 @@ contexts:
       set: quote-line
     - match: '(?=!\[|\$\$`|\[\^?[^\]\n]+\]: |\{|%%|`{3}|\^ |\+[ \t]*$|$)'
       set: quote-line
-    - match: '(?<!  |  > |^ > )(?=\S)'
+    - match: '(?<!  |  > |^ > |> > )(?=\S)'
       set: [quote-prose, quote-line]
     # Indented text may belong to a term or an item above it.
     - match: '(?=\S)'

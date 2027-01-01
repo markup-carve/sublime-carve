@@ -60,8 +60,11 @@ LINK_DEFINITION_RE = re.compile(
 )
 LINK_TAIL_RE = re.compile(r"(?:(?:%s)(?: (?=\{)|$))?(?P<attrs>%s)?$" % (QUOTED, ATTR_BLOCK))
 ABBREVIATION_RE = re.compile(r"\*\[[0-9A-Za-z]+\]: +\S")
-SNIPPET_RE = re.compile(r"\{\$[0-9A-Za-z_][^{}]*\}(?:" + ATTR_BLOCK + r")*: +\S")
-DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::[A-Za-z][\w-]*\[.*\](?P<attrs>(?:" + ATTR_BLOCK + r")*)$")
+SNIPPET_RE = re.compile(
+    r"\{\$[0-9A-Za-z_][-0-9A-Za-z_]*(?: +(?!#|[Ii][Dd]=)%s)* *\}(?:%s)*: +(?P<value>\S.*)" % (ATTR_PART, ATTR_BLOCK)
+)
+NAME = "(?:[A-Za-z](?:[-0-9A-Za-z_]*[0-9A-Za-z])?|_[-0-9A-Za-z_]*[0-9A-Za-z])"
+DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::" + NAME + r"\[.*\](?P<attrs>(?:" + ATTR_BLOCK + r")*)$")
 NOTE_MARK_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) [ \t]*(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+$")
@@ -80,8 +83,11 @@ OPENER_RE = re.compile(
     r"(?: *(?<=[ `])\[[^\]]*\])?(?: *(?P<attrs>(?:" + ATTR_BLOCK + r")+)$)?"
 )
 ROW_RE = re.compile(r"\|.*\| ?(?:" + ATTR_BLOCK + r")*(?:\s+%%.*)?$")
+# A pipe between two cells, or what hides one.
+CELL_RE = re.compile(r"\\.|(`+)(?!`).*?(?<!`)\1(?!`)|\|")
 CAPTION_RE = re.compile(r"\^ +\S")
-FIGURE_RE = re.compile(r":{3,} *figure *(?:\{.*)?$")
+# A figure and a quote between colons take a caption.
+FIGURE_RE = re.compile(r":{3,} *(?:figure|(?<= )>) *(?:\{.*)?$")
 # An image or display math alone on its line.
 FIGURE_LINE_RE = re.compile(r"(?:!\[.*\](?:\(.*\)|\[.*\])|\$\$(`+)[^`].*\1)(?:" + ATTR_BLOCK + r")*$")
 BREAK_RE = re.compile(r"\*{3,}$")
@@ -93,9 +99,10 @@ CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
 LITERAL_SCOPES = "markup.raw, markup.other.math, comment, meta.frontmatter"
 
 LABEL = r"(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*"
-LINK_TAIL = r"\((?:%s)*(?: (?:%s) *)?\)" % (
-    r"[^\s()\\]|\\[()\\]?|\((?:[^\s()\\]|\\[()\\]?|\([^\s()]*\))*\)", QUOTED
-)
+PARENTHESES = r"\([^\s()]*\)"
+for _ in range(6):
+    PARENTHESES = r"\((?:[^\s()\\]|\\[()\\]?|%s)*\)" % PARENTHESES
+LINK_TAIL = r"\((?:[^\s()\\]|\\[()\\]?|%s)*(?: (?:%s) *)?\)" % (PARENTHESES, QUOTED)
 # What holds no id and no footnote mark of its own, each with the attributes behind it (C2-I-043).
 # No element takes those behind an escape, a comment or a cross-reference.
 HIDDEN_RE = re.compile(
@@ -104,7 +111,8 @@ HIDDEN_RE = re.compile(
         r"(?:\\[ -/:-@\[-`{-~]|\{%%(?:(?!\{%%)[\s\S])*?%%\}|</#[^>\s]+>)(?:%(run)s)?|(?<!\S)%%%%.*",
         r"(?P<block>%(run)s)",
         r"(?:(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])|(?P<code>`+)(?!`)(?:(?!\n%%%%)[\s\S])*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?"
-        r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<[^\s<>\[\]]*[:@][^\s<>\[\]]*>|!\[%(label)s\]%(tail)s|(?P<tail>(?<=\])%(tail)s))"
+        r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<(?:[A-Za-z][-+.0-9A-Za-z]*:[^\s<>]*|[^\s<>\[\]]*@[^\s<>\[\]]*)>"
+        r"|!\[%(label)s\](?:%(tail)s|\[[^\[\]]*\])|(?P<tail>(?<=\])%(tail)s))"
         r"(?P<attrs>%(run)s)?",
         r"(?P<plain>[\[\]]|`+)",
     )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL} + ")"
@@ -259,6 +267,9 @@ def block_id(blocks):
     return ids[-1] if ids else None
 
 
+TAILS = ("link", "title")
+
+
 class Container:
     """An open quote (">"), div (":"), or body of an item ("-") or of a description or footnote ("=") with its marker column."""
 
@@ -298,7 +309,8 @@ class BlockReader:
         self.texts = []
         self.notes = set()
         self.stack = [Container("")]
-        # What the next line may continue: "text", a Heading, "term", "link", or "fence", a body that is not read.
+        # What the next line may continue: "text", a Heading, "term", a link definition without attributes ("link") or
+        # with a title only ("title"), or "fence", a body that is not read.
         self.open = None
         self.column = self.fence = None
         # The id of the attribute lines directly above, "" if they set none.
@@ -356,14 +368,16 @@ class BlockReader:
             self.open = None
         comment = rest[:1] == "%" and COMMENT_RE.match(rest)
         if comment and not REGION_RE.match(rest):
-            if self.open and self.open != "link":
+            if self.open and self.open not in TAILS:
                 # No code span runs across a comment line (C2-I-017).
                 self.texts[-1][1].append(rest)
             return
         self.host, self.closed = self.closed, None
         above, self.blank = self.blank, not rest
         if self.blank or comment:
-            self.open = self.pending = None
+            self.open = None
+            if self.blank:
+                self.pending = None
             del self.stack[owned:]
             return
         metadata = rest[0] == "-" and FRONTMATTER_RE.match(line)
@@ -372,11 +386,11 @@ class BlockReader:
             self.open, self.fence, self.pending = "fence", "---", None
             del self.stack[owned:]
             return
-        if self.open and self.open != "link" and (self.open == "text" or inside and at - base > self.column):
+        if self.open and self.open not in TAILS and (self.open == "text" or inside and at - base > self.column):
             if not self.interrupts(rest, at - base, owned):
                 self.texts[-1][1].append(rest)
                 return
-        tail = self.open == "link" and at > 0 and LINK_TAIL_RE.match(rest)
+        tail = self.open in TAILS and at > 0 and (self.open == "link" or rest[0] == "{") and LINK_TAIL_RE.match(rest)
         if tail:
             self.open = None
             self.reserve(block_id(tail.group("attrs") or ""))
@@ -577,14 +591,22 @@ class BlockReader:
                 own_id = block_id(opener.group("attrs") or "") or own_id
                 if run[0] == ":" and opener.group("title"):
                     self.texts.append((self.note(), [opener.group("title")]))
-        elif at == 0 and len(self.stack) == 1 and self.definition(rest):
+        elif at == 0 and len(self.stack) == 1 and self.definition(rest) and (rest[0] != "{" or not own_id):
+            # An id above a snippet definition makes it text (C2-B-236).
+            # An abbreviation runs on like a heading, a link definition takes what it lacks from the next line.
+            self.open = "term" if rest[0] == "*" else None
+            note, value = self.note(), []
             if rest[0] == "[":
                 # Braces glued to the destination are a part of it (C2-B-089).
-                own_id = block_id(LINK_DEFINITION_RE.match(rest).group("attrs") or "") or own_id
-            # An abbreviation runs on like a heading, a link definition takes its tail from the next line.
-            self.open = {"*": "term", "[": "link"}.get(rest[0])
+                link = LINK_DEFINITION_RE.match(rest)
+                if not link.group("attrs"):
+                    self.open = "title" if link.group("tail") else "link"
+                own_id = block_id(link.group("attrs") or "") or own_id
+            elif rest[0] == "{":
+                # Its ids count here, its footnotes where it is used.
+                note, value = False, [SNIPPET_RE.match(rest).group("value")]
             self.column = 0
-            self.texts.append((self.note(), []))
+            self.texts.append((note, value))
         elif rest[0] in "{:" and DIRECTIVE_RE.match(rest):
             self.texts.append((self.note(), [rest]))
             # Nothing carries the id above an include.
@@ -598,7 +620,7 @@ class BlockReader:
             if rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "+" and self.host == (depth, True) and rest[-1] == "|":
                 self.closed = (depth, True)
                 # A comment ends with its cell.
-                cells = rest.replace("|", "\n|")
+                cells = CELL_RE.sub(lambda match: "\n|" if match.group(0) == "|" else match.group(0), rest)
                 self.texts[-1][1][:] = [cells]
                 self.reserve_cells(cells)
             elif not (rest[0] == "*" and BREAK_RE.match(rest)):
@@ -710,16 +732,16 @@ def heading_ids(view):
     suffixes = {}
     generated = {}
     for heading in blocks.headings:
-        if heading.own_id:
-            ids.setdefault(heading.own_id, heading.row)
-        else:
-            generated.setdefault(heading.note, []).append(heading)
+        generated.setdefault(heading.note, []).append(heading)
     headings = generated.pop(None, [])
     if generated:
         # The headings of a footnote are numbered last, those of an unused one not at all (C2-H-025).
         for note in note_order(texts):
             headings += generated.get(note, [])
     for heading in headings:
+        if heading.own_id:
+            ids.setdefault(heading.own_id, heading.row)
+            continue
         slug = unique = slugify(plain_text("\n".join(part for part in heading.parts if not COMMENT_RE.match(part))))
         while unique in taken:
             suffixes[slug] = suffixes.get(slug, 1) + 1

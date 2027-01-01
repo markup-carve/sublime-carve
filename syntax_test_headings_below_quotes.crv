@@ -65,3 +65,10 @@ An indented quote mark may stand in a fence or a term above it.
 >   > b
 ## c
 # <- markup.heading punctuation.definition.heading
+
+Every mark of a nested quote keeps its color.
+
+> > a
+> > b
+# <- punctuation.definition.quote
+# ^ punctuation.definition.quote
