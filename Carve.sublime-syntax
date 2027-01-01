@@ -205,6 +205,7 @@ contexts:
     # the quote's, so a list next refuses it (spec row 635-3).
     - match: '^(?=[ \t]+>(?: |$))(?![ \t]*(?:> )+(?!))'
       push: quote-run-in-item
+    - include: item-headings
     - include: code-blocks-behind-markers
     - include: code-blocks-on-a-marker-line
     - include: code-blocks-at-a-body-column
@@ -214,6 +215,31 @@ contexts:
     - match: '^(?=(?!))'
       set: cm-item
     - include: quote-run
+
+  # No line is lazy below a heading, so an unindented one leaves the list.
+  item-headings:
+    - match: '^(\t)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [item-after-heading, heading-line-tab]
+    - match: '^([ \t]*)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [item-after-heading, heading-line]
+    - match: '^(?=[ \t]*{{first_open}}{{item_open}}*{{heading_run}})'
+      set: [item-after-heading, item-heading-column]
+
+  item-after-heading:
+    - match: '^[ \t]*\n'
+      set: [list-item-gap, caption-literal-after-gap]
+    - match: '^(?=[ \t]*\^ +\S)'
+      push: caption-literal-line
+    - match: '^(?=\S)(?!{{list_item_line}})(?!(?!))'
+      pop: true
+    - match: '^'
+      set: list-item
 
   list-item-gap:
     - match: '^[ \t]*\n'
@@ -14287,7 +14313,22 @@ contexts:
   container-list:
     - match: '^[ \t]*\n'
       set: container-list-gap
+    - include: container-item-headings
     - include: list-item
+
+  container-item-headings:
+    - match: '^(\t)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [container-list-gap, container-gap, heading-line-tab]
+    - match: '^([ \t]+)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [container-list-gap, container-gap, heading-line]
+    - match: '^(?=[ \t]*{{first_open}}{{item_open}}*{{heading_run}})'
+      set: [container-list-gap, container-gap, item-heading-column]
 
   container-list-gap:
     - match: '^[ \t]*\n'

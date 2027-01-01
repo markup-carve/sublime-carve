@@ -1,0 +1,51 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+An unindented line below a heading in a list item leaves the list, so it is
+a heading of its own (C2-B-012: only an open paragraph takes a lazy line).
+
+- a
+
+  # b
+
+# c
+# <- markup.heading punctuation.definition.heading
+# ^ entity.name.section
+
+- # a
+# b
+# <- markup.heading punctuation.definition.heading
+
+- # a
+
+  ## b
+
+# c
+# <- markup.heading punctuation.definition.heading
+
+- a
+  - # b
+
+    c
+
+# d
+# <- markup.heading punctuation.definition.heading
+
+- # a
+
+  b
+# c
+# <- -markup.heading
+
+::: note
+- a
+
+  # b
+
+# c
+# <- markup.heading punctuation.definition.heading
+
+- # a
+- b
+# c
+# <- -markup.heading
+:::
