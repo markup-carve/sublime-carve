@@ -187,6 +187,10 @@ NESTED = (
     # The id of an opener replaces the one of the line above; some openers take none.
     ("{#B}\n::: note {#A}\na\n:::\n\n# A\n\n# B", {"A-2": 5, "B": 7}), ("{#B}\n``` js {#A}\na\n```\n\n# A\n\n# B", {"A-2": 5, "B": 7}),
     ("::: | {#A}\na\n:::\n\n# A", {"A": 4}), ("```=html {#A}\na\n```\n\n# A", {"A": 4}),
+    # Definitions and directives are one line each, so a heading may stand right below.
+    ("[a]: /u \"t\" {.c}\n# A", {"A": 1}), ("[a]: /u\n  \"t\"\n# A", {"A": 2}), ("[a]: /u x\n# A", {}), ("- [a]: /u\n  # A", {}),
+    ("*[AB]: x\n  # A\n# B", {"B": 2}), ("{$v}: 1\n# A", {"A": 1}), ("{$v}\n# A", {}), ("::youtube[x]{#A}\n# A", {"A-2": 1}),
+    ("[^1]: a\n[b]: /u\n# A", {"A": 2}), ("[a]: /u {#A}\n\n# A", {"A-2": 2}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 

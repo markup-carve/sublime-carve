@@ -29,7 +29,7 @@ from Default.exec import ExecCommand
 SETTINGS_FILE = "Carve.sublime-settings"
 
 QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
-ATTR_BLOCK = r"\{(?![*/~=^,+%%-]|_(?![\w-]*=))(?:%s|[^{}\"'])*\}" % QUOTED
+ATTR_BLOCK = r"\{(?![*/~=^,+%%$-]|_(?![\w-]*=))(?:%s|[^{}\"'])*\}" % QUOTED
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
 ELEMENT_END = "])>`*/_~}"
@@ -49,6 +49,14 @@ ITEM_RE = re.compile(
 )
 TERM_RE = re.compile(r"::? +(?=\S)")
 NOTE_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]: +(?=\S)")
+# One-line blocks, the first kinds only at column 0 outside of every container (C2-B-081).
+LINK_DEFINITION_RE = re.compile(
+    r"\[(?!\^)(?:\\.|[^\[\]\\])+\]: +\S+(?P<tail> (?:%s))?(?P<attrs> %s)?$" % (QUOTED, ATTR_BLOCK)
+)
+LINK_TAIL_RE = re.compile(r"(?:(?:%s)(?: %s)?|%s)$" % (QUOTED, ATTR_BLOCK, ATTR_BLOCK))
+ABBREVIATION_RE = re.compile(r"\*\[[0-9A-Za-z]+\]: +\S")
+SNIPPET_RE = re.compile(r"\{\$[0-9A-Za-z_][^{}]*\}(?:" + ATTR_BLOCK + r")*: +\S")
+DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::[A-Za-z][\w-]*\[.*\](?:" + ATTR_BLOCK + r")*$")
 NOTE_MARK_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?!\{\s*\})(?:" + ATTR_BLOCK + r")+$")
@@ -223,6 +231,15 @@ def block_id(blocks):
     return ids[-1] if ids else None
 
 
+def trailing_id(line):
+    """The id set by the attributes at the end of an opener or a definition."""
+    if line[-1] == "}":
+        for attrs in ATTR_RUN_RE.finditer(line):
+            if attrs.end() == len(line):
+                return block_id(attrs.group(0))
+    return None
+
+
 class Container:
     """An open quote (">"), div (":"), or body of an item ("-") or of a description or footnote ("=") with its marker column."""
 
@@ -259,7 +276,7 @@ class BlockReader:
         self.texts = []
         self.notes = set()
         self.stack = [Container("")]
-        # What the next line may continue: "text", a Heading, "term", or "fence", a body that is not read.
+        # What the next line may continue: "text", a Heading, "term", "link", or "fence", a body that is not read.
         self.open = None
         self.column = self.fence = None
         # The id of the attribute lines directly above, "" if they set none.
@@ -313,10 +330,14 @@ class BlockReader:
             self.open, self.fence, self.pending = "fence", "---", None
             del self.stack[owned:]
             return
-        if self.open and (self.open == "text" or inside and at - base > self.column):
+        if self.open and self.open != "link" and (self.open == "text" or inside and at - base > self.column):
             if not self.interrupts(rest, at - base, owned):
                 self.texts[-1][1].append(rest)
                 return
+        if self.open == "link" and at > 0 and LINK_TAIL_RE.match(rest):
+            self.open = None
+            self.reserve(trailing_id(rest))
+            return
         self.open = None
         if not inside:
             self.pending = None
@@ -346,8 +367,8 @@ class BlockReader:
             return True
         marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
         term = rest[0] == ":" and TERM_RE.match(rest)
-        if rest[0] == "[" and column == 0 and owned == 1 and self.note() is not None:
-            return bool(NOTE_RE.match(rest))
+        if column == 0 and owned == 1 and self.note() is not None and (NOTE_RE.match(rest) or self.definition(rest)):
+            return True
         if not marker and not term:
             return False
         # Only the items that share the quotes of this line count.
@@ -415,9 +436,9 @@ class BlockReader:
                 break
             if at >= len(line) or line[at] == "%" and COMMENT_RE.match(line, at):
                 return
-        self.open_leaf(row, rest, column, own_id)
+        self.open_leaf(row, rest, at, column, own_id)
 
-    def open_leaf(self, row, rest, column, own_id):
+    def open_leaf(self, row, rest, at, column, own_id):
         heading = rest[0] in "#=" and HEADING_RE.match(rest)
         fence = rest[0] in "`:" and (CODE_RE.match(rest) or DIV_RE.match(rest))
         if heading:
@@ -432,16 +453,26 @@ class BlockReader:
                 self.open, self.fence = "fence", run
             elif len(run) < len(rest) or not self.close_div(len(run)):
                 self.stack.append(Container(":", size=len(run)))
-            # The attributes of an opener stand at its end and merge with the lines above.
-            if rest[-1] == "}" and not RAW_OR_VERSE_RE.match(rest):
-                for attrs in ATTR_RUN_RE.finditer(rest):
-                    if attrs.end() == len(rest):
-                        own_id = block_id(attrs.group(0)) or own_id
+            if not RAW_OR_VERSE_RE.match(rest):
+                own_id = trailing_id(rest) or own_id
+        elif at == 0 and len(self.stack) == 1 and self.definition(rest):
+            own_id = rest[0] == "[" and trailing_id(rest) or own_id
+            # An abbreviation runs on like a heading, a link definition takes its tail from the next line.
+            self.open = {"*": "term", "[": "link"}.get(rest[0])
+            self.column = 0
+            self.texts.append((self.note(), []))
+        elif rest[0] in "{:" and DIRECTIVE_RE.match(rest):
+            self.texts.append((self.note(), [rest]))
         else:
             self.texts.append((self.note(), [rest]))
             if not (rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "*" and BREAK_RE.match(rest)):
                 self.open = "text"
         self.reserve(own_id)
+
+    def definition(self, rest):
+        """Whether the line, at column 0 outside of every container, is a definition that holds no blocks."""
+        return (rest[0] == "[" and LINK_DEFINITION_RE.match(rest) or rest[0] == "*" and ABBREVIATION_RE.match(rest)
+                or rest[0] == "{" and SNIPPET_RE.match(rest))
 
     def note(self):
         """The key of the footnote whose body is open, or None."""
