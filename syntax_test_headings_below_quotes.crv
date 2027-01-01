@@ -53,3 +53,15 @@ A term, a caption and a block behind a marker leave no paragraph open.
   - %%% b
   ## c
 # ^^ markup.heading punctuation.definition.heading
+
+An indented quote mark may stand in a fence or a term above it.
+
+> ```
+  > a
+## b
+# <- markup.heading punctuation.definition.heading
+
+> # a
+>   > b
+## c
+# <- markup.heading punctuation.definition.heading
