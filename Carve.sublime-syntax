@@ -14763,7 +14763,7 @@ contexts:
         2: entity.name.type.div.carve
         3: entity.name.type.div.carve
       set: quote-line
-    - match: '(?=!\[|\$\$`|\[\^?[^\]\n]+\]: |\{|%%|`{3}|$)'
+    - match: '(?=!\[|\$\$`|\[\^?[^\]\n]+\]: |\{|%%|`{3}|\+[ \t]*$|$)'
       set: quote-line
     - match: '(?=\S)'
       set: [quote-prose, quote-line]
@@ -14988,7 +14988,7 @@ contexts:
     - match: '%%(?!%).*$'
       scope: comment.line.percent.carve
       pop: true
-    - match: '(?=!\[|\$\$`|\[\^[^\]\n]+\]: |\{|`{3}|:::|$)'
+    - match: '(?=!\[|\$\$`|\[\^[^\]\n]+\]: |\{|`{3}|:::|\+[ \t]*$|$)'
       pop: true
     - match: '(?=\S)'
       set: item-prose
@@ -15546,7 +15546,12 @@ contexts:
         3: punctuation.definition.footnote.carve
       pop: 2
 
-  # A `+` at column 0 right below a footnote line attaches the next block.
+  # An unindented line ends a footnote, so a definition below it opens.
+  footnote-prose:
+    - match: '^(?=[^ \t\n])'
+      pop: true
+    - include: item-prose
+
   footnote-line:
     - meta_content_scope: meta.footnote.definition.carve
     - match: '$'
@@ -15555,6 +15560,7 @@ contexts:
     - include: trailing-comment
     - include: inline
 
+  # A `+` at column 0 right below a footnote line attaches the next block.
   footnote-next-line:
     - match: '^(?=(?!))'
       set: [footnote-body, cm-any]
@@ -15570,7 +15576,7 @@ contexts:
       branch: [fn-quote-marker, fn-quote-text]
     - include: document-blocks
     - match: '^(?=[ \t]+[^ \t\n])(?![ \t]*(?:!\[|\$\$`|\{|\[|[+^](?: |$)))'
-      push: item-prose
+      push: footnote-prose
 
   # `  > +` in a footnote: a block at the quote's own column next, not a list
   # or a quote line.
@@ -15609,8 +15615,8 @@ contexts:
         3: punctuation.definition.footnote.carve
       push:
         - meta_scope: meta.footnote.definition.carve
-        - match: '(?<=\]:)(?=[ \t]+(?!\{|%%|!\[|\$\$`|(?!)\+)\S)'
-          set: [footnote-next-line, item-prose, footnote-line]
+        - match: '(?<=\]:)(?=[ \t]+(?!\{|%%|!\[|\$\$`|\+[ \t]*$)\S)'
+          set: [footnote-next-line, footnote-prose, footnote-line]
         - match: '$'
           set: footnote-next-line
         - match: '(?<=\]:)([ \t]+)(?!)(\+)'

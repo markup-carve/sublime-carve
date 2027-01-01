@@ -17,3 +17,11 @@ An open paragraph of a footnote takes a heading as text (C2-B-024).
   e
   ## f
 # ^^ -markup.heading
+
+[^d]: e
+[^f]: g
+# ^ meta.footnote.definition constant.other.footnote -constant.other.reference
+
+[^h]: +
+{.i}
+# ^ meta.attributes
