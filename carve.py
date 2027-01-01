@@ -29,32 +29,95 @@ from Default.exec import ExecCommand
 SETTINGS_FILE = "Carve.sublime-settings"
 
 QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
-ATTR_BLOCK = r"\{(?![*/~=^,+%%-]|_(?![\w-]*=))(?:%s|[^{}\"'])*\}" % QUOTED
-# A heading or a block-attribute line, behind the markers of its containers.
-# Each alternative starts differently, so a long line cannot backtrack.
-ITEM_MARKER = r"(?:[-*]|(?:[0-9]{1,9}|[A-Za-z]|[ivxlcdmIVXLCDM]{2,15})[.)])\s"
-TASK_BOX = r"\[[ xX_>?-]\]\s"
-CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"(?:\s*" + TASK_BOX + r")?)*"
-HEADING_RE = re.compile(r"^(" + CONTAINER + r")(#{1,6}|={1,6})\s+(\S.*)$")
-ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s*(?:" + TASK_BOX + r"\s*)?$")
-FIRST_ITEM_MARKER_RE = re.compile(ITEM_MARKER)
-ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$")
+ATTR_NAME = "[-0-9A-Za-z_]"
+ATTR_PART = (
+    r"(?:[.#]" + ATTR_NAME + "+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z]" + ATTR_NAME + "*(?!=)"
+    r"|[A-Za-z_]" + ATTR_NAME + r"*=(?:" + QUOTED + r"|[^\s\"'\\|}]+))"
+)
+# One malformed part makes the whole block text (C2-I-028 to C2-I-034).
+ATTR_BLOCK = r"\{[ \n]*%s(?:[ \n]+%s)*[ \n]*\}" % (ATTR_PART, ATTR_PART)
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
-ELEMENT_END = "])>`*/_~}"
-OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{3,})")
 ATTR_ID_RE = re.compile(
-    r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
+    r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|[Ii][Dd]=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
-QUOTE_RE = re.compile(r"(?<!\[)>")
-# Blocks that end a paragraph or heading without a blank line.
-INTERRUPTER_RE = re.compile(r"`{3,}[^`]*$|:{3,}|%{3,}|\||\*{3,}\s*$")
-COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
+# What a line opens or continues, read behind the markers of its containers.
+INDENT_RE = re.compile(r" *")
+LEADING_RE = re.compile(r"(?:[ \t]|> )*")
+QUOTE_RE = re.compile(r">(?: |$)")
+ROMAN = r"m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"
+# An uppercase letter with a dot takes two spaces, so that an initial is text.
+ITEM_RE = re.compile(
+    r"(?:[-*]|(?P<value>[0-9]{1,9}|[A-Za-z]|(?=[ivxlcdm]{2,9}[.)])" + ROMAN
+    + r"|(?=[IVXLCDM]{2,9}[.)])" + ROMAN.upper() + r")(?:\)|(?<![A-Z])\.|(?P<upper>\.)(?=  |\{[^ ].*\}  ))|\.(?! +\. ))"
+    r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?:(?(upper) )\[[ xX_/!>?-]\] )?[ \t]*(?=\S)"
+)
+TERM_RE = re.compile(r"::? +(?=\S)")
+NOTE_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]: +(?=\S)")
+# One-line blocks, the first kinds only at column 0 outside of every container (C2-B-081).
+LINK_DEFINITION_RE = re.compile(
+    r"\[(?!\^)(?:\\.|[^\[\]\\])+\]: +\S+(?P<tail> (?:%s))?(?P<attrs> %s)?$" % (QUOTED, ATTR_BLOCK)
+)
+LINK_TAIL_RE = re.compile(r"(?:(?:%s)(?: (?=\{)|$))?(?P<attrs>%s)?$" % (QUOTED, ATTR_BLOCK))
+ABBREVIATION_RE = re.compile(r"\*\[[0-9A-Za-z]+\]: +\S")
+SNIPPET_RE = re.compile(
+    r"\{\$(?P<name>[0-9A-Za-z_][-0-9A-Za-z_]*)(?: +(?!#|[Ii][Dd]=)%s)* *\}(?:%s)*: +(?P<value>\S.*)" % (ATTR_PART, ATTR_BLOCK)
+)
+NAME = "(?:[A-Za-z](?:[-0-9A-Za-z_]*[0-9A-Za-z])?|_[-0-9A-Za-z_]*[0-9A-Za-z])"
+DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::" + NAME + r"\[.*\](?P<attrs>(?:" + ATTR_BLOCK + r")*)$")
+MARK_OR_USE_RE = re.compile(r"\{\{ +[$]([0-9A-Za-z_][-0-9A-Za-z_]*) +\}\}|\[\^((?:\\.|[^\[\]\\])+)\]")
+HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) [ \t]*(?=\S)")
+ATTR_LINE_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+$")
+# A line at column 0 that starts with a word and with no list marker.
+PLAIN_RE = re.compile(r"[A-Za-z]\w*(?![\w.)])")
+COMMENT_RE = re.compile(r"%%(?!%)")
+# A marker of an include region ends a block like a blank line (C2-B-137).
+REGION_RE = re.compile(r"%%[ \t]*#(?:region[ \t]+[A-Za-z_][\w-]*|endregion(?:[ \t]+[A-Za-z_][\w-]*)?)$", re.ASCII)
+CODE_RE = re.compile(r"(`{3,})[^`]*$")
+# An opener that takes no attributes (C2-B-122).
+RAW_OR_VERSE_RE = re.compile(r"`{3,} ?=|:{3,} +[|\\>]")
+DIV_RE = re.compile(r"(:{3,})(?:$| |[-0-9A-Za-z_])")
+# What an opener holds behind its run; anything else ends its parts (C2-B-117, C2-B-119, C2-B-254).
+OPENER_RE = re.compile(
+    r"(?:`{3,}(?!  ) ?[-#+./0-9A-Za-z_]*|:{3,} *" + ATTR_NAME + r"*)(?: *(?<=[ `])\"(?P<title>(?:\\.|[^\"\\])*)\")?"
+    r"(?: *(?<=[ `])\[[^\]]*\])?(?: *(?P<attrs>(?:" + ATTR_BLOCK + r")+)$)?"
+)
+ROW_RE = re.compile(r"\|.*\| ?(?:" + ATTR_BLOCK + r")*(?:\s+%%.*)?$")
+# A pipe between two cells, or what hides one.
+CELL_RE = re.compile(r"\\.|(`+)(?!`).*?(?<!`)\1(?!`)|\|")
+CAPTION_RE = re.compile(r"\^ +\S")
+# A figure and a quote between colons take a caption.
+FIGURE_RE = re.compile(r":{3,} *(?:figure|(?<= )>) *(?:\{.*)?$")
+# An image or display math alone on its line.
+FIGURE_LINE_RE = re.compile(r"(?:!\[.*\](?:\(.*\)|\[.*\])|\$\$(`+)[^`].*\1)(?:" + ATTR_BLOCK + r")*$")
+BREAK_RE = re.compile(r"\*{3,}$")
+FRONTMATTER_RE = re.compile(r"---(?P<format> ?[0-9A-Za-z]+)?$")
+# The engine reads deeper markers as text (C2-B-190), at half of this for items: a list counts as well.
+MAX_DEPTH = 200
 INLINE_START_RE = re.compile(r"[\\`\[{}%:<]")
 CROSSREF_RE = re.compile(r"</#([^>\s]+)>")
 LITERAL_SCOPES = "markup.raw, markup.other.math, comment, meta.frontmatter"
 
 LABEL = r"(?:\\.|[^\[\]\\]|\[(?:\\.|[^\[\]\\])*\])*"
+PARENTHESES = r"\([^\s()]*\)"
+for _ in range(6):
+    PARENTHESES = r"\((?:[^\s()\\]|\\[()\\]?|%s)*\)" % PARENTHESES
+URL_CHARACTER = r"[-0-9A-Za-z._~:/?#\[\]@!$&'()*+,;=%]|[^\x00-\x9f\s]"
+LINK_TAIL = r"\((?:[^\s()\\]|\\[()\\]?|%s)*(?: (?:%s) *)?\)" % (PARENTHESES, QUOTED)
+# What holds no id and no footnote mark of its own, each with the attributes behind it (C2-I-043).
+# No element takes those behind an escape, a comment or a cross-reference.
+HIDDEN_RE = re.compile(
+    # The first character of every form, which passes over prose quickly.
+    r"(?=[\\{<%`!\[\](])(?:" + "|".join((
+        r"(?:\\[ -/:-@\[-`{-~]|\{%%(?:(?!\{%%)[\s\S])*?%%\}|</#[^>\s]+>)(?:%(run)s)?|(?<!\S)%%%%.*",
+        r"(?P<block>%(run)s)",
+        r"(?:(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])|(?P<code>`+)(?!`)(?:(?!\n%%%%)[\s\S])*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?"
+        r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<(?:[A-Za-z][-+.0-9A-Za-z]*:(?:%(url)s)+|[^\s<>\[\]]*@[^\s<>\[\]]*)>"
+        r"|!\[%(label)s\](?:%(tail)s|\[(?!\^)[^\[\]]*\])|(?P<tail>(?<=\])%(tail)s))"
+        r"(?P<attrs>%(run)s)?",
+        r"(?P<plain>[\[\]]|`+)",
+    )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL, "url": URL_CHARACTER} + ")"
+)
 # Inline forms whose heading text differs from their source; the rest differs
 # only in punctuation, which a slug drops.
 INLINE_RE = re.compile(
@@ -205,114 +268,478 @@ def block_id(blocks):
     return ids[-1] if ids else None
 
 
-def explicit_ids(view, lines):
-    """Every id written in the document: no generated id may repeat one."""
-    ids = set()
-    # Whether a block stands below, past comments and more attributes, and
-    # whether those attributes set an id, which then wins.
-    block_below = id_below = False
-    indent, quotes = 0, []
-    for row in range(len(lines) - 1, -1, -1):
-        line = lines[row]
-        below = block_below
-        whole_line = ATTR_LINE_RE.match(line) if "{" in line else None
-        if whole_line:
-            prefix = whole_line.group(1)
-            marker, depth = ITEM_MARKER_RE.search(prefix), quote_depth(prefix)
-            # Where the block below starts, counted like the marker from the innermost shared quote.
-            start = quotes[depth] if len(quotes) > depth else indent
-            if 0 < depth <= len(quotes):
-                start += quote_columns(prefix)[-1] - quotes[depth - 1]
-            if len(quotes) < depth or marker and start <= marker.start():
-                # The block below stands outside this quote or item.
-                below = False
-            indent = marker.start() if marker else min(indent, len(prefix))
-            quotes = quote_columns(prefix)[:len(quotes)]
-        elif not COMMENT_LINE_RE.match(line):
-            block_below, id_below = bool(line.strip(" \t>")), False
-            indent = len(line) - len(line.lstrip(" \t>"))
-            quotes = quote_columns(line[:indent]) if indent else []
-        if "{" not in line or ("#" not in line and "id=" not in line):
-            continue
-        if whole_line and (id_below or not below):
-            continue
-        opener = OPENER_RE.match(line)
-        end, link = len(line.rstrip()), line.find("](")
-        for run in ATTR_RUN_RE.finditer(line):
-            if opener:
-                attached = run.end() >= end
-            else:
-                before = line[run.start() - 1:run.start()]
-                attached = whole_line or (before and before in ELEMENT_END)
-                if before == ")":
-                    attached = 0 <= link < run.start()
-            found = block_id(run.group(0)) if attached else None
-            if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
-                ids.add(found)
-                id_below = id_below or bool(whole_line)
-    return ids
+TAILS = ("link", "title")
 
 
-def quote_columns(prefix):
-    """Where the quotes in a line's container markers stand; `[>]` is a task state."""
-    return [match.start() for match in QUOTE_RE.finditer(prefix)] if ">" in prefix else []
+class Container:
+    """An open quote (">"), div (":"), or body of an item ("-") or of a description or footnote ("=") with its marker column."""
+
+    def __init__(self, kind, column=-1, size=0):
+        self.kind, self.column, self.size = kind, column, size
+        # The column of the description list that is open directly inside.
+        self.terms = None
+        self.figure = False
+        # The character of a bullet, or "1" for every ordered marker.
+        self.sign = None
 
 
-def quoted_width(prefix):
-    """The width of a line's container markers from the innermost quote on."""
-    return len(prefix) - (quote_columns(prefix) or [0])[-1]
+class Note(Container):
+    """The body of a footnote definition at column 0, with its key."""
+
+    def __init__(self, key):
+        super().__init__("=", 0)
+        self.key = key
 
 
-def quote_depth(prefix):
-    """The number of quotes in a line's container markers."""
-    return len(quote_columns(prefix))
+class Snippet:
+    """Stands for the footnote key of a snippet value, whose marks count where the snippet is used."""
+
+    def __init__(self, name):
+        self.name = name
 
 
-def is_heading(view, row, match):
-    """Whether the syntax reads a HEADING_RE match as a heading, not as text."""
-    # A fence with a Carve example embeds this syntax.
-    if view.match_selector(view.text_point(row, match.start(2)), LITERAL_SCOPES):
-        return False
-    marker = FIRST_ITEM_MARKER_RE.search(match.group(1))
-    if marker:
-        # Behind a list marker the syntax scopes only the first list marker.
-        return view.match_selector(
-            view.text_point(row, marker.start()), "punctuation.definition.list.begin.carve"
-        )
-    return view.match_selector(
-        view.text_point(row, match.start(2)), "punctuation.definition.heading.carve"
-    )
+class Heading:
+    def __init__(self, row, text, own_id, note):
+        self.row, self.parts, self.own_id, self.note = row, [text], own_id, note
 
 
-def heading_text(view, lines, row, match):
-    """A heading's text with its continuation lines, which the syntax scopes."""
-    parts = [match.group(3).rstrip()]
-    prefix = match.group(1)
-    # The syntax does not scope the continuation of a quoted heading.
-    quotes = quote_columns(prefix) if prefix.strip(" \t>") == "" else []
-    for below in range(row + 1, len(lines)):
-        line = lines[below]
-        if not line.strip():
-            break
-        if COMMENT_LINE_RE.match(line):
-            continue
-        if quotes:
-            text = line.lstrip(" \t>")
-            column = len(line) - len(text)
-            own = quote_columns(line[:column])
-            # A quote that stands further left may be outside of the item around this one.
-            if (not text or len(own) != len(quotes) or own[0] < quotes[0] > 1 or column - own[-1] <= len(prefix) - quotes[-1]
-                    or INTERRUPTER_RE.match(text)):
-                break
-            parts.append(text.strip())
-            continue
-        column = len(line) - len(line.lstrip())
-        if not view.match_selector(
-            view.text_point(below, column), "markup.heading.carve - punctuation.definition.heading.carve"
+class BlockReader:
+    """Finds the headings and the block ids of a document by the block rules of Carve 0.2.
+
+    A line is read from the open containers and the block above it alone (C2-B-001).
+    Columns count from the innermost quote mark that the line carries (C2-B-003).
+    """
+
+    def __init__(self, lines):
+        self.headings = []
+        self.ids = set()
+        # The lines of each text with the key of the footnote around it.
+        self.texts = []
+        self.notes = set()
+        self.stack = [Container("")]
+        # What the next line may continue: "text", a Heading, "term", a link definition without attributes ("link") or
+        # with a title only ("title"), or "fence", a body that is not read.
+        self.open = None
+        self.column = self.fence = None
+        # The id of the attribute lines directly above, "" if they set none.
+        self.pending = None
+        # Whether nothing or a blank line stands directly above.
+        self.blank = True
+        # The depth of the block directly above if it takes a caption, and whether it is a table row.
+        self.host = self.closed = None
+        # What a plus puts before the lines it attaches, and whether the attached block has started.
+        self.prefix, self.attached = None, False
+        self.lines = lines
+        for row, line in enumerate(lines):
+            if self.open != "fence" and len(self.stack) == 1:
+                # Most lines of prose need none of the tests in `read`.
+                if not line:
+                    self.open, self.pending, self.blank, self.closed = None, None, True, None
+                    continue
+                if PLAIN_RE.match(line):
+                    self.reserve(self.pending)
+                    if self.open == "text":
+                        self.texts[-1][1].append(line)
+                    else:
+                        self.texts.append((None, [line]))
+                        self.stack[0].terms = None
+                    self.open, self.pending, self.blank, self.closed = "text", None, False, None
+                    continue
+            self.read(row, line.rstrip(" \t\r"))
+
+    def read(self, row, line):
+        if self.prefix is not None:
+            line = self.attach(line)
+        host = self.stack[-1]
+        # An open description list hosts no plus (C2-B-242).
+        if line == "+" and self.open != "fence" and host.kind in (">", "-") and host.terms is None and self.takes_plus(row):
+            self.open = self.pending = None
+            self.start_attachment()
+            return
+        if "\t" in line:
+            lead = LEADING_RE.match(line).group(0)
+            line = lead.expandtabs(4) + line[len(lead):]
+        owned, at, base = self.owners(line)
+        rest, inside = line[at:], owned == len(self.stack)
+        if self.open == "fence":
+            closes = line == "---" if self.fence == "---" else rest.startswith(self.fence) and not rest.strip(self.fence[0])
+            # Only a comment block closes on a line of another container (C2-B-109).
+            if closes and (inside or self.fence[0] == "%"):
+                if self.fence[0] == "`":
+                    self.closed = (owned, False)
+                self.open = None
+                return
+            if inside:
+                if self.fence[0] == ":":
+                    self.texts.append((self.note(), [rest]))
+                return
+            self.open = None
+        comment = rest[:1] == "%" and COMMENT_RE.match(rest)
+        if comment and not REGION_RE.match(rest):
+            if self.open and self.open not in TAILS:
+                # No code span runs across a comment line (C2-I-017).
+                self.texts[-1][1].append(rest)
+            return
+        self.host, self.closed = self.closed, None
+        above, self.blank = self.blank, not rest
+        if self.blank or comment:
+            self.open = None
+            if self.blank or owned < len(self.stack):
+                self.pending = None
+            del self.stack[owned:]
+            return
+        metadata = rest[0] == "-" and FRONTMATTER_RE.match(line)
+        if metadata and (row == 0 or metadata.group("format") and owned == 1 and (above or self.pending is not None)):
+            self.reserve(self.pending)
+            self.open, self.fence, self.pending = "fence", "---", None
+            del self.stack[owned:]
+            return
+        if self.open and self.open not in TAILS and (self.open == "text" or inside and at - base > self.column):
+            if not self.interrupts(rest, at - base, owned):
+                self.texts[-1][1].append(rest)
+                return
+        tail = self.open in TAILS and at > 0 and (self.open == "link" or rest[0] == "{") and LINK_TAIL_RE.match(rest)
+        if tail:
+            self.open = None
+            self.reserve(block_id(tail.group("attrs") or ""))
+            return
+        self.open = None
+        if not inside:
+            if self.stack[owned].kind == ">" and not above:
+                self.host = (owned, False)
+            self.pending = None
+            del self.stack[owned:]
+        self.open_blocks(row, line, at, base)
+
+    def takes_plus(self, row):
+        """Whether a plus attaches the block below it, past comments, to the item or quote above (C2-B-242)."""
+        below = row + 1
+        while below < len(self.lines) and COMMENT_RE.match(self.lines[below].lstrip()):
+            below += 1
+        return bool(self.lines[row - 1].strip(" \t\r>")) and self.starts_at_zero(below)
+
+    def starts_at_zero(self, row):
+        return row < len(self.lines) and self.lines[row][:1] not in ("", " ", "\t", "\r")
+
+    def start_attachment(self):
+        """Read the next lines as if they stood in the innermost container (C2-B-251)."""
+        prefix, column = "", 0
+        for container in self.stack:
+            if container.kind == ">":
+                prefix, column = prefix + "> ", 0
+            elif container.column >= column:
+                prefix += " " * (container.column + 1 - column)
+                column = container.column + 1
+        self.prefix, self.attached, self.host_depth = prefix, False, len(self.stack)
+
+    def attach(self, line):
+        """The line with the prefix of its attachment, or as it stands where that has ended (C2-B-250)."""
+        depth, moved = self.host_depth, (self.prefix + line).rstrip()
+        if self.open == "fence" or any(container.kind == ":" for container in self.stack[depth:]):
+            return moved
+        if not line or len(self.stack) < depth:
+            self.prefix = None
+            return line
+        if COMMENT_RE.match(line.lstrip()):
+            return moved
+        if self.attached:
+            owned, at, base = self.owners(moved)
+            rest = moved[at:]
+            goes_on = self.open == "text" or self.open and at - base > self.column
+            target = self.stack[depth] if owned == depth < len(self.stack) else None
+            # A caption of the attached block belongs to it, and the next item of an attached list,
+            # unless it continues the list around it.
+            if CAPTION_RE.match(rest):
+                goes_on = self.closed and self.closed[0] == owned or target and target.kind == ">"
+            elif target and target.kind == "-" and target.column == at - base and ITEM_RE.match(rest):
+                goes_on = self.stack[depth - 1].sign != (rest[0] if rest[0] in "-*" else "1")
+            elif goes_on:
+                goes_on = rest and not self.interrupts(rest, at - base, owned)
+            if owned <= depth and not goes_on:
+                self.prefix = None
+                return line
+        self.attached = self.attached or not ATTR_LINE_RE.match(line)
+        return moved
+
+    def owners(self, line):
+        """How many open containers own the line, and where its content and its columns start."""
+        base, at, end = 0, 0, len(line)
+        if line[:1] == " ":
+            at = INDENT_RE.match(line).end()
+        for depth, container in enumerate(self.stack):
+            if container.kind == ">":
+                if not QUOTE_RE.match(line, at):
+                    return depth, at, base
+                base = min(at + 2, end)
+                at = INDENT_RE.match(line, base).end()
+            elif at - base <= container.column and at < end:
+                return depth, at, base
+        return len(self.stack), at, base
+
+    def interrupts(self, rest, column, owned):
+        """Whether the line ends the text or heading above it (C2-B-013 to C2-B-021)."""
+        if rest[0] in "`%:|*" and (
+            CODE_RE.match(rest) or rest.startswith("%%%") or DIV_RE.match(rest) or ROW_RE.match(rest) or BREAK_RE.match(rest)
         ):
-            break
-        parts.append(line.strip())
-    return plain_text("\n".join(parts))
+            return True
+        if rest[0] == "^" and CAPTION_RE.match(rest):
+            # Below an image alone on its line, or a quote of the same container.
+            return self.host == (owned, False) or owned < len(self.stack) and self.stack[owned].kind == ">"
+        marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
+        term = rest[0] == ":" and TERM_RE.match(rest)
+        if column == 0 and owned == 1 and self.note() is not None and (NOTE_RE.match(rest) or self.definition(rest)):
+            return True
+        if not marker and not term:
+            return False
+        # Only the items that share the quotes of this line count.
+        items, columns, terms = [], [], []
+        for depth, container in enumerate(self.stack):
+            if container.kind == ">":
+                if depth >= owned:
+                    break
+                items, columns, terms = [], [], []
+            elif container.kind in ("-", "="):
+                items.append(container.column)
+                if container.kind == "-":
+                    columns.append(container.column)
+            elif container.kind == ":":
+                # Behind a list marker around this div, a deeper marker is text (C2-B-235).
+                items.append(None)
+            terms.append(container.terms)
+        if term:
+            return column in terms
+        if columns and column <= max(columns):
+            return True
+        first = marker.group("value") is None or marker.group("value") in ("1", "a", "A", "i", "I")
+        return first and bool(items) and items[-1] is not None and items[-1] < column
+
+    def open_blocks(self, row, line, at, base):
+        """Open the containers and the block that start on this line."""
+        while True:
+            rest, column = line[at:], at - base
+            own_id, self.pending = self.pending, None
+            if rest[0] == "{" and ATTR_LINE_RE.match(rest):
+                self.pending = block_id(rest) or own_id or ""
+                self.stack[-1].terms = None
+                return
+            terms, self.stack[-1].terms = self.stack[-1].terms, None
+            marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
+            if rest[0] == ">" and QUOTE_RE.match(rest) and len(self.stack) < MAX_DEPTH:
+                self.reserve(own_id)
+                self.stack.append(Container(">"))
+                base = at = at + 2
+                at = INDENT_RE.match(line, at).end()
+            elif marker and len(self.stack) < MAX_DEPTH:
+                self.stack.append(Container("-", column))
+                self.stack[-1].sign = rest[0] if rest[0] in "-*" else "1"
+                self.reserve(own_id)
+                if marker.group("attrs"):
+                    self.reserve(block_id(marker.group("attrs")))
+                at += marker.end()
+                if self.prefix is None and line[at] == "+" and at + 1 == len(line) and self.starts_at_zero(row + 1):
+                    below = self.lines[row + 1]
+                    # The next item of the same list is none of the blocks that the plus attaches (C2-B-244).
+                    sibling = (ITEM_RE.match(below) and self.stack[-1].sign == (below[0] if below[0] in "-*" else "1")
+                               and all(container.kind in ("", ":") for container in self.stack[:-1]))
+                    if not sibling and not below.startswith(("%%", "{")):
+                        self.start_attachment()
+                        return
+            elif rest[0] == ":" and TERM_RE.match(rest) and (rest[1] == ":" or terms == column):
+                self.reserve(own_id)
+                self.stack[-1].terms = column
+                if rest[1] == ":":
+                    # A term runs on like a heading (C2-B-234).
+                    self.open, self.column = "term", column
+                    self.texts.append((self.note(), [rest[TERM_RE.match(rest).end():]]))
+                    return
+                self.stack.append(Container("=", column))
+                at += TERM_RE.match(rest).end()
+            elif rest[0] == "[" and at == 0 and len(self.stack) == 1 and NOTE_RE.match(rest):
+                self.reserve(own_id)
+                note = NOTE_RE.match(rest)
+                key = note_key(note.group(1))
+                # Only the first definition of a key is a footnote (C2-B-085).
+                self.stack.append(Note("" if key in self.notes else key))
+                self.notes.add(key)
+                at = note.end()
+            else:
+                break
+            if "\t" in line[:at]:
+                gap = line[base:at].expandtabs(4)
+                line, at = line[:base] + gap + line[at:], base + len(gap)
+            # A caption or a row behind a new marker continues nothing above.
+            self.host = None
+            if at >= len(line) or line[at] == "%" and COMMENT_RE.match(line, at):
+                return
+        self.open_leaf(row, rest, at, column, own_id)
+
+    def open_leaf(self, row, rest, at, column, own_id):
+        if rest[0].isalnum():
+            self.texts.append((self.note(), [rest]))
+            self.open = "text"
+            self.reserve(own_id)
+            return
+        heading = rest[0] in "#=" and HEADING_RE.match(rest)
+        fence = rest[0] in "`:" and (CODE_RE.match(rest) or DIV_RE.match(rest))
+        if heading:
+            self.open, self.column = Heading(row, rest[heading.end():], own_id, self.note()), column
+            self.headings.append(self.open)
+            self.texts.append((self.open.note, self.open.parts))
+        elif rest.startswith("%%%"):
+            self.open, self.fence = "fence", rest[:len(rest) - len(rest.lstrip("%"))]
+        elif fence:
+            run = fence.group(1)
+            if run[0] == "`" or rest[len(run):].lstrip(" ").startswith("|") and rest[len(run)] == " ":
+                self.open, self.fence = "fence", run
+            elif len(run) < len(rest) or not self.close_div(len(run)):
+                self.stack.append(Container(":", size=len(run)))
+                self.stack[-1].figure = bool(FIGURE_RE.match(rest))
+            opener = ("{" in rest or '"' in rest) and not RAW_OR_VERSE_RE.match(rest) and OPENER_RE.match(rest)
+            if opener:
+                own_id = block_id(opener.group("attrs") or "") or own_id
+                if run[0] == ":" and opener.group("title"):
+                    self.texts.append((self.note(), [opener.group("title")]))
+        elif at == 0 and len(self.stack) == 1 and self.definition(rest) and (rest[0] != "{" or not own_id):
+            # An id above a snippet definition makes it text (C2-B-236).
+            # An abbreviation runs on like a heading, a link definition takes what it lacks from the next line.
+            self.open = "term" if rest[0] == "*" else None
+            note, value = self.note(), []
+            if rest[0] == "[":
+                # Braces glued to the destination are a part of it (C2-B-089).
+                link = LINK_DEFINITION_RE.match(rest)
+                if not link.group("attrs"):
+                    self.open = "title" if link.group("tail") else "link"
+                own_id = block_id(link.group("attrs") or "") or own_id
+            elif rest[0] == "{":
+                # Its ids count here, its footnotes where it is used.
+                snippet = SNIPPET_RE.match(rest)
+                note, value = Snippet(snippet.group("name")), [snippet.group("value")]
+            self.column = 0
+            self.texts.append((note, value))
+        elif rest[0] in "{:" and DIRECTIVE_RE.match(rest):
+            self.texts.append((self.note(), [rest]))
+            # Nothing carries the id above an include.
+            own_id = rest[0] == ":" and (block_id(DIRECTIVE_RE.match(rest).group("attrs")) or own_id)
+        elif rest[0] == "^" and self.host and self.host[0] == len(self.stack) and CAPTION_RE.match(rest):
+            self.open, self.column = "term", column
+            self.texts.append((self.note(), [rest]))
+        else:
+            self.texts.append((self.note(), [rest]))
+            depth = len(self.stack)
+            if rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "+" and self.host == (depth, True) and rest[-1] == "|":
+                self.closed = (depth, True)
+                # A comment ends with its cell.
+                cells = CELL_RE.sub(lambda match: "\n|" if match.group(0) == "|" else match.group(0), rest)
+                self.texts[-1][1][:] = [cells]
+                self.reserve_cells(cells)
+            elif not (rest[0] == "*" and BREAK_RE.match(rest)):
+                self.open = "text"
+                if rest[0] in "!$" and FIGURE_LINE_RE.match(rest):
+                    self.closed = (depth, False)
+        self.reserve(own_id)
+
+    def reserve_cells(self, rest):
+        """Reserve the ids at the start of a cell and behind the last pipe of a row."""
+        if "{" in rest:
+            rest = inline_text(rest, self.ids)
+            for attrs in ATTR_RUN_RE.finditer(rest):
+                before = rest[:attrs.start()]
+                if before.endswith(("|", "|=")) or before.endswith("| ") and not rest[attrs.end():].strip(" ."):
+                    self.reserve(block_id(attrs.group(0)))
+
+    def definition(self, rest):
+        """Whether the line, at column 0 outside of every container, is a definition that holds no blocks."""
+        return (rest[0] == "[" and LINK_DEFINITION_RE.match(rest) or rest[0] == "*" and ABBREVIATION_RE.match(rest)
+                or rest[0] == "{" and SNIPPET_RE.match(rest))
+
+    def note(self):
+        """The key of the footnote whose body is open, or None."""
+        return self.stack[1].key if len(self.stack) > 1 and isinstance(self.stack[1], Note) else None
+
+    def close_div(self, size):
+        """Close the innermost div that a bare colon run of this length can close (C2-B-125)."""
+        for depth in range(len(self.stack) - 1, 0, -1):
+            if self.stack[depth].kind != ":":
+                break
+            if self.stack[depth].size <= size:
+                if self.stack[depth].figure:
+                    self.closed = (depth, False)
+                del self.stack[depth:]
+                return True
+        return False
+
+    def reserve(self, own_id):
+        if own_id:
+            self.ids.add(own_id)
+
+
+def note_key(label):
+    return " ".join(label.split())
+
+
+def inline_text(text, ids):
+    """The text of a block without code, comments, destinations and attributes. Adds the ids that its elements set.
+
+    An attribute block that stands behind no element keeps its id, for the cells of a table.
+    """
+    # The brackets that are open, and whether the last closing one closed a pair.
+    depth, pair = 0, False
+
+    def replace(match):
+        nonlocal depth, pair
+        block, plain = match.group("block"), match.group("plain")
+        if plain:
+            if plain == "[":
+                depth += 1
+            elif plain == "]":
+                pair = depth > 0
+                depth -= pair
+            return plain
+        if match.group("tail") and not pair:
+            return match.group(0)
+        attrs = not match.group("raw") and match.group("attrs") or block
+        own_id = attrs and block_id(attrs)
+        if own_id and block:
+            before = text[match.start() - 1] if match.start() else " "
+            if before not in "]*/}" or before == "]" and not pair:
+                return "{#%s}" % own_id
+        if own_id:
+            ids.add(own_id)
+        pair = False
+        return match.group("mark") or "."
+
+    return HIDDEN_RE.sub(replace, text)
+
+
+def note_order(texts):
+    """The keys of the footnotes that are referenced, in the order of their numbers (C2-H-087)."""
+    marks, snippets, used = {}, {}, {}
+    for note, text in texts:
+        if isinstance(note, Snippet):
+            snippets.setdefault(note.name, text)
+
+    def keys(text, depth=0):
+        for use, mark in MARK_OR_USE_RE.findall(text):
+            if mark:
+                yield note_key(mark)
+            elif use in snippets and depth < 16:
+                if use not in used:
+                    used[use] = ()  # For a snippet that uses itself.
+                    used[use] = list(dict.fromkeys(keys(snippets[use], depth + 1)))
+                yield from used[use]
+
+    for note, text in texts:
+        if not isinstance(note, Snippet):
+            marks.setdefault(note, []).extend(keys(text))
+    # The marks inside a footnote count after those of the text and of the footnotes before it.
+    order = [None]
+    numbered = set(order)
+    for note in order:
+        for key in marks.get(note, ()):
+            if key not in numbered:
+                numbered.add(key)
+                order.append(key)
+    return order[1:]
 
 
 def heading_ids(view):
@@ -321,40 +748,31 @@ def heading_ids(view):
     An explicit `{#id}` attribute line binds to the heading below it. Any other
     heading takes its slug, or the first free `slug-2`, `slug-3` and so on.
     """
-    lines = view.substr(sublime.Region(0, view.size())).split("\n")
-    taken = explicit_ids(view, lines)
+    blocks = BlockReader(view.substr(sublime.Region(0, view.size())).split("\n"))
+    taken = blocks.ids
+    texts = [(note, "\n".join(parts)) for note, parts in blocks.texts]
+    texts = [(note, inline_text(text, taken)) for note, text in texts
+             if "{" in text or "[^" in text or isinstance(note, Snippet)]
     ids = {}
     suffixes = {}
-    pending_id = None
-    quotes = indent = 0
-    for row, line in enumerate(lines):
-        heading = HEADING_RE.match(line) if "# " in line or "= " in line else None
-        if heading and is_heading(view, row, heading):
-            own_id, pending_id = pending_id, None
-            prefix = heading.group(1)
-            # Above a quote or a new item, the attributes belong to that container.
-            same_container = quote_depth(prefix) == quotes and quoted_width(prefix) >= indent
-            if own_id is not None and same_container and not FIRST_ITEM_MARKER_RE.search(prefix):
-                ids.setdefault(own_id, row)
-                continue
-            slug = unique = slugify(heading_text(view, lines, row, heading))
-            while unique in taken:
-                suffixes[slug] = suffixes.get(slug, 1) + 1
-                unique = "%s-%d" % (slug, suffixes[slug])
-            taken.add(unique)
-            ids[unique] = row
+    generated = {}
+    for heading in blocks.headings:
+        generated.setdefault(heading.note, []).append(heading)
+    headings = generated.pop(None, [])
+    if generated:
+        # The headings of a footnote are numbered last, those of an unused one not at all (C2-H-025).
+        for note in note_order(texts):
+            headings += generated.get(note, [])
+    for heading in headings:
+        if heading.own_id:
+            ids.setdefault(heading.own_id, heading.row)
             continue
-        attrs = ATTR_LINE_RE.match(line) if "{" in line else None
-        if attrs:
-            prefix = attrs.group(1)
-            marker = ITEM_MARKER_RE.search(prefix)
-            if marker or pending_id is None or quoted_width(prefix) < indent or quote_depth(prefix) < quotes:
-                # An item holds what is indented past its marker, a quote what is quoted.
-                pending_id, indent = None, quoted_width(prefix[:marker.start()]) + 1 if marker else 0
-            pending_id = block_id(attrs.group(2)) or pending_id
-            quotes = quote_depth(prefix)
-        elif pending_id is not None and not COMMENT_LINE_RE.match(line):
-            pending_id = None
+        slug = unique = slugify(plain_text("\n".join(part for part in heading.parts if not COMMENT_RE.match(part))))
+        while unique in taken:
+            suffixes[slug] = suffixes.get(slug, 1) + 1
+            unique = "%s-%d" % (slug, suffixes[slug])
+        taken.add(unique)
+        ids[unique] = heading.row
     return ids
 
 

@@ -1,0 +1,74 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+An open paragraph in a quote takes a heading, a quote mark and an attribute
+line as text, behind the quote mark or not (C2-B-024).
+
+> a
+> ## b
+# <- markup.quote punctuation.definition.quote
+# ^^ -markup.heading
+
+> a
+> {.b}
+# ^^^^ -meta.attributes
+
+- > a
+  ## b
+# ^^ -markup.heading
+
+> - a
+>   ## b
+#   ^^ -markup.heading
+
+> a
+>
+> ## b
+# ^^ markup.heading punctuation.definition.heading
+
+> # a
+> ## b
+# ^^ markup.heading punctuation.definition.heading
+
+> a
+> ```
+> b
+> ```
+> ## c
+# ^^ markup.heading punctuation.definition.heading
+
+A term, a caption and a block behind a marker leave no paragraph open.
+
+> :: a
+>    b
+> ## c
+# ^^ markup.heading punctuation.definition.heading
+
+> ![a](b.png)
+> ^ c
+> ## d
+# ^^ markup.heading punctuation.definition.heading
+
+- a
+
+  - %%% b
+  ## c
+# ^^ markup.heading punctuation.definition.heading
+
+An indented quote mark may stand in a fence or a term above it.
+
+> ```
+  > a
+## b
+# <- markup.heading punctuation.definition.heading
+
+> # a
+>   > b
+## c
+# <- markup.heading punctuation.definition.heading
+
+Every mark of a nested quote keeps its color.
+
+> > a
+> > b
+# <- punctuation.definition.quote
+# ^ punctuation.definition.quote

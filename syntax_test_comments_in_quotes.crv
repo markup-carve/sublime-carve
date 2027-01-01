@@ -1,0 +1,39 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+A comment block at the start of a quote line ends with its fence or its quote.
+
+> %%%
+> ## a
+# ^^ markup.quote comment.block -markup.heading
+
+> %%%
+> a
+> %%%
+> ## b
+# ^^ markup.heading punctuation.definition.heading
+
+> %%%
+> - a
+## b
+# <- markup.heading punctuation.definition.heading
+
+The next item ends the comment behind a marker.
+
+- foo
+  - %%%
+  - ## Next </#a>
+#   ^^ markup.heading punctuation.definition.heading
+#           ^^ -comment
+
+> - %%%
+> - ## Next </#a>
+#   ^^ markup.heading punctuation.definition.heading
+#           ^^ -comment
+
+An indented quote mark continues the comment.
+
+> %%%
+  > a
+> %%%
+> ## c
+# ^^ markup.heading punctuation.definition.heading

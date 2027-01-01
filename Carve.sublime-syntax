@@ -205,15 +205,41 @@ contexts:
     # the quote's, so a list next refuses it (spec row 635-3).
     - match: '^(?=[ \t]+>(?: |$))(?![ \t]*(?:> )+(?!))'
       push: quote-run-in-item
+    - include: item-headings
     - include: code-blocks-behind-markers
     - include: code-blocks-on-a-marker-line
     - include: code-blocks-at-a-body-column
     - include: body
+    - match: '^(?=[ \t]+[^ \t\n])(?![ \t]*(?:!\[|\$\$`|\{|\[|[+^](?: |$)))'
+      push: item-prose
 
   quote-run-in-item:
     - match: '^(?=(?!))'
       set: cm-item
     - include: quote-run
+
+  # No line is lazy below a heading, so an unindented one leaves the list.
+  item-headings:
+    - match: '^(\t)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [item-after-heading, heading-line-tab]
+    - match: '^([ \t]*)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [item-after-heading, heading-line]
+    - match: '^(?=[ \t]*{{first_open}}{{item_open}}*{{heading_run}})'
+      set: [item-after-heading, item-heading-column]
+
+  item-after-heading:
+    - match: '^[ \t]*\n'
+      set: [list-item-gap, caption-literal-after-gap]
+    - match: '^(?={{heading_run}})'
+      pop: true
+    - match: '^'
+      set: list-item
 
   list-item-gap:
     - match: '^[ \t]*\n'
@@ -14287,7 +14313,30 @@ contexts:
   container-list:
     - match: '^[ \t]*\n'
       set: container-list-gap
+    - include: container-item-headings
     - include: list-item
+
+  container-item-headings:
+    - match: '^(\t)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [container-after-heading, heading-line-tab]
+    - match: '^([ \t]+)(#{1,6}|={1,6})( +)(?![ \t]*$)'
+      scope: markup.heading.carve
+      captures:
+        2: punctuation.definition.heading.carve
+      set: [container-after-heading, heading-line]
+    - match: '^(?=[ \t]*{{first_open}}{{item_open}}*{{heading_run}})'
+      set: [container-after-heading, item-heading-column]
+
+  container-after-heading:
+    - match: '^[ \t]*\n'
+      set: container-list-gap
+    - match: '^(?={{heading_run}})'
+      pop: true
+    - match: '^'
+      set: container-list
 
   container-list-gap:
     - match: '^[ \t]*\n'
@@ -14584,6 +14633,18 @@ contexts:
       push: quote-item-below-2
     - match: '^(?=[ \t]*(?:> ){3}(?:[-*]|[0-9]+[.)]|{{alpha_marker}}|\.) +\S)'
       push: quote-item-below-3
+    # Deeper in a container, only its column would tell where the comment ends.
+    - match: '^(>) (%{3,})[^\n]*$'
+      scope: markup.quote.carve comment.block.carve
+      push:
+        - meta_content_scope: markup.quote.carve comment.block.carve
+        - match: '^[ \t]*> [ \t]*\2%*[ \t]*$'
+          scope: markup.quote.carve comment.block.carve
+          pop: true
+        - match: '^(?![ \t]*>(?: |$))'
+          pop: true
+        - match: '^[ \t]*>'
+          scope: punctuation.definition.quote.carve
     - match: '^([ \t]*>(?: [ \t]*>)*) [ \t]*((`)\3{2,})[^\n]*$'
       scope: markup.quote.carve markup.raw.block.carve
       push:
@@ -14709,7 +14770,31 @@ contexts:
         2: entity.name.type.div.carve
         3: entity.name.type.div.carve
       set: quote-line
-    - match: '(?=\S|$)'
+    - match: '(?=!\[|\$\$`|\[\^?[^\]\n]+\]: |\{|%%|`{3}|\^ |\+[ \t]*$|$)'
+      set: quote-line
+    - match: '(?<!  |  > |^ > |> > )(?=\S)'
+      set: [quote-prose, quote-line]
+    # Indented text may belong to a term or an item above it.
+    - match: '(?=\S)'
+      set: quote-line
+
+  # A heading, a quote or an attribute line below prose is its lazy text,
+  # with the quote marks or without (C2-B-024).
+  quote-prose:
+    - match: '^(?=[ \t]*(?:>(?: |$)[ \t]*)*(?:$|[+^](?: |$)|{{block_interrupt}}|{{list_item_line}}))'
+      pop: true
+    - match: '^(?=[ \t]*(?:> [ \t]*)*(?:(?:#{1,6}|={1,6}|>) |\{))'
+      push: quote-prose-line
+    - match: '^'
+      pop: true
+
+  quote-prose-line:
+    - match: '^[ \t]*(>)(?= )'
+      scope: markup.quote.carve
+      captures:
+        1: punctuation.definition.quote.carve
+      set: quote-line
+    - match: ''
       set: quote-line
 
   quote-item-content:
@@ -14903,8 +14988,17 @@ contexts:
     - match: '%%(?!%).*$'
       scope: comment.line.percent.carve
       pop: true
-    - match: '(?=\S|$)'
+    - match: '(?=!\[|\$\$`|\[\^[^\]\n]+\]: |\{|%|`{3}|:::|\+[ \t]*$|$)'
       pop: true
+    - match: '(?=\S)'
+      set: item-prose
+
+  # An open paragraph takes every line that does not interrupt it, so a
+  # heading, a quote or an attribute line in it is text (C2-B-024).
+  item-prose:
+    - match: '^(?=[ \t]*(?:$|[+^](?: |$))|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: paragraph-inline
 
   # A marker line that opens a div, a line block or a raw block. Its body knows
   # the marker's indent, so whatever is left open ends at the item's boundary.
@@ -15426,6 +15520,20 @@ contexts:
         3: punctuation.definition.footnote.carve
       pop: 2
 
+  # An unindented line ends a footnote, so a definition below it opens.
+  footnote-prose:
+    - match: '^(?=[^ \t\n])'
+      pop: true
+    - include: item-prose
+
+  footnote-line:
+    - meta_content_scope: meta.footnote.definition.carve
+    - match: '$'
+      pop: true
+    - include: inline-comment
+    - include: trailing-comment
+    - include: inline
+
   # A `+` at column 0 right below a footnote line attaches the next block.
   footnote-next-line:
     - match: '^(?=(?!))'
@@ -15441,6 +15549,8 @@ contexts:
       branch_point: fn-quote
       branch: [fn-quote-marker, fn-quote-text]
     - include: document-blocks
+    - match: '^(?=[ \t]+[^ \t\n])(?![ \t]*(?:!\[|\$\$`|\{|\[|[+^](?: |$)))'
+      push: footnote-prose
 
   # `  > +` in a footnote: a block at the quote's own column next, not a list
   # or a quote line.
@@ -15479,6 +15589,8 @@ contexts:
         3: punctuation.definition.footnote.carve
       push:
         - meta_scope: meta.footnote.definition.carve
+        - match: '(?<=\]:)(?=[ \t]+(?!\{|%%|!\[|\$\$`|\+[ \t]*$)\S)'
+          set: [footnote-next-line, footnote-prose, footnote-line]
         - match: '$'
           set: footnote-next-line
         - match: '(?<=\]:)([ \t]+)(?!)(\+)'

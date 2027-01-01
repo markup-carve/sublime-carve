@@ -1,0 +1,27 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+An open paragraph of a footnote takes a heading as text (C2-B-024).
+
+[^a]: b *c*
+  ## d
+# ^^ -markup.heading
+
+[^b]: b *c*
+# ^ constant.other.footnote
+#       ^^ markup.bold
+
+  ## d
+# ^^ markup.heading punctuation.definition.heading
+
+[^c]: {.d}
+  e
+  ## f
+# ^^ -markup.heading
+
+[^d]: e
+[^f]: g
+# ^ meta.footnote.definition constant.other.footnote -constant.other.reference
+
+[^h]: +
+{.i}
+# ^ meta.attributes

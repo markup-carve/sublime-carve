@@ -153,7 +153,123 @@ SLUGS = (
 )
 
 
+# Documents and the ids of their headings with the row of each.
+NESTED = (
+    ("{$v}: r[^a]\n\nUse {{ $v }}\n\n[^a]: {#x}\n  # A", {"x": 5}),
+    ("{$v}: r[^a]\n\n[^a]: {#x}\n  # A", {}),
+    ("{$v}: {{ $w }}\n\n{$w}: r[^a]\n\nUse {{ $v }}\n\n[^a]: # A", {"A": 6}),
+    ("{$v}: {{ $v }}\n\nUse {{ $v }}\n\n# A", {"A": 4}),
+    ("> {#x}\n%% #region a\n# A", {"A": 2}),
+    ("![photo][^n]\n\n[^n]: # Note", {"Note": 2}),
+    ("<https://[::1]/{user}>{#A}\n\n# A", {"A": 2}),
+    # Text takes the heading line below it as a lazy line.
+    ("> text\n> # A\n\n# B", {"B": 3}), ("- text\n  # A\n\n  # B", {"B": 3}), ("- text\n# A\n\n# B", {"B": 3}),
+    ("> - a\n>   b\n> # A\n>\n> # B", {"B": 4}), ("- ::: note\n  a\n # A\n\n# B", {"B": 4}),
+    # Code and comment blocks inside containers.
+    ("> ```\n> # A\n> ```\n\n# A", {"A": 4}), ("> %%%\n> # A\n> %%%\n> # A", {"A": 3}), ("> - ```js\n>   # A\n>   ```\n>   # A", {"A": 3}),
+    ("> ```\n# A", {"A": 1}), ("> %%%\n> x\n%%%\n> # A", {"A": 3}), ("- a\n\n      %%%\n  # A\n  %%%\n  # A", {"A": 5}),
+    ("---\n# A\n---\n# A", {"A": 3}), ("x\n\n---yaml\n# A\n---\n# A", {"A": 5}), ("x\n---yaml\n# A", {}),
+    ("---\ndescription: |\n  ---\n  # sample\n---\n# Real", {"Real": 5}), ("x\n\n---yaml\n# A\n\t---\n# B\n---\n# C", {"C": 7}),
+    # A list marker, a fence, a row or a break ends the text.
+    ("- a\n  - # A\n- # B", {"A": 1, "B": 2}), ("> - a\n- # A", {}), ("a\n- # A\n\n- b\n  5. # B\n  1. # C", {"C": 5}),
+    ("- ::: note\n  a\n  - # A\n\n  # B", {"B": 4}), ("- a\n  | b |\n  # A", {"A": 2}), ("a\n***\n# A", {"A": 2}),
+    ("::: note\na\n:::\n# A", {"A": 3}), (":::: note\n::: tip\n# A\n::::\n# B", {"A": 2, "B": 4}), ("::: note\n- a\n:::\n# A", {"A": 3}),
+    # Attributes belong to the next block of their own container.
+    ("- {.c}\n# A\n\n# B", {"A": 1, "B": 3}), ("- {.c}\n  # A", {"A": 1}), ("::: note\n{#o}\n:::\n# A", {"A": 3}),
+    ("A. # A\n\nB.  # B\n\n- [/] # C\n. . # D\n\niiii. # E", {"B": 2, "C": 4}),
+    # A task box stands right behind its marker.
+    ("-  [/] # A\n\n# A", {"A": 2}), ("1.  [ ] # A\n\n# A", {"A": 2}), ("A)  [ ] # A\n\n# A", {"A": 2}), ("A) [ ] # A", {"A": 0}),
+    ("A.  [ ] # A", {"A": 0}), ("A.   [ ] # A\n\n# A", {"A": 2}), ("A.{.c}  [ ] # A", {"A": 0}), ("-{.c} [ ] # A", {"A": 0}),
+    # An id is reserved where a block of its container takes it, also on an opener behind markers.
+    ("- a\n\n  {#A}\n# A", {"A": 3}), ("text\n{#A}\nmore\n\n# A", {"A": 4}), ("> ```js {#A}\n> x\n> ```\n\n# A", {"A-2": 4}),
+    ("-{#A} b\n\n# A", {"A-2": 2}), ("- ::: note {#A}\n  a\n  :::\n\n# A", {"A-2": 4}), ("> ```\n> [x]{#A}\n> ```\n\n# A", {"A": 4}),
+    ("{#A}\n---yaml\nx: 1\n---\n\n# A", {"A-2": 5}),
+    # A description holds blocks as an item does, a term none.
+    (":: T\n: # A\n\n# A", {"A": 1, "A-2": 3}), (":: T\n: a\n: # A\n  # B", {"A": 2, "B": 3}), (":: T\n: a\n  # A\n\n  # B", {"B": 4}),
+    (":: T\n: {#A}\n  # x\n\n# A", {"A": 2, "A-2": 4}), ("> :: T\n> : # A\n>     b", {"A-b": 1}), (":: T\n  # A\n: # B", {"B": 2}),
+    (":: T\n: a\n- # A", {}), (":: T\n: a\n  - # A", {"A": 2}), (": # A\n\n# B", {"B": 2}),
+    # The headings of a footnote come after all others, by the number of the footnote.
+    ("[^1]: # A\n\n# A\n\nx[^1]", {"A": 2, "A-2": 0}), ("[^1]: a\n\n  # A\n\n# A", {"A": 4}), ("[^1]: a\n  # A\n\nx[^1]", {}),
+    ("x[^y] [^x]\n\n[^x]: # A\n\n[^y]: # A\n\n  [^z]\n\n[^z]: # A\n\n# A", {"A": 10, "A-2": 4, "A-3": 2, "A-4": 8}),
+    ("[^1]: {#A}\n  # B\n\n# A\n\nx[^1]", {"A": 1, "A-2": 3}), ("x[^1]\n\n- [^1]: # A", {}), ("[^1]: # A\n[^1]: # B\n\nx[^1]", {"A": 0}),
+    # No id or footnote mark stands in code, in a comment or behind an escape.
+    ("`[x]{#A}` b\n\n# A", {"A": 2}), ("a `b\nc [x]{#A}` d\n\n# A", {"A": 3}), ("a %% [x]{#A}\n\n# A", {"A": 2}), ("\\*{#A} b\n\n# A", {"A": 2}),
+    ("``a`b``{#A} c\n\n# A", {"A-2": 2}), ("[a\nb]{#A} c\n\n# A", {"A-2": 3}), ("`[^1]` b\n\n[^1]: # A", {}),
+    # Nor in a destination, a title, an attribute value or an editorial comment.
+    ("[x](url \"[^a]\") [^b]\n\n[^a]: # A\n\n[^b]: # A", {"A": 4}), ("![a [^a]](u) [^b]\n\n[^a]: # A\n\n[^b]: # A", {"A": 4}),
+    ("*x*{title=\"[^a]\"} [^b]\n\n[^a]: # A\n\n[^b]: # A", {"A": 4}), ("{title=\"[^a]\"} [^b]\n\n[^a]: # A\n\n[^b]: # A", {"A": 4}),
+    ("[x]{title=\"foo %% bar\" #A}\n\n# A", {"A-2": 2}), ("[x](u \"a %% b\"){#A}\n\n# A", {"A-2": 2}), ("[x](u \"[y]{#A}\")\n\n# A", {"A": 2}),
+    ("[l](/u) and (b){#A}\n\n# A", {"A": 2}), ("`a`{=html}{#A}\n\n# A", {"A": 2}), ("</#Q>{#A}\n\n# A", {"A": 2}),
+    ("{# [x]{#A} #} b\n\n# A", {"A": 2}), ("{# a #}{#A} b\n\n# A", {"A-2": 2}),
+    # A bracket that closes no pair, an unpaired run of backticks and a comment in a cell hide nothing and take nothing.
+    ("x]{#A} b\n\n# A", {"A": 2}), ("x](u){#A} b\n\n# A", {"A": 2}), ("[[x]{#A} b\n\n# A", {"A-2": 2}), ("[^a](u \"[^b]\")\n\n[^b]: # A\n\n[^a]: # A", {"A-2": 2, "A": 4}),
+    ("```a `b` [x]{#A}`\n\n# A", {"A-2": 2}), ("```a `[x]{#A}`\n\n# A", {"A": 2}), ("| a %% b | [x]{#A} |\n\n# A", {"A-2": 2}), ("| a %% b |{#A}\n\n# A", {"A-2": 2}),
+    ("| a %% [x]{#A} | b |\n\n# A", {"A": 2}), ("<http://a.b>{#A} c\n\n# A", {"A-2": 2}), ("a >{#A} c\n\n# A", {"A": 2}), ("_x_{#A} c\n\n# A", {"A": 2}),
+    ("b` [x]{#A}\n%% c\nx `c\n\n# A", {"A-2": 4}), ("b` [x]{#A}\nx `c\n\n# A", {"A": 3}), ("[x\n%% [y]{#B}\nz]{#A}\n\n# A\n\n# B", {"A-2": 4, "B": 6}),
+    ("# a\n  %% c\n  b\n\n# A", {"a-b": 0, "A": 4}),
+    # The id of an opener replaces the one of the line above; some openers take none.
+    ("{#B}\n::: note {#A}\na\n:::\n\n# A\n\n# B", {"A-2": 5, "B": 7}), ("{#B}\n``` js {#A}\na\n```\n\n# A\n\n# B", {"A-2": 5, "B": 7}),
+    ("::: | {#A}\na\n:::\n\n# A", {"A": 4}), ("```=html {#A}\na\n```\n\n# A", {"A": 4}),
+    # The title of a div is text, the one of a fence an attribute. Further words end the parts of an opener.
+    ("::: note \"[x]{#A}\"\n:::\n\n# A", {"A-2": 3}), ("::: note \"a\\\" [x]{#A}\" {#B}\n:::\n\n# A\n\n# B", {"A-2": 3, "B-2": 5}),
+    (":::note \"[^b]\"\n:::\n\n[^a]: # A\n\n[^b]: # A", {"A": 5}), ("> ::: note \"T %% [x]{#A}\"\n\n# A", {"A": 2}),
+    ("```js \"[x]{#A}\"\n```\n\n# A", {"A": 3}), ("::: note [[x]{#A}]\n:::\n\n# A", {"A": 3}), ("::: note [x]{#A}\n:::\n\n# A", {"A-2": 3}),
+    ("::: note[x]{#A}\n:::\n\n# A", {"A": 3}), ("::: a b {#A}\n:::\n\n# A", {"A": 3}), ("```  js {#A}\n```\n\n# A", {"A": 3}),
+    # Definitions and directives are one line each, so a heading may stand right below.
+    ("[a]: /u \"t\" {.c}\n# A", {"A": 1}), ("[a]: /u\n  \"t\"\n# A", {"A": 2}), ("[a]: /u x\n# A", {}), ("- [a]: /u\n  # A", {}),
+    ("*[AB]: x\n  # A\n# B", {"B": 2}), ("{$v}: 1\n# A", {"A": 1}), ("{$v}\n# A", {}), ("::youtube[x]{#A}\n# A", {"A-2": 1}),
+    ("[^1]: a\n[b]: /u\n# A", {"A": 2}), ("[a]: /u {#A}\n\n# A", {"A-2": 2}),
+    ("[a]: /u{#A}\n# A", {"A": 1}), ("[a]: /u{#B} {#A}\n# A\n\n# B", {"A-2": 1, "B": 3}), ("[a]: /u\n  \"t\" {#A}\n# A", {"A-2": 2}),
+    ("[a]: /u\n  {#A}\n# A", {"A-2": 2}), ("{#B}\n[a]: /u \"{#A}\"\n\n# A\n\n# B", {"A": 3, "B-2": 5}),
+    # A caption takes no lazy line, where its block stands right above.
+    ("| a |\n^ Cap\n# A", {"A": 2}), ("> # A\n^ Cap\n  more\n# B", {"A": 0, "B": 3}), ("- > a\n  ^ Cap\n  # A", {"A": 2}),
+    ("![a](b.png)\n^ Cap\n# A", {"A": 2}), ("::: figure\n![a](b.png)\n:::\n^ Cap\n# A", {"A": 4}), ("```\na\n```\n^ Cap\n# A", {"A": 4}),
+    ("a\n^ Cap\n# A", {}), ("::: note\na\n:::\n^ Cap\n# A", {}), ("| a |\n\n^ Cap\n# A", {}), ("| a |\n+ b |\n# A", {"A": 2}),
+    ("- | a |\n- ^ Cap\n# A", {}), ("- | a |\n- + b |\n# A", {}), ("- | a |\n  ^ Cap\n# A", {"A": 2}),
+    # Attributes of a table row and of its cells.
+    ("| a |{#A}\n\n# A", {"A-2": 2}), ("| a | {#A} %% c\n\n# A", {"A-2": 2}), ("|={#A} a | b |\n\n# A", {"A-2": 2}), ("| a | {#A} |\n\n# A", {"A": 2}),
+    ("| `|{#A}` |\n\n# A", {"A": 2}), ("| a |{#A}{.class}\n# A", {"A-2": 1}), ("| a | {.c}{#A} %% c\n# A", {"A-2": 1}),
+    # A plus attaches the block below it to the item or quote above.
+    ("- a\n+\n# A\n\n# A", {"A": 2, "A-2": 4}), ("- a\n+\n# A\n  b\n- # C", {"A-b": 2, "C": 4}), ("> a\n+\n# A\n> # B", {"A": 2, "B": 3}),
+    ("- +\n# A\n- b", {"A": 1}), ("- a\n+\n```\n# A\n\n# A\n```\n# B", {"B": 7}), ("- a\n+\n%% c\n# A", {"A": 3}), ("- a\n+\n  # A", {}),
+    ("- a\n+\n\n# A", {"A": 3}), ("a\n+\n# A", {}), ("- # a\n+\n{#A}\n# B\n\n# A", {"a": 0, "A": 3, "A-2": 5}),
+    ("- :: t\n+\n# A\n\n# A", {"A": 4}), ("> :: t\n+\n# A\n\n# A", {"A": 4}), ("- :: t\n  : d\n+\n# A\n\n# A", {"A": 5}),
+    ("- :: t\n  ***\n+\n# A\n\n# A", {"A": 3, "A-2": 5}),
+    ("> - +\n- # A", {"A": 1}), ("- - +\n- # A", {"A": 1}), ("- +\n- # A", {"A": 1}), ("1. +\n2. # A\n\n   # B", {"A": 1, "B": 3}),
+    # A plus in an attached block is text (C2-B-242).
+    ("> - +\n- +\n# A", {}), ("- +\n-a\n# A", {}), ("> - +\n> - # A", {"A": 1}),
+    (":: T\n\na\n\n: # A", {}),
+    ("{#B}\n::youtube[x]{#A}\n\n# A\n\n# B", {"A-2": 3, "B": 5}), ("{#A}\n{{ a.crv }}\n\n# A", {"A": 3}),
+    ("> a\n+\na) x\nb) # A", {"A": 3}), ("- a\n+\n- # A\n- # B", {"A": 2, "B": 3}), ("- a\n+\n> x\n^ Cap\n# A", {"A": 4}),
+    # One malformed part makes an attribute block text.
+    ("{#über}\n# A\n\n# B", {"B": 3}), ("{#a.b}\n# A\n\n# B", {"B": 3}), ("{:de-CH #x}\n# A", {"x": 1}), ("{ID=x}\n# A", {"x": 1}),
+    ("- \t# A\n\n  # B", {"A": 0, "B": 2}), ("- \t# A\n\tb", {"A": 0}), ("> - \t# A\n>     b\n>      # B", {"A": 0}), ("# \tA", {"A": 0}),
+    ("# [x][k\n  %% b]", {"x-k": 0}),
+    ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
+    ("{#x}\n%% #region a\n# A", {"x": 2}), ("::: >\na\n:::\n^ Cap\n# A", {"A": 4}),
+    # What a link definition has already is not taken from the next line.
+    ("[p]: /u {#x}\n  {#y}\n# A", {"y": 2}), ("[p]: /u \"t\"\n  {#x}\n# A", {"A": 2}),
+    ("{$v #x}: a\n# A", {}), ("{.x}\n{$v}: a\n# A", {"A": 2}), ("{#x}\n{$v}: a\n# A", {}), ("{$v .x}: a\n# A", {"A": 1}), ("::_x[a]\n# A", {"A": 1}), ("::x-[a]\n# A", {}),
+    ("[x](a(b(c(d)))){#A}\n\n# A", {"A-2": 2}), ("<https://[::1]/>{#A}\n\n# A", {"A-2": 2}),
+    ("| a \\|{#A} b |\n\n# A", {"A": 2}), ("| a |{#A} b |\n\n# A", {"A-2": 2}),
+    # A mark in the text of an image or in an unused snippet references no footnote, and an unused one has no target.
+    ("![a [^a]][p] b[^b]\n\n[p]: /u\n\n[^a]: # A\n\n[^b]: # A", {"A": 6}), ("{$v}: a[^a]\n\n[^a]: # A", {}),
+    ("[^a]: {#x}\n  # A\n\n# x", {"x-2": 3}),
+)
+
+
+def marker_places(text):
+    """Where a syntax could see the marker of a heading or an item."""
+    rows = enumerate(text.split("\n"))
+    return {(row, match.start()) for row, line in rows for match in re.finditer(r"[#*-]|\w\.", line)}
+
+
 class HeadingIds(unittest.TestCase):
+    def test_nested_containers(self):
+        for text, ids in NESTED:
+            places = marker_places(text)
+            self.assertEqual(heading_ids(text, headings=places, items=places), ids, text)
+
     def test_slugs(self):
         for source, slug in SLUGS:
             self.assertEqual(heading_ids("# " + source), {slug: 0}, source)
@@ -195,8 +311,9 @@ class HeadingIds(unittest.TestCase):
             self.assertEqual(heading_ids(text, headings=headings), ids, text)
 
     def test_an_id_of_an_item_with_a_quote_is_reserved(self):
-        for text in ("- {#A}\n  > text", "- {#A}\n  > # B", "> - {#A}\n>   > text", "- {#A}\n  > {.x}\n  > text"):
+        for text in ("- {#A}\n  > text", "> - {#A}\n>   > text", "- {#A}\n  > {.x}\n  > text"):
             self.assertEqual(heading_ids(text + "\n\n# A"), {"A-2": text.count("\n") + 2}, text)
+        self.assertEqual(heading_ids("- {#A}\n  > # B\n\n# A"), {"B": 1, "A-2": 3})
         for text in ("- {#A}\n> text", "> - {#A}\n> > text", "> - {#A}\n > > text"):
             self.assertEqual(heading_ids(text + "\n\n# A"), {"A": 3}, text)
 
@@ -253,6 +370,10 @@ class HeadingIds(unittest.TestCase):
         self.assertEqual(heading_ids("{#o}\n- # A", items={(1, 0)}), {"A": 1})
         self.assertEqual(heading_ids("- {#o}\n  # A", headings={(1, 2)}), {"o": 1})
 
+    def test_an_id_counts_where_the_syntax_still_sees_a_comment(self):
+        text = "- %%%\n  x\n  %%%\n\n[x]{#A} b\n\n# A"
+        self.assertEqual(heading_ids(text, literal={(4, 3)}), {"A-2": 6})
+
     def test_an_id_outside_its_item_is_not_reserved(self):
         for text in ("- {#A}", "- {#A}\ntext\n", "- {#A}\n%% c", "- {#A}\n  {.x}",
                      "> {#A}", "> {#A}\n{.x}", "- {#A}\n> text\n"):
@@ -274,8 +395,10 @@ class HeadingIds(unittest.TestCase):
 
     def test_an_id_reaches_its_heading_past_comments_and_attributes(self):
         self.assertEqual(heading_ids("{#ref}\n%% comment\n{.c}\n# H"), {"ref": 3})
-        for between in ("", "text", "%%% block"):
-            self.assertEqual(heading_ids("{#ref}\n%s\n# H" % between), {"H": 2})
+        for between in ("", "text\n", "%%% block\n%%%"):
+            self.assertEqual(heading_ids("{#ref}\n%s\n# H" % between), {"H": between.count("\n") + 2})
+        for between in ("text", "%%% block"):
+            self.assertEqual(heading_ids("{#ref}\n%s\n# H" % between), {}, between)
 
 
 class Region:
@@ -671,6 +794,11 @@ class WithCli(unittest.TestCase):
             path = self.write("n.crv", text + "\n")
             html = subprocess.run(shlex.split(CLI) + ["render", "--no-sections", path], stdout=subprocess.PIPE, check=True)
             self.assertEqual(re.findall(r'<h1 id="([^"]*)"', html.stdout.decode("utf-8")), ids, text)
+
+    def test_the_engine_agrees_with_the_nested_cases(self):
+        for text, ids in NESTED:
+            html = self.render(text + "\n", "--no-sections")
+            self.assertEqual(sorted(re.findall(r'<h\d id="([^"]*)"', html)), sorted(ids), text)
 
     def test_import_writes_the_converted_file(self):
         sublime = mock.Mock()
