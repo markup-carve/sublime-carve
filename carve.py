@@ -487,11 +487,21 @@ class BlockReader:
             depth = len(self.stack)
             if rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "+" and self.host == (depth, True) and rest[-1] == "|":
                 self.closed = (depth, True)
+                self.reserve_cells(rest)
             elif not (rest[0] == "*" and BREAK_RE.match(rest)):
                 self.open = "text"
                 if rest[0] in "!$" and FIGURE_LINE_RE.match(rest):
                     self.closed = (depth, False)
         self.reserve(own_id)
+
+    def reserve_cells(self, rest):
+        """Reserve the ids at the start of a cell and behind the last pipe of a row."""
+        if "{" in rest:
+            rest = without_code(rest)
+            for attrs in ATTR_RUN_RE.finditer(rest):
+                before = rest[:attrs.start()]
+                if before.endswith(("|", "|=")) or before.endswith("| ") and not rest[attrs.end():].strip(" ."):
+                    self.reserve(block_id(attrs.group(0)))
 
     def definition(self, rest):
         """Whether the line, at column 0 outside of every container, is a definition that holds no blocks."""
@@ -523,12 +533,16 @@ def note_key(label):
     return " ".join(label.split())
 
 
+def without_code(text):
+    return OPAQUE_RE.sub(lambda match: "`" if match.group("run") else ".", text)
+
+
 def visible_texts(blocks):
     """Each text that may hold an id or a footnote mark, without its code and comments."""
     for note, parts in blocks.texts:
         text = "\n".join(parts)
         if "{" in text or "[^" in text:
-            yield note, OPAQUE_RE.sub(lambda match: "`" if match.group("run") else ".", text)
+            yield note, without_code(text)
 
 
 def note_order(texts):
