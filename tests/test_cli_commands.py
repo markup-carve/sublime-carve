@@ -194,6 +194,11 @@ NESTED = (
     # The id of an opener replaces the one of the line above; some openers take none.
     ("{#B}\n::: note {#A}\na\n:::\n\n# A\n\n# B", {"A-2": 5, "B": 7}), ("{#B}\n``` js {#A}\na\n```\n\n# A\n\n# B", {"A-2": 5, "B": 7}),
     ("::: | {#A}\na\n:::\n\n# A", {"A": 4}), ("```=html {#A}\na\n```\n\n# A", {"A": 4}),
+    # The title of a div is text, the one of a fence an attribute. Further words end the parts of an opener.
+    ("::: note \"[x]{#A}\"\n:::\n\n# A", {"A-2": 3}), ("::: note \"a\\\" [x]{#A}\" {#B}\n:::\n\n# A\n\n# B", {"A-2": 3, "B-2": 5}),
+    (":::note \"[^b]\"\n:::\n\n[^a]: # A\n\n[^b]: # A", {"A": 5}), ("> ::: note \"T %% [x]{#A}\"\n\n# A", {"A": 2}),
+    ("```js \"[x]{#A}\"\n```\n\n# A", {"A": 3}), ("::: note [[x]{#A}]\n:::\n\n# A", {"A": 3}), ("::: note [x]{#A}\n:::\n\n# A", {"A-2": 3}),
+    ("::: note[x]{#A}\n:::\n\n# A", {"A": 3}), ("::: a b {#A}\n:::\n\n# A", {"A": 3}), ("```  js {#A}\n```\n\n# A", {"A": 3}),
     # Definitions and directives are one line each, so a heading may stand right below.
     ("[a]: /u \"t\" {.c}\n# A", {"A": 1}), ("[a]: /u\n  \"t\"\n# A", {"A": 2}), ("[a]: /u x\n# A", {}), ("- [a]: /u\n  # A", {}),
     ("*[AB]: x\n  # A\n# B", {"B": 2}), ("{$v}: 1\n# A", {"A": 1}), ("{$v}\n# A", {}), ("::youtube[x]{#A}\n# A", {"A-2": 1}),

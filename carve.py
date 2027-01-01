@@ -74,6 +74,11 @@ CODE_RE = re.compile(r"(`{3,})[^`]*$")
 # An opener that takes no attributes (C2-B-122).
 RAW_OR_VERSE_RE = re.compile(r"`{3,} ?=|:{3,} +[|\\>]")
 DIV_RE = re.compile(r"(:{3,})(?:$| |[-0-9A-Za-z_])")
+# What an opener holds behind its run; anything else ends its parts (C2-B-117, C2-B-119, C2-B-254).
+OPENER_RE = re.compile(
+    r"(?:`{3,}(?!  ) ?[-#+./0-9A-Za-z_]*|:{3,} *" + ATTR_NAME + r"*)(?: *(?<=[ `])\"(?P<title>(?:\\.|[^\"\\])*)\")?"
+    r"(?: *(?<=[ `])\[[^\]]*\])?(?: *(?P<attrs>(?:" + ATTR_BLOCK + r")+)$)?"
+)
 ROW_RE = re.compile(r"\|.*\| ?(?:" + ATTR_BLOCK + r")*(?:\s+%%.*)?$")
 CAPTION_RE = re.compile(r"\^ +\S")
 FIGURE_RE = re.compile(r":{3,} *figure *(?:\{.*)?$")
@@ -559,8 +564,11 @@ class BlockReader:
             elif len(run) < len(rest) or not self.close_div(len(run)):
                 self.stack.append(Container(":", size=len(run)))
                 self.stack[-1].figure = bool(FIGURE_RE.match(rest))
-            if not RAW_OR_VERSE_RE.match(rest):
-                own_id = trailing_id(rest) or own_id
+            opener = not RAW_OR_VERSE_RE.match(rest) and OPENER_RE.match(rest)
+            if opener:
+                own_id = block_id(opener.group("attrs") or "") or own_id
+                if run[0] == ":" and opener.group("title"):
+                    self.texts.append((self.note(), [opener.group("title")]))
         elif at == 0 and len(self.stack) == 1 and self.definition(rest):
             own_id = rest[0] == "[" and trailing_id(rest) or own_id
             # An abbreviation runs on like a heading, a link definition takes its tail from the next line.
