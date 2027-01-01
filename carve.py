@@ -29,12 +29,18 @@ from Default.exec import ExecCommand
 SETTINGS_FILE = "Carve.sublime-settings"
 
 QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
-ATTR_BLOCK = r"\{(?![*/~=^,+%%$-]|_(?![\w-]*=))(?:%s|[^{}\"'])*\}" % QUOTED
+ATTR_NAME = "[-0-9A-Za-z_]"
+ATTR_PART = (
+    r"(?:[.#]" + ATTR_NAME + "+|:(?:[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)?|[A-Za-z]" + ATTR_NAME + "*(?!=)"
+    r"|[A-Za-z_]" + ATTR_NAME + r"*=(?:" + QUOTED + r"|[^\s\"'\\|}]+))"
+)
+# One malformed part makes the whole block text (C2-I-028 to C2-I-034).
+ATTR_BLOCK = r"\{[ \n]*%s(?:[ \n]+%s)*[ \n]*\}" % (ATTR_PART, ATTR_PART)
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
 ELEMENT_END = "])>`*/_~}"
 ATTR_ID_RE = re.compile(
-    r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
+    r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|[Ii][Dd]=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
 # What a line opens or continues, read behind the markers of its containers.
 INDENT_RE = re.compile(r" *")
@@ -45,7 +51,7 @@ ROMAN = r"m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"
 ITEM_RE = re.compile(
     r"(?:[-*]|(?P<value>[0-9]{1,9}|[A-Za-z]|(?=[ivxlcdm]{2,9}[.)])" + ROMAN
     + r"|(?=[IVXLCDM]{2,9}[.)])" + ROMAN.upper() + r")(?:\)|(?<![A-Z])\.|\.(?=  |\{[^ ].*\}  ))|\.(?! +\. ))"
-    r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?: ?\[[ xX_/!>?-]\] )? *(?=\S)"
+    r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?: ?\[[ xX_/!>?-]\] )?[ \t]*(?=\S)"
 )
 TERM_RE = re.compile(r"::? +(?=\S)")
 NOTE_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]: +(?=\S)")
@@ -59,7 +65,7 @@ SNIPPET_RE = re.compile(r"\{\$[0-9A-Za-z_][^{}]*\}(?:" + ATTR_BLOCK + r")*: +\S"
 DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::[A-Za-z][\w-]*\[.*\](?:" + ATTR_BLOCK + r")*$")
 NOTE_MARK_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
-ATTR_LINE_RE = re.compile(r"(?!\{\s*\})(?:" + ATTR_BLOCK + r")+$")
+ATTR_LINE_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+$")
 # A line at column 0 that starts with a word and with no list marker.
 PLAIN_RE = re.compile(r"[A-Za-z]\w*(?![\w.)])")
 COMMENT_RE = re.compile(r"%%(?!%)")

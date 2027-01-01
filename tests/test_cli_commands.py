@@ -205,6 +205,9 @@ NESTED = (
     (":: T\n\na\n\n: # A", {}),
     ("{#B}\n::youtube[x]{#A}\n\n# A\n\n# B", {"A-2": 3, "B": 5}), ("{#A}\n{{ a.crv }}\n\n# A", {"A": 3}),
     ("> a\n+\na) x\nb) # A", {"A": 3}), ("- a\n+\n- # A\n- # B", {"A": 2, "B": 3}), ("- a\n+\n> x\n^ Cap\n# A", {"A": 4}),
+    # One malformed part makes an attribute block text.
+    ("{#über}\n# A\n\n# B", {"B": 3}), ("{#a.b}\n# A\n\n# B", {"B": 3}), ("{:de-CH #x}\n# A", {"x": 1}), ("{ID=x}\n# A", {"x": 1}),
+    ("- \t# A\n\n  # B", {"A": 0, "B": 2}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 
