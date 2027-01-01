@@ -58,6 +58,8 @@ COMMENT_RE = re.compile(r"%%(?!%)")
 # A marker of an include region ends a block like a blank line (C2-B-137).
 REGION_RE = re.compile(r"%%[ \t]*#(?:region[ \t]+[A-Za-z_][\w-]*|endregion(?:[ \t]+[A-Za-z_][\w-]*)?)$", re.ASCII)
 CODE_RE = re.compile(r"(`{3,})[^`]*$")
+# An opener that takes no attributes (C2-B-122).
+RAW_OR_VERSE_RE = re.compile(r"`{3,} ?=|:{3,} +[|\\>]")
 DIV_RE = re.compile(r"(:{3,})(?:$| |[-0-9A-Za-z_])")
 ROW_RE = re.compile(r"\|.*\| ?(?:" + ATTR_BLOCK + r")?(?:\s+%%.*)?$")
 BREAK_RE = re.compile(r"\*{3,}$")
@@ -271,8 +273,7 @@ class BlockReader:
                     self.open, self.pending, self.blank = None, None, True
                     continue
                 if PLAIN_RE.match(line):
-                    if self.pending:
-                        self.ids.add(self.pending)
+                    self.reserve(self.pending)
                     if self.open == "text":
                         self.texts[-1][1].append(line)
                     else:
@@ -308,8 +309,7 @@ class BlockReader:
             return
         metadata = rest[0] == "-" and FRONTMATTER_RE.match(line)
         if metadata and (row == 0 or metadata.group("format") and owned == 1 and (above or self.pending is not None)):
-            if self.pending:
-                self.ids.add(self.pending)
+            self.reserve(self.pending)
             self.open, self.fence, self.pending = "fence", "---", None
             del self.stack[owned:]
             return
@@ -381,19 +381,20 @@ class BlockReader:
                 self.pending = block_id(rest) or own_id or ""
                 self.stack[-1].terms = None
                 return
-            if own_id:
-                self.ids.add(own_id)
             terms, self.stack[-1].terms = self.stack[-1].terms, None
             marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
             if rest[0] == ">" and QUOTE_RE.match(rest) and len(self.stack) < MAX_DEPTH:
+                self.reserve(own_id)
                 self.stack.append(Container(">"))
                 base = at = at + 2
                 at = INDENT_RE.match(line, at).end()
             elif marker and len(self.stack) < MAX_DEPTH:
                 self.stack.append(Container("-", column))
-                self.reserve(marker.group("attrs"))
+                self.reserve(own_id)
+                self.reserve(block_id(marker.group("attrs")))
                 at += marker.end()
             elif rest[0] == ":" and TERM_RE.match(rest) and (rest[1] == ":" or terms == column):
+                self.reserve(own_id)
                 self.stack[-1].terms = column
                 if rest[1] == ":":
                     # A term runs on like a heading (C2-B-234).
@@ -403,6 +404,7 @@ class BlockReader:
                 self.stack.append(Container("=", column))
                 at += TERM_RE.match(rest).end()
             elif rest[0] == "[" and at == 0 and len(self.stack) == 1 and NOTE_RE.match(rest):
+                self.reserve(own_id)
                 note = NOTE_RE.match(rest)
                 key = note_key(note.group(1))
                 # Only the first definition of a key is a footnote (C2-B-085).
@@ -430,14 +432,16 @@ class BlockReader:
                 self.open, self.fence = "fence", run
             elif len(run) < len(rest) or not self.close_div(len(run)):
                 self.stack.append(Container(":", size=len(run)))
-            # The attributes of an opener stand at its end.
-            for attrs in ATTR_RUN_RE.finditer(rest):
-                if attrs.end() == len(rest):
-                    self.reserve(attrs.group(0))
+            # The attributes of an opener stand at its end and merge with the lines above.
+            if rest[-1] == "}" and not RAW_OR_VERSE_RE.match(rest):
+                for attrs in ATTR_RUN_RE.finditer(rest):
+                    if attrs.end() == len(rest):
+                        own_id = block_id(attrs.group(0)) or own_id
         else:
             self.texts.append((self.note(), [rest]))
             if not (rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "*" and BREAK_RE.match(rest)):
                 self.open = "text"
+        self.reserve(own_id)
 
     def note(self):
         """The key of the footnote whose body is open, or None."""
@@ -453,10 +457,9 @@ class BlockReader:
                 return True
         return False
 
-    def reserve(self, blocks):
-        found = block_id(blocks) if blocks else None
-        if found:
-            self.ids.add(found)
+    def reserve(self, own_id):
+        if own_id:
+            self.ids.add(own_id)
 
 
 def note_key(label):

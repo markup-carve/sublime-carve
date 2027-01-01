@@ -184,6 +184,9 @@ NESTED = (
     # No id or footnote mark stands in code, in a comment or behind an escape.
     ("`[x]{#A}` b\n\n# A", {"A": 2}), ("a `b\nc [x]{#A}` d\n\n# A", {"A": 3}), ("a %% [x]{#A}\n\n# A", {"A": 2}), ("\\*{#A} b\n\n# A", {"A": 2}),
     ("``a`b``{#A} c\n\n# A", {"A-2": 2}), ("[a\nb]{#A} c\n\n# A", {"A-2": 3}), ("`[^1]` b\n\n[^1]: # A", {}),
+    # The id of an opener replaces the one of the line above; some openers take none.
+    ("{#B}\n::: note {#A}\na\n:::\n\n# A\n\n# B", {"A-2": 5, "B": 7}), ("{#B}\n``` js {#A}\na\n```\n\n# A\n\n# B", {"A-2": 5, "B": 7}),
+    ("::: | {#A}\na\n:::\n\n# A", {"A": 4}), ("```=html {#A}\na\n```\n\n# A", {"A": 4}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 
