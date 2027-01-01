@@ -99,14 +99,15 @@ LINK_TAIL = r"\((?:%s)*(?: (?:%s) *)?\)" % (
 # What holds no id and no footnote mark of its own, each with the attributes behind it (C2-I-043).
 # No element takes those behind an escape, a comment or a cross-reference.
 HIDDEN_RE = re.compile(
-    "|".join((
+    # The first character of every form, which passes over prose quickly.
+    r"(?=[\\{<%`!\[\](])(?:" + "|".join((
         r"(?:\\[ -/:-@\[-`{-~]|\{%%(?:(?!\{%%)[\s\S])*?%%\}|</#[^>\s]+>)(?:%(run)s)?|(?<!\S)%%%%.*",
         r"(?P<block>%(run)s)",
         r"(?:(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])|(?P<code>`+)(?!`)(?:(?!\n%%%%)[\s\S])*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?"
         r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<[^\s<>\[\]]*[:@][^\s<>\[\]]*>|!\[%(label)s\]%(tail)s|(?P<tail>(?<=\])%(tail)s))"
         r"(?P<attrs>%(run)s)?",
         r"(?P<plain>[\[\]]|`+)",
-    )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL}
+    )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL} + ")"
 )
 # Inline forms whose heading text differs from their source; the rest differs
 # only in punctuation, which a slug drops.
@@ -571,7 +572,7 @@ class BlockReader:
             elif len(run) < len(rest) or not self.close_div(len(run)):
                 self.stack.append(Container(":", size=len(run)))
                 self.stack[-1].figure = bool(FIGURE_RE.match(rest))
-            opener = not RAW_OR_VERSE_RE.match(rest) and OPENER_RE.match(rest)
+            opener = ("{" in rest or '"' in rest) and not RAW_OR_VERSE_RE.match(rest) and OPENER_RE.match(rest)
             if opener:
                 own_id = block_id(opener.group("attrs") or "") or own_id
                 if run[0] == ":" and opener.group("title"):
