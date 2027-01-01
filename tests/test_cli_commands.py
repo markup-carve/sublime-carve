@@ -236,7 +236,8 @@ NESTED = (
     ("> a\n+\na) x\nb) # A", {"A": 3}), ("- a\n+\n- # A\n- # B", {"A": 2, "B": 3}), ("- a\n+\n> x\n^ Cap\n# A", {"A": 4}),
     # One malformed part makes an attribute block text.
     ("{#über}\n# A\n\n# B", {"B": 3}), ("{#a.b}\n# A\n\n# B", {"B": 3}), ("{:de-CH #x}\n# A", {"x": 1}), ("{ID=x}\n# A", {"x": 1}),
-    ("- \t# A\n\n  # B", {"A": 0, "B": 2}),
+    ("- \t# A\n\n  # B", {"A": 0, "B": 2}), ("- \t# A\n\tb", {"A": 0}), ("> - \t# A\n>     b\n>      # B", {"A": 0}), ("# \tA", {"A": 0}),
+    ("# [x][k\n  %% b]", {"x-k": 0}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 

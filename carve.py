@@ -63,7 +63,7 @@ ABBREVIATION_RE = re.compile(r"\*\[[0-9A-Za-z]+\]: +\S")
 SNIPPET_RE = re.compile(r"\{\$[0-9A-Za-z_][^{}]*\}(?:" + ATTR_BLOCK + r")*: +\S")
 DIRECTIVE_RE = re.compile(r"\{\{ .*\}\}$|::[A-Za-z][\w-]*\[.*\](?P<attrs>(?:" + ATTR_BLOCK + r")*)$")
 NOTE_MARK_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]")
-HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
+HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) [ \t]*(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+$")
 # A line at column 0 that starts with a word and with no list marker.
 PLAIN_RE = re.compile(r"[A-Za-z]\w*(?![\w.)])")
@@ -541,6 +541,9 @@ class BlockReader:
                 at = note.end()
             else:
                 break
+            if "\t" in line[:at]:
+                gap = line[base:at].expandtabs(4)
+                line, at = line[:base] + gap + line[at:], base + len(gap)
             # A caption or a row behind a new marker continues nothing above.
             self.host = None
             if at >= len(line) or line[at] == "%" and COMMENT_RE.match(line, at):
@@ -716,7 +719,7 @@ def heading_ids(view):
         for note in note_order(texts):
             headings += generated.get(note, [])
     for heading in headings:
-        slug = unique = slugify(plain_text("\n".join(heading.parts)))
+        slug = unique = slugify(plain_text("\n".join(part for part in heading.parts if not COMMENT_RE.match(part))))
         while unique in taken:
             suffixes[slug] = suffixes.get(slug, 1) + 1
             unique = "%s-%d" % (slug, suffixes[slug])
