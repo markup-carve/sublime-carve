@@ -236,9 +236,7 @@ contexts:
   item-after-heading:
     - match: '^[ \t]*\n'
       set: [list-item-gap, caption-literal-after-gap]
-    - match: '^(?=[ \t]*\^ +\S)'
-      push: caption-literal-line
-    - match: '^(?=\S)(?!{{list_item_line}})(?!(?!))'
+    - match: '^(?={{heading_run}})'
       pop: true
     - match: '^'
       set: list-item
@@ -14323,14 +14321,22 @@ contexts:
       scope: markup.heading.carve
       captures:
         2: punctuation.definition.heading.carve
-      set: [container-list-gap, container-gap, heading-line-tab]
+      set: [container-after-heading, heading-line-tab]
     - match: '^([ \t]+)(#{1,6}|={1,6})( +)(?![ \t]*$)'
       scope: markup.heading.carve
       captures:
         2: punctuation.definition.heading.carve
-      set: [container-list-gap, container-gap, heading-line]
+      set: [container-after-heading, heading-line]
     - match: '^(?=[ \t]*{{first_open}}{{item_open}}*{{heading_run}})'
-      set: [container-list-gap, container-gap, item-heading-column]
+      set: [container-after-heading, item-heading-column]
+
+  container-after-heading:
+    - match: '^[ \t]*\n'
+      set: container-list-gap
+    - match: '^(?={{heading_run}})'
+      pop: true
+    - match: '^'
+      set: container-list
 
   container-list-gap:
     - match: '^[ \t]*\n'

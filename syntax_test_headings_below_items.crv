@@ -49,3 +49,17 @@ a heading of its own (C2-B-012: only an open paragraph takes a lazy line).
 # c
 # <- -markup.heading
 :::
+
+Any other unindented line keeps the state of the list.
+
+- # a
+![b](c.png)
+## c
+# <- -markup.heading
+
+::: note
+- # a
+[^b]: c
+## d
+# <- -markup.heading
+:::
