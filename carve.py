@@ -100,11 +100,12 @@ LINK_TAIL = r"\((?:%s)*(?: (?:%s) *)?\)" % (
 # No element takes those behind an escape, a comment or a cross-reference.
 HIDDEN_RE = re.compile(
     "|".join((
-        r"(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])",
         r"(?:\\[ -/:-@\[-`{-~]|\{%%(?:(?!\{%%)[\s\S])*?%%\}|</#[^>\s]+>)(?:%(run)s)?|(?<!\S)%%%%.*",
         r"(?P<block>%(run)s)",
-        r"(?:(?P<code>`+)(?!`)[\s\S]*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}"
-        r"|(?:!\[%(label)s\]|(?<=\]))%(tail)s)(?P<attrs>%(run)s)?",
+        r"(?:(?P<mark>\[\^(?:\\.|[^\[\]\\])+\])|(?P<code>`+)(?!`)[\s\S]*?(?<!`)(?P=code)(?!`)(?P<raw>\{=[\w-]+\})?"
+        r"|\{#(?:(?!\{#(?!%(name)s+\}))[\s\S])+?#\}|<[^\s<>\[\]]*[:@][^\s<>\[\]]*>|!\[%(label)s\]%(tail)s|(?P<tail>(?<=\])%(tail)s))"
+        r"(?P<attrs>%(run)s)?",
+        r"(?P<plain>[\[\]]|`+)",
     )) % {"run": "(?:%s)+" % ATTR_BLOCK, "name": ATTR_NAME, "label": LABEL, "tail": LINK_TAIL}
 )
 # Inline forms whose heading text differs from their source; the rest differs
@@ -583,7 +584,10 @@ class BlockReader:
             depth = len(self.stack)
             if rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "+" and self.host == (depth, True) and rest[-1] == "|":
                 self.closed = (depth, True)
-                self.reserve_cells(rest)
+                # A comment ends with its cell.
+                cells = rest.replace("|", "\n|")
+                self.texts[-1][1][:] = [cells]
+                self.reserve_cells(cells)
             elif not (rest[0] == "*" and BREAK_RE.match(rest)):
                 self.open = "text"
                 if rest[0] in "!$" and FIGURE_LINE_RE.match(rest):
@@ -634,15 +638,30 @@ def inline_text(text, ids):
 
     An attribute block that stands behind no element keeps its id, for the cells of a table.
     """
+    # The brackets that are open, and whether the last closing one closed a pair.
+    depth, pair = 0, False
 
     def replace(match):
-        block = match.group("block")
+        nonlocal depth, pair
+        block, plain = match.group("block"), match.group("plain")
+        if plain:
+            if plain == "[":
+                depth += 1
+            elif plain == "]":
+                pair = depth > 0
+                depth -= pair
+            return plain
+        if match.group("tail") and not pair:
+            return match.group(0)
         attrs = not match.group("raw") and match.group("attrs") or block
         own_id = attrs and block_id(attrs)
-        if own_id and block and (match.start() == 0 or text[match.start() - 1] not in "]>*/_~}"):
-            return "{#%s}" % own_id
+        if own_id and block:
+            before = text[match.start() - 1] if match.start() else " "
+            if before not in "]*/}" or before == "]" and not pair:
+                return "{#%s}" % own_id
         if own_id:
             ids.add(own_id)
+        pair = False
         return match.group("mark") or "."
 
     return HIDDEN_RE.sub(replace, text)

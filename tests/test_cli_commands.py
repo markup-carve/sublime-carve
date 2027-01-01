@@ -194,6 +194,10 @@ NESTED = (
     ("[x]{title=\"foo %% bar\" #A}\n\n# A", {"A-2": 2}), ("[x](u \"a %% b\"){#A}\n\n# A", {"A-2": 2}), ("[x](u \"[y]{#A}\")\n\n# A", {"A": 2}),
     ("[l](/u) and (b){#A}\n\n# A", {"A": 2}), ("`a`{=html}{#A}\n\n# A", {"A": 2}), ("</#Q>{#A}\n\n# A", {"A": 2}),
     ("{# [x]{#A} #} b\n\n# A", {"A": 2}), ("{# a #}{#A} b\n\n# A", {"A-2": 2}),
+    # A bracket that closes no pair, an unpaired run of backticks and a comment in a cell hide nothing and take nothing.
+    ("x]{#A} b\n\n# A", {"A": 2}), ("x](u){#A} b\n\n# A", {"A": 2}), ("[[x]{#A} b\n\n# A", {"A-2": 2}), ("[^a](u \"[^b]\")\n\n[^b]: # A\n\n[^a]: # A", {"A-2": 2, "A": 4}),
+    ("```a `b` [x]{#A}`\n\n# A", {"A-2": 2}), ("```a `[x]{#A}`\n\n# A", {"A": 2}), ("| a %% b | [x]{#A} |\n\n# A", {"A-2": 2}), ("| a %% b |{#A}\n\n# A", {"A-2": 2}),
+    ("| a %% [x]{#A} | b |\n\n# A", {"A": 2}), ("<http://a.b>{#A} c\n\n# A", {"A-2": 2}), ("a >{#A} c\n\n# A", {"A": 2}), ("_x_{#A} c\n\n# A", {"A": 2}),
     # The id of an opener replaces the one of the line above; some openers take none.
     ("{#B}\n::: note {#A}\na\n:::\n\n# A\n\n# B", {"A-2": 5, "B": 7}), ("{#B}\n``` js {#A}\na\n```\n\n# A\n\n# B", {"A-2": 5, "B": 7}),
     ("::: | {#A}\na\n:::\n\n# A", {"A": 4}), ("```=html {#A}\na\n```\n\n# A", {"A": 4}),
