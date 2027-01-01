@@ -15500,6 +15500,14 @@ contexts:
       pop: 2
 
   # A `+` at column 0 right below a footnote line attaches the next block.
+  footnote-line:
+    - meta_content_scope: meta.footnote.definition.carve
+    - match: '$'
+      pop: true
+    - include: inline-comment
+    - include: trailing-comment
+    - include: inline
+
   footnote-next-line:
     - match: '^(?=(?!))'
       set: [footnote-body, cm-any]
@@ -15514,6 +15522,8 @@ contexts:
       branch_point: fn-quote
       branch: [fn-quote-marker, fn-quote-text]
     - include: document-blocks
+    - match: '^(?=[ \t]+[^ \t\n])(?![ \t]*(?:!\[|\$\$`|\{|\[|[+^](?: |$)))'
+      push: item-prose
 
   # `  > +` in a footnote: a block at the quote's own column next, not a list
   # or a quote line.
@@ -15552,6 +15562,8 @@ contexts:
         3: punctuation.definition.footnote.carve
       push:
         - meta_scope: meta.footnote.definition.carve
+        - match: '(?<=\]:)(?=[ \t]+(?!\{|%%|!\[|\$\$`|(?!)\+)\S)'
+          set: [footnote-next-line, item-prose, footnote-line]
         - match: '$'
           set: footnote-next-line
         - match: '(?<=\]:)([ \t]+)(?!)(\+)'
