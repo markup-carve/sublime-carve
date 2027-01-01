@@ -47,6 +47,7 @@ ITEM_RE = re.compile(
     + r"|(?=[IVXLCDM]{2,9}[.)])" + ROMAN.upper() + r")(?:\)|(?<![A-Z])\.|\.(?=  |\{[^ ].*\}  ))|\.(?! +\. ))"
     r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?: ?\[[ xX_/!>?-]\] )? *(?=\S)"
 )
+TERM_RE = re.compile(r"::? +(?=\S)")
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
 ATTR_LINE_RE = re.compile(r"(?!\{\s*\})(?:" + ATTR_BLOCK + r")+$")
 # A line at column 0 that starts with a word and with no list marker.
@@ -217,10 +218,12 @@ def block_id(blocks):
 
 
 class Container:
-    """An open quote (">"), div (":"), or item body ("-") with the column of its marker."""
+    """An open quote (">"), div (":"), or body of an item ("-") or description ("=") with its marker column."""
 
     def __init__(self, kind, column=-1, size=0):
         self.kind, self.column, self.size = kind, column, size
+        # The column of the description list that is open directly inside.
+        self.terms = None
 
 
 class Heading:
@@ -329,25 +332,30 @@ class BlockReader:
         ):
             return True
         marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
-        if not marker:
+        term = rest[0] == ":" and TERM_RE.match(rest)
+        if not marker and not term:
             return False
         # Only the items that share the quotes of this line count.
-        items = []
+        items, columns, terms = [], [], []
         for depth, container in enumerate(self.stack):
             if container.kind == ">":
                 if depth >= owned:
                     break
-                items = []
-            elif container.kind == "-":
+                items, columns, terms = [], [], []
+            elif container.kind in ("-", "="):
                 items.append(container.column)
+                if container.kind == "-":
+                    columns.append(container.column)
             elif container.kind == ":":
                 # Behind a list marker around this div, a deeper marker is text (C2-B-235).
                 items.append(None)
-        columns = [item for item in items if item is not None]
+            terms.append(container.terms)
+        if term:
+            return column in terms
         if columns and column <= max(columns):
             return True
         first = marker.group("value") is None or marker.group("value") in ("1", "a", "A", "i", "I")
-        return first and bool(items) and items[-1] is not None
+        return first and bool(items) and items[-1] is not None and items[-1] < column
 
     def open_blocks(self, row, line, at, base):
         """Open the containers and the block that start on this line."""
@@ -356,9 +364,11 @@ class BlockReader:
             own_id, self.pending = self.pending, None
             if rest[0] == "{" and ATTR_LINE_RE.match(rest):
                 self.pending = block_id(rest) or own_id or ""
+                self.stack[-1].terms = None
                 return
             if own_id:
                 self.ids.add(own_id)
+            terms, self.stack[-1].terms = self.stack[-1].terms, None
             marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
             if rest[0] == ">" and QUOTE_RE.match(rest) and len(self.stack) < MAX_DEPTH:
                 self.stack.append(Container(">"))
@@ -368,6 +378,15 @@ class BlockReader:
                 self.stack.append(Container("-", column))
                 self.reserve(marker.group("attrs"))
                 at += marker.end()
+            elif rest[0] == ":" and TERM_RE.match(rest) and (rest[1] == ":" or terms == column):
+                self.stack[-1].terms = column
+                if rest[1] == ":":
+                    # A term runs on like a heading (C2-B-234).
+                    self.open, self.column = Heading(row, rest, None), column
+                    self.text_rows.append(row)
+                    return
+                self.stack.append(Container("=", column))
+                at += TERM_RE.match(rest).end()
             else:
                 break
             if at >= len(line) or line[at] == "%" and COMMENT_RE.match(line, at):

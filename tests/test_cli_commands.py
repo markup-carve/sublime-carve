@@ -173,6 +173,10 @@ NESTED = (
     ("- a\n\n  {#A}\n# A", {"A": 3}), ("text\n{#A}\nmore\n\n# A", {"A": 4}), ("> ```js {#A}\n> x\n> ```\n\n# A", {"A-2": 4}),
     ("-{#A} b\n\n# A", {"A-2": 2}), ("- ::: note {#A}\n  a\n  :::\n\n# A", {"A-2": 4}), ("> ```\n> [x]{#A}\n> ```\n\n# A", {"A": 4}),
     ("{#A}\n---yaml\nx: 1\n---\n\n# A", {"A-2": 5}),
+    # A description holds blocks as an item does, a term none.
+    (":: T\n: # A\n\n# A", {"A": 1, "A-2": 3}), (":: T\n: a\n: # A\n  # B", {"A": 2, "B": 3}), (":: T\n: a\n  # A\n\n  # B", {"B": 4}),
+    (":: T\n: {#A}\n  # x\n\n# A", {"A": 2, "A-2": 4}), ("> :: T\n> : # A\n>     b", {"A-b": 1}), (":: T\n  # A\n: # B", {"B": 2}),
+    (":: T\n: a\n- # A", {}), (":: T\n: a\n  - # A", {"A": 2}), (": # A\n\n# B", {"B": 2}),
     ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
 )
 
