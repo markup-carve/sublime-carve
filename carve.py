@@ -49,8 +49,8 @@ ROMAN = r"m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"
 # An uppercase letter with a dot takes two spaces, so that an initial is text.
 ITEM_RE = re.compile(
     r"(?:[-*]|(?P<value>[0-9]{1,9}|[A-Za-z]|(?=[ivxlcdm]{2,9}[.)])" + ROMAN
-    + r"|(?=[IVXLCDM]{2,9}[.)])" + ROMAN.upper() + r")(?:\)|(?<![A-Z])\.|\.(?=  |\{[^ ].*\}  ))|\.(?! +\. ))"
-    r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?: ?\[[ xX_/!>?-]\] )?[ \t]*(?=\S)"
+    + r"|(?=[IVXLCDM]{2,9}[.)])" + ROMAN.upper() + r")(?:\)|(?<![A-Z])\.|(?P<upper>\.)(?=  |\{[^ ].*\}  ))|\.(?! +\. ))"
+    r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?:(?(upper) )\[[ xX_/!>?-]\] )?[ \t]*(?=\S)"
 )
 TERM_RE = re.compile(r"::? +(?=\S)")
 NOTE_RE = re.compile(r"\[\^((?:\\.|[^\[\]\\])+)\]: +(?=\S)")

@@ -170,6 +170,9 @@ NESTED = (
     # Attributes belong to the next block of their own container.
     ("- {.c}\n# A\n\n# B", {"A": 1, "B": 3}), ("- {.c}\n  # A", {"A": 1}), ("::: note\n{#o}\n:::\n# A", {"A": 3}),
     ("A. # A\n\nB.  # B\n\n- [/] # C\n. . # D\n\niiii. # E", {"B": 2, "C": 4}),
+    # A task box stands right behind its marker.
+    ("-  [/] # A\n\n# A", {"A": 2}), ("1.  [ ] # A\n\n# A", {"A": 2}), ("A)  [ ] # A\n\n# A", {"A": 2}), ("A) [ ] # A", {"A": 0}),
+    ("A.  [ ] # A", {"A": 0}), ("A.   [ ] # A\n\n# A", {"A": 2}), ("A.{.c}  [ ] # A", {"A": 0}), ("-{.c} [ ] # A", {"A": 0}),
     # An id is reserved where a block of its container takes it, also on an opener behind markers.
     ("- a\n\n  {#A}\n# A", {"A": 3}), ("text\n{#A}\nmore\n\n# A", {"A": 4}), ("> ```js {#A}\n> x\n> ```\n\n# A", {"A-2": 4}),
     ("-{#A} b\n\n# A", {"A-2": 2}), ("- ::: note {#A}\n  a\n  :::\n\n# A", {"A-2": 4}), ("> ```\n> [x]{#A}\n> ```\n\n# A", {"A": 4}),
