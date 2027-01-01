@@ -252,6 +252,8 @@ class Container:
         # The column of the description list that is open directly inside.
         self.terms = None
         self.figure = False
+        # The character of a bullet, or "1" for every ordered marker.
+        self.sign = None
 
 
 class Note(Container):
@@ -401,8 +403,16 @@ class BlockReader:
             owned, at, base = self.owners(moved)
             rest = moved[at:]
             goes_on = self.open == "text" or self.open and at - base > self.column
-            caption = self.closed and self.closed[0] == owned and CAPTION_RE.match(rest)
-            if owned <= depth and not caption and not (goes_on and not self.interrupts(rest, at - base, owned)):
+            target = self.stack[depth] if owned == depth < len(self.stack) else None
+            # A caption of the attached block belongs to it, and the next item of an attached list,
+            # unless it continues the list around it.
+            if CAPTION_RE.match(rest):
+                goes_on = self.closed and self.closed[0] == owned or target and target.kind == ">"
+            elif target and target.kind == "-" and target.column == at - base and ITEM_RE.match(rest):
+                goes_on = self.stack[depth - 1].sign != (rest[0] if rest[0] in "-*" else "1")
+            elif goes_on:
+                goes_on = rest and not self.interrupts(rest, at - base, owned)
+            if owned <= depth and not goes_on:
                 self.prefix = None
                 return line
         self.attached = self.attached or not ATTR_LINE_RE.match(line)
@@ -478,6 +488,7 @@ class BlockReader:
                 at = INDENT_RE.match(line, at).end()
             elif marker and len(self.stack) < MAX_DEPTH:
                 self.stack.append(Container("-", column))
+                self.stack[-1].sign = rest[0] if rest[0] in "-*" else "1"
                 self.reserve(own_id)
                 if marker.group("attrs"):
                     self.reserve(block_id(marker.group("attrs")))
