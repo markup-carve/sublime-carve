@@ -198,7 +198,7 @@ NESTED = (
     ("a\n^ Cap\n# A", {}), ("::: note\na\n:::\n^ Cap\n# A", {}), ("| a |\n\n^ Cap\n# A", {}), ("| a |\n+ b |\n# A", {"A": 2}),
     # Attributes of a table row and of its cells.
     ("| a |{#A}\n\n# A", {"A-2": 2}), ("| a | {#A} %% c\n\n# A", {"A-2": 2}), ("|={#A} a | b |\n\n# A", {"A-2": 2}), ("| a | {#A} |\n\n# A", {"A": 2}),
-    ("| `|{#A}` |\n\n# A", {"A": 2}),
+    ("| `|{#A}` |\n\n# A", {"A": 2}), ("| a |{#A}{.class}\n# A", {"A-2": 1}), ("| a | {.c}{#A} %% c\n# A", {"A-2": 1}),
     # A plus attaches the block below it to the item or quote above.
     ("- a\n+\n# A\n\n# A", {"A": 2, "A-2": 4}), ("- a\n+\n# A\n  b\n- # C", {"A-b": 2, "C": 4}), ("> a\n+\n# A\n> # B", {"A": 2, "B": 3}),
     ("- +\n# A\n- b", {"A": 1}), ("- a\n+\n```\n# A\n\n# A\n```\n# B", {"B": 7}), ("- a\n+\n%% c\n# A", {"A": 3}), ("- a\n+\n  # A", {}),

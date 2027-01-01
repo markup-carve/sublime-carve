@@ -75,7 +75,7 @@ CODE_RE = re.compile(r"(`{3,})[^`]*$")
 # An opener that takes no attributes (C2-B-122).
 RAW_OR_VERSE_RE = re.compile(r"`{3,} ?=|:{3,} +[|\\>]")
 DIV_RE = re.compile(r"(:{3,})(?:$| |[-0-9A-Za-z_])")
-ROW_RE = re.compile(r"\|.*\| ?(?:" + ATTR_BLOCK + r")?(?:\s+%%.*)?$")
+ROW_RE = re.compile(r"\|.*\| ?(?:" + ATTR_BLOCK + r")*(?:\s+%%.*)?$")
 CAPTION_RE = re.compile(r"\^ +\S")
 FIGURE_RE = re.compile(r":{3,} *figure *(?:\{.*)?$")
 # An image or display math alone on its line.
