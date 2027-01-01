@@ -541,6 +541,8 @@ class BlockReader:
             self.texts.append((self.note(), []))
         elif rest[0] in "{:" and DIRECTIVE_RE.match(rest):
             self.texts.append((self.note(), [rest]))
+            # Nothing carries the id above an include.
+            own_id = rest[0] == ":" and (trailing_id(rest) or own_id)
         elif rest[0] == "^" and self.host and self.host[0] == len(self.stack) and CAPTION_RE.match(rest):
             self.open, self.column = "term", column
             self.texts.append((self.note(), [rest]))
