@@ -30,26 +30,16 @@ SETTINGS_FILE = "Carve.sublime-settings"
 
 QUOTED = r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'"
 ATTR_BLOCK = r"\{(?![*/~=^,+%%-]|_(?![\w-]*=))(?:%s|[^{}\"'])*\}" % QUOTED
-# A block-attribute line, behind the markers of its containers.
-# Each alternative starts differently, so a long line cannot backtrack.
-ITEM_MARKER = r"(?:[-*]|(?:[0-9]{1,9}|[A-Za-z]|[ivxlcdmIVXLCDM]{2,15})[.)])\s"
-TASK_BOX = r"\[[ xX_>?-]\]\s"
-CONTAINER = r"(?:[\s>]|" + ITEM_MARKER + r"(?:\s*" + TASK_BOX + r")?)*"
-ITEM_MARKER_RE = re.compile(ITEM_MARKER + r"\s*(?:" + TASK_BOX + r"\s*)?$")
-ATTR_LINE_RE = re.compile(r"^(" + CONTAINER + r")((?:" + ATTR_BLOCK + r")+)\s*$")
 # Behind an inline element, or at the end of the opener of a fence or div.
 ATTR_RUN_RE = re.compile(r"(?:" + ATTR_BLOCK + r")+")
 ELEMENT_END = "])>`*/_~}"
-OPENER_RE = re.compile(r"^" + CONTAINER + r"(?:`{3,}|:{3,})")
 ATTR_ID_RE = re.compile(
     r"(?<=[{ ])(?:#([-0-9A-Za-z_]+)|id=(?:([^\s\"'{}]+)|\"([^\"\\]+)\"|'([^'\\]+)'))(?=[ }])|" + QUOTED
 )
-QUOTE_RE = re.compile(r"(?<!\[)>")
-COMMENT_LINE_RE = re.compile(r"^[\s>]*%%(?!%)")
 # What a line opens or continues, read behind the markers of its containers.
 INDENT_RE = re.compile(r" *")
 LEADING_RE = re.compile(r"(?:[ \t]|> )*")
-QUOTE_MARK_RE = re.compile(r">(?: |$)")
+QUOTE_RE = re.compile(r">(?: |$)")
 ROMAN = r"m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"
 # An uppercase letter with a dot takes two spaces, so that an initial is text.
 ITEM_RE = re.compile(
@@ -58,7 +48,9 @@ ITEM_RE = re.compile(
     r"(?P<attrs>(?:" + ATTR_BLOCK + r")*) (?: ?\[[ xX_/!>?-]\] )? *(?=\S)"
 )
 HEADING_RE = re.compile(r"(?:#{1,6}|={1,6}) +(?=\S)")
-ATTRS_RE = re.compile(r"(?!\{\s*\})(?:" + ATTR_BLOCK + r")+$")
+ATTR_LINE_RE = re.compile(r"(?!\{\s*\})(?:" + ATTR_BLOCK + r")+$")
+# A line at column 0 that starts with a word and with no list marker.
+PLAIN_RE = re.compile(r"[A-Za-z]\w*(?![\w.)])")
 COMMENT_RE = re.compile(r"%%(?!%)")
 # A marker of an include region ends a block like a blank line (C2-B-137).
 REGION_RE = re.compile(r"%%[ \t]*#(?:region[ \t]+[A-Za-z_][\w-]*|endregion(?:[ \t]+[A-Za-z_][\w-]*)?)$", re.ASCII)
@@ -224,64 +216,6 @@ def block_id(blocks):
     return ids[-1] if ids else None
 
 
-def explicit_ids(view, lines):
-    """Every id written in the document: no generated id may repeat one."""
-    ids = set()
-    # Whether a block stands below, past comments and more attributes, and
-    # whether those attributes set an id, which then wins.
-    block_below = id_below = False
-    indent, quotes = 0, []
-    for row in range(len(lines) - 1, -1, -1):
-        line = lines[row]
-        below = block_below
-        whole_line = ATTR_LINE_RE.match(line) if "{" in line else None
-        if whole_line:
-            prefix = whole_line.group(1)
-            marker, depth = ITEM_MARKER_RE.search(prefix), quote_depth(prefix)
-            # Where the block below starts, counted like the marker from the innermost shared quote.
-            start = quotes[depth] if len(quotes) > depth else indent
-            if 0 < depth <= len(quotes):
-                start += quote_columns(prefix)[-1] - quotes[depth - 1]
-            if len(quotes) < depth or marker and start <= marker.start():
-                # The block below stands outside this quote or item.
-                below = False
-            indent = marker.start() if marker else min(indent, len(prefix))
-            quotes = quote_columns(prefix)[:len(quotes)]
-        elif not COMMENT_LINE_RE.match(line):
-            block_below, id_below = bool(line.strip(" \t>")), False
-            indent = len(line) - len(line.lstrip(" \t>"))
-            quotes = quote_columns(line[:indent]) if indent else []
-        if "{" not in line or ("#" not in line and "id=" not in line):
-            continue
-        if whole_line and (id_below or not below):
-            continue
-        opener = OPENER_RE.match(line)
-        end, link = len(line.rstrip()), line.find("](")
-        for run in ATTR_RUN_RE.finditer(line):
-            if opener:
-                attached = run.end() >= end
-            else:
-                before = line[run.start() - 1:run.start()]
-                attached = whole_line or (before and before in ELEMENT_END)
-                if before == ")":
-                    attached = 0 <= link < run.start()
-            found = block_id(run.group(0)) if attached else None
-            if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
-                ids.add(found)
-                id_below = id_below or bool(whole_line)
-    return ids
-
-
-def quote_columns(prefix):
-    """Where the quotes in a line's container markers stand; `[>]` is a task state."""
-    return [match.start() for match in QUOTE_RE.finditer(prefix)] if ">" in prefix else []
-
-
-def quote_depth(prefix):
-    """The number of quotes in a line's container markers."""
-    return len(quote_columns(prefix))
-
-
 class Container:
     """An open quote (">"), div (":"), or item body ("-") with the column of its marker."""
 
@@ -295,7 +229,7 @@ class Heading:
 
 
 class BlockReader:
-    """Finds the headings of a document by the block rules of Carve 0.2.
+    """Finds the headings and the block ids of a document by the block rules of Carve 0.2.
 
     A line is read from the open containers and the block above it alone (C2-B-001).
     Columns count from the innermost quote mark that the line carries (C2-B-003).
@@ -303,6 +237,9 @@ class BlockReader:
 
     def __init__(self, lines):
         self.headings = []
+        self.ids = set()
+        # The rows whose text may hold an id behind an inline element.
+        self.text_rows = []
         self.stack = [Container("")]
         # What the next line may continue: "text", a Heading, or "fence", a body that is not read.
         self.open = None
@@ -312,6 +249,18 @@ class BlockReader:
         # Whether nothing or a blank line stands directly above.
         self.blank = True
         for row, line in enumerate(lines):
+            if self.open != "fence" and len(self.stack) == 1:
+                # Most lines of prose need none of the tests in `read`.
+                if not line:
+                    self.open, self.pending, self.blank = None, None, True
+                    continue
+                if PLAIN_RE.match(line):
+                    if self.pending:
+                        self.ids.add(self.pending)
+                    self.open, self.pending, self.blank = "text", None, False
+                    if "{" in line:
+                        self.text_rows.append(row)
+                    continue
             self.read(row, line.rstrip(" \t\r"))
 
     def read(self, row, line):
@@ -327,9 +276,11 @@ class BlockReader:
                 self.open = None
                 return
             if inside:
+                if self.fence[0] == ":":
+                    self.text_rows.append(row)
                 return
             self.open = None
-        comment = COMMENT_RE.match(rest)
+        comment = rest[:1] == "%" and COMMENT_RE.match(rest)
         if comment and not REGION_RE.match(rest):
             return
         above, self.blank = self.blank, not rest
@@ -337,13 +288,16 @@ class BlockReader:
             self.open = self.pending = None
             del self.stack[owned:]
             return
-        metadata = FRONTMATTER_RE.match(line)
+        metadata = rest[0] == "-" and FRONTMATTER_RE.match(line)
         if metadata and (row == 0 or metadata.group("format") and owned == 1 and (above or self.pending is not None)):
+            if self.pending:
+                self.ids.add(self.pending)
             self.open, self.fence, self.pending = "fence", "---", None
             del self.stack[owned:]
             return
         if self.open and (self.open == "text" or inside and at - base > self.column):
             if not self.interrupts(rest, at - base, owned):
+                self.text_rows.append(row)
                 if self.open != "text":
                     self.open.parts.append(rest)
                 return
@@ -355,10 +309,12 @@ class BlockReader:
 
     def owners(self, line):
         """How many open containers own the line, and where its content and its columns start."""
-        base, at, end = 0, INDENT_RE.match(line).end(), len(line)
+        base, at, end = 0, 0, len(line)
+        if line[:1] == " ":
+            at = INDENT_RE.match(line).end()
         for depth, container in enumerate(self.stack):
             if container.kind == ">":
-                if not QUOTE_MARK_RE.match(line, at):
+                if not QUOTE_RE.match(line, at):
                     return depth, at, base
                 base = min(at + 2, end)
                 at = INDENT_RE.match(line, base).end()
@@ -372,7 +328,7 @@ class BlockReader:
             CODE_RE.match(rest) or rest.startswith("%%%") or DIV_RE.match(rest) or ROW_RE.match(rest) or BREAK_RE.match(rest)
         ):
             return True
-        marker = ITEM_RE.match(rest)
+        marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
         if not marker:
             return False
         # Only the items that share the quotes of this line count.
@@ -398,29 +354,33 @@ class BlockReader:
         while True:
             rest, column = line[at:], at - base
             own_id, self.pending = self.pending, None
-            if ATTRS_RE.match(rest):
+            if rest[0] == "{" and ATTR_LINE_RE.match(rest):
                 self.pending = block_id(rest) or own_id or ""
                 return
-            marker = ITEM_RE.match(rest)
-            if QUOTE_MARK_RE.match(rest) and len(self.stack) < MAX_DEPTH:
+            if own_id:
+                self.ids.add(own_id)
+            marker = rest[0] not in "#=|>" and ITEM_RE.match(rest)
+            if rest[0] == ">" and QUOTE_RE.match(rest) and len(self.stack) < MAX_DEPTH:
                 self.stack.append(Container(">"))
                 base = at = at + 2
                 at = INDENT_RE.match(line, at).end()
             elif marker and len(self.stack) < MAX_DEPTH:
                 self.stack.append(Container("-", column))
+                self.reserve(marker.group("attrs"))
                 at += marker.end()
             else:
                 break
-            if at >= len(line) or COMMENT_RE.match(line, at):
+            if at >= len(line) or line[at] == "%" and COMMENT_RE.match(line, at):
                 return
         self.open_leaf(row, rest, column, own_id)
 
     def open_leaf(self, row, rest, column, own_id):
-        heading = HEADING_RE.match(rest)
-        fence = CODE_RE.match(rest) or DIV_RE.match(rest)
+        heading = rest[0] in "#=" and HEADING_RE.match(rest)
+        fence = rest[0] in "`:" and (CODE_RE.match(rest) or DIV_RE.match(rest))
         if heading:
             self.open, self.column = Heading(row, rest[heading.end():], own_id), column
             self.headings.append(self.open)
+            self.text_rows.append(row)
         elif rest.startswith("%%%"):
             self.open, self.fence = "fence", rest[:len(rest) - len(rest.lstrip("%"))]
         elif fence:
@@ -429,8 +389,14 @@ class BlockReader:
                 self.open, self.fence = "fence", run
             elif len(run) < len(rest) or not self.close_div(len(run)):
                 self.stack.append(Container(":", size=len(run)))
-        elif not ROW_RE.match(rest) and not BREAK_RE.match(rest):
-            self.open = "text"
+            # The attributes of an opener stand at its end.
+            for attrs in ATTR_RUN_RE.finditer(rest):
+                if attrs.end() == len(rest):
+                    self.reserve(attrs.group(0))
+        else:
+            self.text_rows.append(row)
+            if not (rest[0] == "|" and ROW_RE.match(rest) or rest[0] == "*" and BREAK_RE.match(rest)):
+                self.open = "text"
 
     def close_div(self, size):
         """Close the innermost div that a bare colon run of this length can close (C2-B-125)."""
@@ -442,6 +408,29 @@ class BlockReader:
                 return True
         return False
 
+    def reserve(self, blocks):
+        found = block_id(blocks) if blocks else None
+        if found:
+            self.ids.add(found)
+
+
+def inline_ids(view, lines, rows):
+    """The ids written behind inline elements in these rows."""
+    ids = set()
+    for row in rows:
+        line = lines[row]
+        if "{" not in line or ("#" not in line and "id=" not in line):
+            continue
+        link = line.find("](")
+        for run in ATTR_RUN_RE.finditer(line):
+            before = line[run.start() - 1:run.start()]
+            if not before or before not in ELEMENT_END or before == ")" and not 0 <= link < run.start():
+                continue
+            found = block_id(run.group(0))
+            if found and not view.match_selector(view.text_point(row, run.start()), LITERAL_SCOPES):
+                ids.add(found)
+    return ids
+
 
 def heading_ids(view):
     """Map every heading id in the view to its row.
@@ -450,10 +439,11 @@ def heading_ids(view):
     heading takes its slug, or the first free `slug-2`, `slug-3` and so on.
     """
     lines = view.substr(sublime.Region(0, view.size())).split("\n")
-    taken = explicit_ids(view, lines)
+    blocks = BlockReader(lines)
+    taken = blocks.ids | inline_ids(view, lines, blocks.text_rows)
     ids = {}
     suffixes = {}
-    for heading in BlockReader(lines).headings:
+    for heading in blocks.headings:
         if heading.own_id:
             ids.setdefault(heading.own_id, heading.row)
             continue
