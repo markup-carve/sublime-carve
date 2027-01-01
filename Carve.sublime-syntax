@@ -210,6 +210,8 @@ contexts:
     - include: code-blocks-on-a-marker-line
     - include: code-blocks-at-a-body-column
     - include: body
+    - match: '^(?=[ \t]+[^ \t\n])(?![ \t]*(?:!\[|\$\$`|\{|\[|[+^](?: |$)))'
+      push: item-prose
 
   quote-run-in-item:
     - match: '^(?=(?!))'
@@ -14944,8 +14946,17 @@ contexts:
     - match: '%%(?!%).*$'
       scope: comment.line.percent.carve
       pop: true
-    - match: '(?=\S|$)'
+    - match: '(?=!\[|\$\$`|\[\^[^\]\n]+\]: |\{|`{3}|:::|$)'
       pop: true
+    - match: '(?=\S)'
+      set: item-prose
+
+  # An open paragraph takes every line that does not interrupt it, so a
+  # heading, a quote or an attribute line in it is text (C2-B-024).
+  item-prose:
+    - match: '^(?=[ \t]*(?:$|[+^](?: |$))|{{block_interrupt}}|{{list_item_line}})'
+      pop: true
+    - include: paragraph-inline
 
   # A marker line that opens a div, a line block or a raw block. Its body knows
   # the marker's indent, so whatever is left open ends at the item's boundary.

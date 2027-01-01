@@ -1,0 +1,40 @@
+# SYNTAX TEST "Packages/Carve/Carve.sublime-syntax"
+
+An open paragraph in a list item or a description takes a heading, a quote
+and an attribute line as text (C2-B-024).
+
+- a
+  ## b
+# ^^ -markup.heading
+
+- a
+  > b
+# ^ -markup.quote
+
+- a
+
+  b
+  ## c
+# ^^ -markup.heading
+
+1. [x] a
+   {.b}
+#  ^^^^ -meta.attributes
+
+:: t
+: a
+  ## b
+# ^^ -markup.heading
+
+- a
+  ```js
+  let b
+  ```
+  ## c
+# ^^ markup.heading punctuation.definition.heading
+
+- a
+  - b
+
+    ## c
+#   ^^ markup.heading punctuation.definition.heading
