@@ -153,7 +153,38 @@ SLUGS = (
 )
 
 
+# Documents and the ids of their headings with the row of each.
+NESTED = (
+    # Text takes the heading line below it as a lazy line.
+    ("> text\n> # A\n\n# B", {"B": 3}), ("- text\n  # A\n\n  # B", {"B": 3}), ("- text\n# A\n\n# B", {"B": 3}),
+    ("> - a\n>   b\n> # A\n>\n> # B", {"B": 4}), ("- ::: note\n  a\n # A\n\n# B", {"B": 4}),
+    # Code and comment blocks inside containers.
+    ("> ```\n> # A\n> ```\n\n# A", {"A": 4}), ("> %%%\n> # A\n> %%%\n> # A", {"A": 3}), ("> - ```js\n>   # A\n>   ```\n>   # A", {"A": 3}),
+    ("> ```\n# A", {"A": 1}), ("> %%%\n> x\n%%%\n> # A", {"A": 3}), ("- a\n\n      %%%\n  # A\n  %%%\n  # A", {"A": 5}),
+    ("---\n# A\n---\n# A", {"A": 3}), ("x\n\n---yaml\n# A\n---\n# A", {"A": 5}), ("x\n---yaml\n# A", {}),
+    # A list marker, a fence, a row or a break ends the text.
+    ("- a\n  - # A\n- # B", {"A": 1, "B": 2}), ("> - a\n- # A", {}), ("a\n- # A\n\n- b\n  5. # B\n  1. # C", {"C": 5}),
+    ("- ::: note\n  a\n  - # A\n\n  # B", {"B": 4}), ("- a\n  | b |\n  # A", {"A": 2}), ("a\n***\n# A", {"A": 2}),
+    ("::: note\na\n:::\n# A", {"A": 3}), (":::: note\n::: tip\n# A\n::::\n# B", {"A": 2, "B": 4}), ("::: note\n- a\n:::\n# A", {"A": 3}),
+    # Attributes belong to the next block of their own container.
+    ("- {.c}\n# A\n\n# B", {"A": 1, "B": 3}), ("- {.c}\n  # A", {"A": 1}), ("::: note\n{#o}\n:::\n# A", {"A": 3}),
+    ("A. # A\n\nB.  # B\n\n- [/] # C\n. . # D\n\niiii. # E", {"B": 2, "C": 4}),
+    ("> > # A\n> >   b\n>   c", {"A-b": 0}), ("- # A\n    b\n  # B", {"A-b": 0, "B": 2}), ("text\n%% #region x\n# A", {"A": 2}),
+)
+
+
+def marker_places(text):
+    """Where a syntax could see the marker of a heading or an item."""
+    rows = enumerate(text.split("\n"))
+    return {(row, match.start()) for row, line in rows for match in re.finditer(r"[#*-]|\w\.", line)}
+
+
 class HeadingIds(unittest.TestCase):
+    def test_nested_containers(self):
+        for text, ids in NESTED:
+            places = marker_places(text)
+            self.assertEqual(heading_ids(text, headings=places, items=places), ids, text)
+
     def test_slugs(self):
         for source, slug in SLUGS:
             self.assertEqual(heading_ids("# " + source), {slug: 0}, source)
@@ -195,8 +226,9 @@ class HeadingIds(unittest.TestCase):
             self.assertEqual(heading_ids(text, headings=headings), ids, text)
 
     def test_an_id_of_an_item_with_a_quote_is_reserved(self):
-        for text in ("- {#A}\n  > text", "- {#A}\n  > # B", "> - {#A}\n>   > text", "- {#A}\n  > {.x}\n  > text"):
+        for text in ("- {#A}\n  > text", "> - {#A}\n>   > text", "- {#A}\n  > {.x}\n  > text"):
             self.assertEqual(heading_ids(text + "\n\n# A"), {"A-2": text.count("\n") + 2}, text)
+        self.assertEqual(heading_ids("- {#A}\n  > # B\n\n# A"), {"B": 1, "A-2": 3})
         for text in ("- {#A}\n> text", "> - {#A}\n> > text", "> - {#A}\n > > text"):
             self.assertEqual(heading_ids(text + "\n\n# A"), {"A": 3}, text)
 
@@ -274,8 +306,10 @@ class HeadingIds(unittest.TestCase):
 
     def test_an_id_reaches_its_heading_past_comments_and_attributes(self):
         self.assertEqual(heading_ids("{#ref}\n%% comment\n{.c}\n# H"), {"ref": 3})
-        for between in ("", "text", "%%% block"):
-            self.assertEqual(heading_ids("{#ref}\n%s\n# H" % between), {"H": 2})
+        for between in ("", "text\n", "%%% block\n%%%"):
+            self.assertEqual(heading_ids("{#ref}\n%s\n# H" % between), {"H": between.count("\n") + 2})
+        for between in ("text", "%%% block"):
+            self.assertEqual(heading_ids("{#ref}\n%s\n# H" % between), {}, between)
 
 
 class Region:
@@ -671,6 +705,11 @@ class WithCli(unittest.TestCase):
             path = self.write("n.crv", text + "\n")
             html = subprocess.run(shlex.split(CLI) + ["render", "--no-sections", path], stdout=subprocess.PIPE, check=True)
             self.assertEqual(re.findall(r'<h1 id="([^"]*)"', html.stdout.decode("utf-8")), ids, text)
+
+    def test_the_engine_agrees_with_the_nested_cases(self):
+        for text, ids in NESTED:
+            html = self.render(text + "\n", "--no-sections")
+            self.assertEqual(sorted(re.findall(r'<h\d id="([^"]*)"', html)), sorted(ids), text)
 
     def test_import_writes_the_converted_file(self):
         sublime = mock.Mock()
