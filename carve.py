@@ -328,7 +328,9 @@ class BlockReader:
     def read(self, row, line):
         if self.prefix is not None:
             line = self.attach(line)
-        if line == "+" and self.open != "fence" and self.stack[-1].kind in (">", "-") and self.takes_plus(row):
+        host = self.stack[-1]
+        # An open description list hosts no plus (C2-B-242).
+        if line == "+" and self.open != "fence" and host.kind in (">", "-") and host.terms is None and self.takes_plus(row):
             self.open = self.pending = None
             self.start_attachment()
             return
