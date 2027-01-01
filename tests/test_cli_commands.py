@@ -218,6 +218,7 @@ NESTED = (
     ("| a |\n^ Cap\n# A", {"A": 2}), ("> # A\n^ Cap\n  more\n# B", {"A": 0, "B": 3}), ("- > a\n  ^ Cap\n  # A", {"A": 2}),
     ("![a](b.png)\n^ Cap\n# A", {"A": 2}), ("::: figure\n![a](b.png)\n:::\n^ Cap\n# A", {"A": 4}), ("```\na\n```\n^ Cap\n# A", {"A": 4}),
     ("a\n^ Cap\n# A", {}), ("::: note\na\n:::\n^ Cap\n# A", {}), ("| a |\n\n^ Cap\n# A", {}), ("| a |\n+ b |\n# A", {"A": 2}),
+    ("- | a |\n- ^ Cap\n# A", {}), ("- | a |\n- + b |\n# A", {}), ("- | a |\n  ^ Cap\n# A", {"A": 2}),
     # Attributes of a table row and of its cells.
     ("| a |{#A}\n\n# A", {"A-2": 2}), ("| a | {#A} %% c\n\n# A", {"A-2": 2}), ("|={#A} a | b |\n\n# A", {"A-2": 2}), ("| a | {#A} |\n\n# A", {"A": 2}),
     ("| `|{#A}` |\n\n# A", {"A": 2}), ("| a |{#A}{.class}\n# A", {"A-2": 1}), ("| a | {.c}{#A} %% c\n# A", {"A-2": 1}),

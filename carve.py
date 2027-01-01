@@ -537,6 +537,8 @@ class BlockReader:
                 at = note.end()
             else:
                 break
+            # A caption or a row behind a new marker continues nothing above.
+            self.host = None
             if at >= len(line) or line[at] == "%" and COMMENT_RE.match(line, at):
                 return
         self.open_leaf(row, rest, at, column, own_id)
