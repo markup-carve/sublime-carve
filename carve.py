@@ -305,6 +305,7 @@ class BlockReader:
                         self.texts[-1][1].append(line)
                     else:
                         self.texts.append((None, [line]))
+                        self.stack[0].terms = None
                     self.open, self.pending, self.blank, self.closed = "text", None, False, None
                     continue
             self.read(row, line.rstrip(" \t\r"))
@@ -478,12 +479,13 @@ class BlockReader:
             elif marker and len(self.stack) < MAX_DEPTH:
                 self.stack.append(Container("-", column))
                 self.reserve(own_id)
-                self.reserve(block_id(marker.group("attrs")))
+                if marker.group("attrs"):
+                    self.reserve(block_id(marker.group("attrs")))
                 at += marker.end()
-                below = self.lines[row + 1] if self.starts_at_zero(row + 1) else "%%"
-                if line[at:] == "+" and not below.startswith(("%%", "{", rest[0])):
-                    self.start_attachment()
-                    return
+                if line[at] == "+" and at + 1 == len(line) and self.starts_at_zero(row + 1):
+                    if not self.lines[row + 1].startswith(("%%", "{", rest[0])):
+                        self.start_attachment()
+                        return
             elif rest[0] == ":" and TERM_RE.match(rest) and (rest[1] == ":" or terms == column):
                 self.reserve(own_id)
                 self.stack[-1].terms = column
@@ -509,12 +511,17 @@ class BlockReader:
         self.open_leaf(row, rest, at, column, own_id)
 
     def open_leaf(self, row, rest, at, column, own_id):
+        if rest[0].isalnum():
+            self.texts.append((self.note(), [rest]))
+            self.open = "text"
+            self.reserve(own_id)
+            return
         heading = rest[0] in "#=" and HEADING_RE.match(rest)
         fence = rest[0] in "`:" and (CODE_RE.match(rest) or DIV_RE.match(rest))
         if heading:
             self.open, self.column = Heading(row, rest[heading.end():], own_id, self.note()), column
             self.headings.append(self.open)
-            self.texts.append((self.note(), self.open.parts))
+            self.texts.append((self.open.note, self.open.parts))
         elif rest.startswith("%%%"):
             self.open, self.fence = "fence", rest[:len(rest) - len(rest.lstrip("%"))]
         elif fence:
